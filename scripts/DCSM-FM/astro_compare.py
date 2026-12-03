@@ -21,17 +21,24 @@ KT = 1.943844
 
 
 def load_astro(d: Path):
+    """Station series from all files, matched by station name: Matroos adds
+    stations now and then (577 -> 578 on 2026-11-26), so columns shift."""
     files = sorted(d.glob("*/dcsm100m_astro1d_*.nc"))
     t, sp, di = [], [], []
     for f in files:
         with netCDF4.Dataset(f) as nc:
+            nm = ["".join(c.decode() for c in r if c).strip() for r in nc["nodenames"][:].filled(b"")]
             if not t:
                 lat = nc["lat"][:].astype(float)
                 lon = nc["lon"][:].astype(float)
-                names = ["".join(c.decode() for c in r if c).strip() for r in nc["nodenames"][:].filled(b"")]
+                names = nm
+            j = np.array([nm.index(n) if n in nm else -1 for n in names])
+            s_ = nc["water_speed"][:].astype(float).filled(np.nan)
+            d_ = nc["water_direction"][:].astype(float).filled(np.nan)
+            pad = np.full((s_.shape[0], 1), np.nan)
             t.append(nc["time"][:].astype(np.int64))
-            sp.append(nc["water_speed"][:].astype(float).filled(np.nan))
-            di.append(nc["water_direction"][:].astype(float).filled(np.nan))
+            sp.append(np.hstack([s_, pad])[:, j])  # j = -1 -> NaN column
+            di.append(np.hstack([d_, pad])[:, j])
     t = np.concatenate(t)
     sp = np.concatenate(sp)
     di = np.concatenate(di)
