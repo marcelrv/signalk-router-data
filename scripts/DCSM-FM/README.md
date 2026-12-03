@@ -7,10 +7,10 @@ daily by a separate collector (kept outside this repo) into hourly u/v on the
 ZUNO v4 grid (~200 m Wadden, ~70–110 m Delta).
 
 Output: `regions/europe/wadden_dcsm_hd.utcef` and `delta_dcsm_hd.utcef`
-(catalog ids `utcef_wadden_dcsm_hd`, `utcef_delta_dcsm_hd`). **Test release**
-(`TEST_RELEASE` in the generator: "(TEST)" in the title, `test` tag, caveats
-in the description) until a 30+ day rebuild; keep the file names so the
-catalog ids stay stable when the test flag is dropped.
+(catalog ids `utcef_wadden_dcsm_hd`, `utcef_delta_dcsm_hd`; keep the file names
+so the ids stay stable). `TEST_RELEASE` in the generator marks a build as a test
+("(TEST)" in the title, `test` tag, caveat in the description); it was dropped
+at the 28-day rebuild of Dec 2026.
 
 | Script | What it does |
 |---|---|
@@ -29,7 +29,8 @@ Needs `numpy scipy netCDF4 utide` (and `node` + a built plugin `dist/` for valid
 ## Point placement
 
 The plugin answers a position with the **nearest** station, so a point set is
-judged by the error every model cell gets from its nearest point. Seeds go
+judged by the error every model cell gets from its nearest point. That error
+covers every constituent written to the file, inferred ones (K2, P1) included. Seeds go
 500 m apart along the routing graph's edges (where people sail); points are then
 added greedily where the RMS tidal vector error to the nearest point, or the
 distance to it, exceeds the cell's class tolerance:
@@ -54,8 +55,11 @@ so tolerances below that turn every cell into a point. Default scale 2.5.
 - Dry cells are not masked in the product: velocity reads exactly 0. That is
   kept (a vessel on a dry flat has no current) and used to detect flats.
 - Short records: constituents are chosen by the Rayleigh criterion plus
-  minimum lengths; N2, K2 (and P1) are inferred from M2, S2, K1 with FES2014
-  ratios until the record separates them (~28 days for N2, ~180 for K2).
+  minimum lengths; constituents the record cannot separate yet are inferred
+  from their reference with the equilibrium-tide ratio and the same Greenwich
+  phase (`EQ_AMP`): N2 until ~28 days, K2 (from S2) and P1 (from K1) until
+  ~6 months. Equilibrium N2 would cost ~0.11 kn median (real N2 lags M2 by
+  ~30° here), equilibrium K2 ~0.02 kn.
 - The record includes weather, yet the fitted mean flow (`mean_offset`, which
   the plugin adds to every prediction) is mostly tidal residual flow: zeroing
   it raised the RMS against the tide-only run (Delta p50 0.155 → 0.174 m/s,
@@ -63,11 +67,18 @@ so tolerances below that turn every cell into a point. Default scale 2.5.
 - The open NOOS Matroos keeps only ~14 days for every current source (maps and
   station series alike); longer history is on the login-only Matroos. The
   collector therefore also stores the tide-only station run (`astro1d/`).
-- Nov 2026, 15-day record, against the tide-only run: set within 1–2° (median),
-  RMS 0.16–0.18 m/s, but the spring-neap swing is exaggerated (daily speed
-  ratio 0.68–1.07): S2 is poorly separated from M2 at 15 days. Inferring S2
-  from FES flattened the swing but raised the RMS (FES S2 phase is off
-  locally), so S2 stays fitted; rebuild once the record passes ~29 days.
+- Against the tide-only run (`astro_compare.py`, through the plugin):
+
+  | record | Wadden RMS p50/p90 | Delta RMS p50/p90 | daily speed ratio | set |
+  |---|---|---|---|---|
+  | 16 days (Nov 2026) | 0.184 / 0.368 m/s | 0.173 / 0.240 m/s | 0.71–1.17 | 2° |
+  | 28 days (Dec 2026) | 0.138 / 0.365 m/s | 0.134 / 0.193 m/s | 0.81–1.09 | 1–2° |
+
+  At 15–16 days S2 is poorly separated from M2 and the spring-neap swing is
+  exaggerated; inferring S2 from FES then flattened the swing but raised the
+  RMS (FES S2 phase is off locally). At 28 days, K2 inferred with FES ratios
+  instead of the equilibrium ratio gave the same result to within 0.007 m/s.
+  The 28-day numbers are in-sample (the tide-only period equals the fit period).
 - Against the BSH North Sea GRIB (surface 1 m, ~5.5 km): raw DCSM vector
   correlation 0.94 (Wadden) / 0.98 (Delta), speeds ~0.8× BSH (surface vs
   depth-averaged), direction within ~10°.
@@ -75,20 +86,6 @@ so tolerances below that turn every cell into a point. Default scale 2.5.
   ("open, tenzij"); the derived UTCEF files are CC-BY-4.0 with attribution to
   Rijkswaterstaat / Deltares DCSM-FM and a not-for-navigation disclaimer
   (`metadata.license`, `copyright`, `citation_required`, `data_sources`).
-  Exception: constituents inferred with FES2014 ratios (now N2 and K2) fall
-  under the AVISO+ licence (scientific and non-commercial use);
-  `add_fes_credit()` then adds the FES2014 citation, a data source and the
-  licence note to the metadata.
-- **TODO at the 30+ day rebuild (~2026-12-05): drop FES2014 from all
-  inference.** Fit N2 directly (needs ~28 days to separate from M2). Every
-  constituent that still has to be inferred then takes the equilibrium-tide
-  ratio at its reference's phase instead of an FES ratio: K2/S2 = 0.272
-  (S2/K2 need ~6 months; costs ~0.02 kn median) and P1/K1 = 0.331 (P1 is in
-  `INFER` and needs ~6 months to separate from K1; it is absent from the
-  current files only because the FES diurnal currents here are below the
-  0.05 m/s threshold, and K1 is ~0.02 m/s, so P1 is ~0.006 m/s). Remove
-  `fes_inference_ratios()` and `--fes` from the build, so no `INFER` entry can
-  fall back to FES. Then `add_fes_credit()` must not run and the files are
-  plain CC-BY-4.0 again. Re-run `astro_compare.py` to confirm the RMS does not
-  get worse. (Equilibrium N2 instead of fitting would cost ~0.11 kn median:
-  real N2 lags M2 by ~30 deg here.)
+- Rebuild with a longer record when one is available: 6+ months separates
+  K2 and P1, 12 months also the long-period terms (MSF, MM, MF). The open
+  Matroos keeps only ~14 days, so the collector's archive is the record.

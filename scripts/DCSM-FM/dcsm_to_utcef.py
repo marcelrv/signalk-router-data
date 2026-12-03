@@ -10,8 +10,8 @@ to the Dutch coast; see the collector README). Steps:
    Nodal corrections and Greenwich astronomical arguments come from UTide, so
    the fitted phases are Greenwich phase lags as UTCEF requires. Constituents
    are picked by the Rayleigh criterion (factor RAYLEIGH) for the record
-   length; S2, N2, K2, P1 and Q1 are inferred from M2/S2/K1/O1 (ratios from the
-   FES2014 netherlands.utcef) while the record is too short to separate them. Dry samples count as zero
+   length; S2, N2, K2, P1 and Q1 are inferred from M2/S2/K1/O1 (equilibrium-tide
+   ratios) while the record is too short to separate them. Dry samples count as zero
    current, which is what a vessel on a drying flat should be told.
 2. Point placement. The tidal-currents plugin answers a position with the
    NEAREST station, so a point set is judged by the error each model cell gets
@@ -42,7 +42,7 @@ from utide.harmonics import FUV
 KTS = 1.943844
 # `file` is the output basename and so the catalog id (utcef_<file>): keep it
 # stable across rebuilds; mark test status in the title, not the file name.
-TEST_RELEASE = True
+TEST_RELEASE = False  # dropped at the 28-day rebuild (Dec 2026)
 REGIONS = {
     "wadden": {
         "file": "wadden_dcsm_hd",
@@ -69,7 +69,7 @@ CANDIDATES = ["M2", "S2", "K1", "O1", "M4", "MS4", "M6", "N2", "K2", "P1", "Q1",
               "MN4", "S4", "M8", "MK3", "M3", "NU2", "L2", "2N2", "MU2", "2SM2",
               "S6", "MSF", "MM", "MF"]
 # Inferred while the record cannot separate them: minor <- first reference in
-# this list that is fitted, with the FES2014 amplitude ratio and phase offset.
+# this list that is fitted, with the equilibrium-tide ratio (EQ_AMP).
 INFER = {"S2": ["M2"], "N2": ["M2"], "K2": ["S2", "M2"], "O1": ["K1"], "P1": ["K1"], "Q1": ["O1", "K1"]}
 RAYLEIGH = 1.0  # factor on the 1/T separation
 # Tested on the 15-day Nov 2026 record against the tide-only run (astro_compare.py):
@@ -168,68 +168,18 @@ def choose_constituents(days):
     return chosen, inferred
 
 
-FES_CITATION = ("FES2014 was produced by Noveltis, Legos and CLS and distributed by Aviso+, "
-                "with support from Cnes (https://www.aviso.altimetry.fr/)")
+# Equilibrium-tide amplitude ratios (Cartwright & Tayler potential amplitudes), with
+# the minor constituent's Greenwich phase taken equal to its reference's. Used
+# only for constituents the record cannot separate yet (K2 from S2 and P1 from
+# K1 need ~6 months); costs ~0.02 kn median for K2 here. No external model data,
+# so the files stay plain CC-BY-4.0.
+EQ_AMP = {"M2": 0.90812, "S2": 0.42286, "N2": 0.17387, "K2": 0.11506,
+          "K1": 0.53050, "O1": 0.37689, "P1": 0.17554, "Q1": 0.07216}
 
 
-def add_fes_credit(meta: dict, inferred: dict) -> dict:
-    """Credit FES2014 when constituents were inferred with its ratios.
-
-    The ratios come from netherlands.utcef, which is under the AVISO+ licence
-    (scientific and non-commercial redistribution) and requires the FES2014
-    citation. Until the inference no longer uses FES (planned: fit N2 directly
-    from a 29+ day record, infer K2 from the equilibrium ratio), the output
-    says so in its licence, copyright, citation and data sources."""
-    if not inferred:
-        return meta
-    names = "/".join(inferred)
-    meta["license"] = (f"CC-BY-4.0, except the {names} constituents, inferred with FES2014 ratios: "
-                       "AVISO+ licence (scientific and non-commercial use)")
-    meta["copyright"] += (f" The {names} constituents are inferred with amplitude ratios and phase "
-                          "offsets from FES2014 (Copyright Legos/Noveltis/Cnes/CLS, AVISO+ licence for "
-                          "scientific and non-commercial use).")
-    meta["citation_required"] += f"; {FES_CITATION}"
-    meta["data_sources"].append({
-        "name": "FES2014 (via AVISO+)", "url": "https://www.aviso.altimetry.fr/", "role": "Inference ratios",
-        "license": "AVISO+ License Agreement (scientific and non-commercial)",
-        "notes": f"Median {names} ratios to M2/S2 from regions/europe/netherlands.utcef"})
-    # metadata.description and catalog.contributor reach tide-current-index.json.
-    meta["description"] += (f" The {names} values are inferred with FES2014 ratios and fall under the "
-                            f"AVISO+ licence (scientific and non-commercial use). {FES_CITATION}.")
-    meta["catalog"] = {**meta["catalog"],
-                       "contributor": meta["catalog"]["contributor"] + " Inference ratios: FES2014 (AVISO+)."}
-    return meta
-
-
-def fes_inference_ratios(fes_path: Path, bbox, pairs):
-    """Median complex ratio minor/reference on the major axis, from FES2014.
-    pairs: {minor: reference}. Returns {minor: (amplitude ratio, g_minor - g_ref)}."""
-    with zipfile.ZipFile(fes_path) as z:
-        feats = json.loads(z.read(z.namelist()[0]))["dataset"]["features"]
-    out = {}
-    for minor, ref in pairs.items():
-        rs = []
-        for f in feats:
-            lo, la = f["geometry"]["coordinates"]
-            hc = f["properties"].get("harmonic_constituents", {})
-            if not (bbox[0] - 0.5 <= lo <= bbox[2] + 0.5 and bbox[1] - 0.5 <= la <= bbox[3] + 0.5):
-                continue
-            if minor not in hc or ref not in hc or "u_amplitude" not in hc[ref]:
-                continue
-            a, b = hc[ref], hc[minor]
-            axis = "u" if a["u_amplitude"] >= a["v_amplitude"] else "v"
-            if a[f"{axis}_amplitude"] < 0.05:
-                continue
-            ca = a[f"{axis}_amplitude"] * np.exp(-1j * np.radians(a[f"{axis}_phase_g"]))
-            cb = b[f"{axis}_amplitude"] * np.exp(-1j * np.radians(b[f"{axis}_phase_g"]))
-            rs.append(cb / ca)
-        rs = [r for r in rs if r != 0]  # a zero ratio has no phase
-        if rs:
-            rs = np.array(rs)
-            r = np.median(np.abs(rs))
-            ph = np.degrees(np.angle(np.median(rs / np.abs(rs))))
-            out[minor] = (float(r), float(-ph))  # g_minor = g_ref + dg
-    return out
+def equilibrium_ratios(pairs):
+    """pairs: {minor: reference}. Returns {minor: (amplitude ratio, g_minor - g_ref)}."""
+    return {m: (EQ_AMP[m] / EQ_AMP[r], 0.0) for m, r in pairs.items()}
 
 
 def design_matrix(minutes, chosen, inferred, ratios, lat):
@@ -375,8 +325,7 @@ def build(region, cfg, rec, args):
     rows = slice(r_idx.min(), r_idx.max() + 1)
     cols = slice(c_idx.min(), c_idx.max() + 1)
     chosen, inferred = choose_constituents(rec.days)
-    ratios = fes_inference_ratios(args.fes, bbox, inferred) if inferred else {}
-    inferred = {m: ref for m, ref in inferred.items() if m in ratios}
+    ratios = equilibrium_ratios(inferred)
     print(f"[{region}] record {rec.days:.1f} days ({len(rec.minutes)} h); fitted {chosen}; "
           f"inferred {[(m, ref, round(ratios[m][0], 3), round(ratios[m][1], 1)) for m, ref in inferred.items()]}")
     X = design_matrix(rec.minutes, chosen, inferred, ratios, lat=float(np.nanmean(lat[inreg])))
@@ -398,6 +347,12 @@ def build(region, cfg, rec, args):
     K = len(chosen)
     comp_u = cu[1::2] - 1j * cu[2::2]  # A e^{-ig}
     comp_v = cv[1::2] - 1j * cv[2::2]
+    # Inferred constituents (ratio and phase offset to their reference), appended
+    # after the fitted ones: placement and the error stats see exactly what the
+    # writer puts in the file.
+    rot = [(chosen.index(inferred[m]), ratios[m][0] * np.exp(-1j * np.radians(ratios[m][1]))) for m in inferred]
+    comp_u = np.vstack([comp_u] + [comp_u[r] * f for r, f in rot])
+    comp_v = np.vstack([comp_v] + [comp_v[r] * f for r, f in rot])
     Cmat = np.column_stack([cu[0], cv[0], comp_u.T, comp_v.T]).astype(np.complex128)
     clat = lat[rows, cols][cell]
     clon = lon[rows, cols][cell]
@@ -453,13 +408,7 @@ def build(region, cfg, rec, args):
     for i in pts:
         hc = {}
         for kk, c in enumerate(names_all):
-            if c in chosen:
-                au, av = comp_u[kk, i], comp_v[kk, i]
-            else:
-                r, dg = ratios[c]
-                ref = chosen.index(inferred[c])
-                rot = r * np.exp(-1j * np.radians(dg))
-                au, av = comp_u[ref, i] * rot, comp_v[ref, i] * rot
+            au, av = comp_u[kk, i], comp_v[kk, i]
             if max(abs(au), abs(av)) < 0.002 and c not in ("M2", "S2"):
                 continue  # keep M2/S2 always: a station without constituents is skipped by the plugin
             hc[c] = {"u_amplitude": round(float(abs(au)), 4),
@@ -492,6 +441,8 @@ def build(region, cfg, rec, args):
     t0 = dt.datetime(1970, 1, 1) + dt.timedelta(minutes=int(rec.minutes[0]))
     t1 = dt.datetime(1970, 1, 1) + dt.timedelta(minutes=int(rec.minutes[-1]))
     now = dt.datetime.now(dt.timezone.utc)
+    # The accuracy figures in the description come from astro_compare.py on the
+    # last rebuild (Dec 2026, 28 days): update them, and the root README, each time.
     payload = {
         "metadata": {
             "schema_version": "1.0.0",
@@ -501,9 +452,13 @@ def build(region, cfg, rec, args):
                 "Tidal stream harmonics derived by harmonic analysis of Rijkswaterstaat's operational "
                 "DCSM-FM 100 m model (dflowfm2d_noordzee_100m, depth-averaged, via the open NOOS Matroos "
                 f"server) over {t0:%Y-%m-%d} – {t1:%Y-%m-%d} ({rec.days:.0f} days). Fitted: "
-                f"{', '.join(chosen)}; inferred from FES2014 ratios: {', '.join(f'{m} (from {r})' for m, r in inferred.items()) or 'none'}. "
+                f"{', '.join(chosen)}; inferred with equilibrium-tide ratios: {', '.join(f'{m} (from {r})' for m, r in inferred.items()) or 'none'}. "
                 "Points follow the routed channels of the signalk-router-data Netherlands network, denser "
-                "where the stream changes quickly. Dry periods count as zero current. "
+                "where the stream changes quickly. Dry periods count as zero current. Harmonic-fit check "
+                f"against the weather-free DCSM-FM run, in-sample over the {rec.days:.0f}-day fit period: median "
+                "RMS about 0.26–0.27 kn at reference stations (up to ~0.7 kn in places), set within a few degrees. "
+                "This measures how well the harmonics reproduce the model, not agreement with observed "
+                "currents. Speeds are depth-averaged, so surface streams run somewhat stronger. "
                 "Not for official navigation: derived from numerical model output, not an official "
                 "Rijkswaterstaat or Hydrographic Office product and not endorsed by them; no liability is "
                 "accepted for errors or for incidents resulting from its use."),
@@ -525,7 +480,6 @@ def build(region, cfg, rec, args):
         },
         "dataset": {"type": "FeatureCollection", "features": feats},
     }
-    add_fes_credit(payload["metadata"], inferred)
     args.out.mkdir(parents=True, exist_ok=True)
     out = args.out / f"{cfg['file']}.utcef"
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -539,7 +493,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, default=Path("/home/node/signalkdev/matroos-collector/data"))
     ap.add_argument("--routing", type=Path, required=True, help="nl-routing.sqlite")
-    ap.add_argument("--fes", type=Path, default=Path(__file__).resolve().parents[2] / "regions/europe/netherlands.utcef")
     ap.add_argument("--region", choices=[*REGIONS, "all"], default="all")
     ap.add_argument("--out", type=Path, default=Path("dist"))
     ap.add_argument("--tol-scale", type=float, default=2.5,
