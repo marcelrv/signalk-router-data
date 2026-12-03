@@ -347,6 +347,12 @@ def build(region, cfg, rec, args):
     K = len(chosen)
     comp_u = cu[1::2] - 1j * cu[2::2]  # A e^{-ig}
     comp_v = cv[1::2] - 1j * cv[2::2]
+    # Inferred constituents (ratio and phase offset to their reference), appended
+    # after the fitted ones: placement and the error stats see exactly what the
+    # writer puts in the file.
+    rot = [(chosen.index(inferred[m]), ratios[m][0] * np.exp(-1j * np.radians(ratios[m][1]))) for m in inferred]
+    comp_u = np.vstack([comp_u] + [comp_u[r] * f for r, f in rot])
+    comp_v = np.vstack([comp_v] + [comp_v[r] * f for r, f in rot])
     Cmat = np.column_stack([cu[0], cv[0], comp_u.T, comp_v.T]).astype(np.complex128)
     clat = lat[rows, cols][cell]
     clon = lon[rows, cols][cell]
@@ -402,13 +408,7 @@ def build(region, cfg, rec, args):
     for i in pts:
         hc = {}
         for kk, c in enumerate(names_all):
-            if c in chosen:
-                au, av = comp_u[kk, i], comp_v[kk, i]
-            else:
-                r, dg = ratios[c]
-                ref = chosen.index(inferred[c])
-                rot = r * np.exp(-1j * np.radians(dg))
-                au, av = comp_u[ref, i] * rot, comp_v[ref, i] * rot
+            au, av = comp_u[kk, i], comp_v[kk, i]
             if max(abs(au), abs(av)) < 0.002 and c not in ("M2", "S2"):
                 continue  # keep M2/S2 always: a station without constituents is skipped by the plugin
             hc[c] = {"u_amplitude": round(float(abs(au)), 4),
@@ -441,6 +441,8 @@ def build(region, cfg, rec, args):
     t0 = dt.datetime(1970, 1, 1) + dt.timedelta(minutes=int(rec.minutes[0]))
     t1 = dt.datetime(1970, 1, 1) + dt.timedelta(minutes=int(rec.minutes[-1]))
     now = dt.datetime.now(dt.timezone.utc)
+    # The accuracy figures in the description come from astro_compare.py on the
+    # last rebuild (Dec 2026, 28 days): update them, and the root README, each time.
     payload = {
         "metadata": {
             "schema_version": "1.0.0",
@@ -452,9 +454,11 @@ def build(region, cfg, rec, args):
                 f"server) over {t0:%Y-%m-%d} – {t1:%Y-%m-%d} ({rec.days:.0f} days). Fitted: "
                 f"{', '.join(chosen)}; inferred with equilibrium-tide ratios: {', '.join(f'{m} (from {r})' for m, r in inferred.items()) or 'none'}. "
                 "Points follow the routed channels of the signalk-router-data Netherlands network, denser "
-                "where the stream changes quickly. Dry periods count as zero current. Accuracy (28-day "
-                "record, against the weather-free DCSM-FM run): about 0.26 kn RMS, set within a few degrees; "
-                "speeds are depth-averaged, so surface streams run somewhat stronger. "
+                "where the stream changes quickly. Dry periods count as zero current. Harmonic-fit check "
+                f"against the weather-free DCSM-FM run, in-sample over the {rec.days:.0f}-day fit period: median "
+                "RMS about 0.26–0.27 kn at reference stations (up to ~0.7 kn in places), set within a few degrees. "
+                "This measures how well the harmonics reproduce the model, not agreement with observed "
+                "currents. Speeds are depth-averaged, so surface streams run somewhat stronger. "
                 "Not for official navigation: derived from numerical model output, not an official "
                 "Rijkswaterstaat or Hydrographic Office product and not endorsed by them; no liability is "
                 "accepted for errors or for incidents resulting from its use."),

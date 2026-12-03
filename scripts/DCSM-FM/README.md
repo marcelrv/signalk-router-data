@@ -29,7 +29,8 @@ Needs `numpy scipy netCDF4 utide` (and `node` + a built plugin `dist/` for valid
 ## Point placement
 
 The plugin answers a position with the **nearest** station, so a point set is
-judged by the error every model cell gets from its nearest point. Seeds go
+judged by the error every model cell gets from its nearest point. That error
+covers every constituent written to the file, inferred ones (K2, P1) included. Seeds go
 500 m apart along the routing graph's edges (where people sail); points are then
 added greedily where the RMS tidal vector error to the nearest point, or the
 distance to it, exceeds the cell's class tolerance:
@@ -71,7 +72,7 @@ so tolerances below that turn every cell into a point. Default scale 2.5.
   | record | Wadden RMS p50/p90 | Delta RMS p50/p90 | daily speed ratio | set |
   |---|---|---|---|---|
   | 16 days (Nov 2026) | 0.184 / 0.368 m/s | 0.173 / 0.240 m/s | 0.71–1.17 | 2° |
-  | 28 days (Dec 2026) | 0.136 / 0.360 m/s | 0.134 / 0.202 m/s | 0.81–1.09 | 1–2° |
+  | 28 days (Dec 2026) | 0.138 / 0.365 m/s | 0.134 / 0.193 m/s | 0.81–1.09 | 1–2° |
 
   At 15–16 days S2 is poorly separated from M2 and the spring-neap swing is
   exaggerated; inferring S2 from FES then flattened the swing but raised the
