@@ -63,14 +63,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loaded = await loadCatalogs();
   if (!loaded) return;
   syncCatalogUI();
+  // Register before the initial positioning so a non-animated fit still updates the hash
+  map.on('moveend', () => syncUrlParams());
   const deepLinked = state.openDataset ? findItemByRawId(state.openDataset) : null;
   if (state.openDataset && !deepLinked) state.openDataset = null;
+  if (deepLinked) revealItem(deepLinked);
   applyFilters({ fitMap: !state.initialView && !deepLinked });
   if (deepLinked) {
-    if (!state.initialView) flyToItem(deepLinked);
+    if (!state.initialView) {
+      // Global/harmonic datasets have no polygon to fly to: fit all regions instead
+      if (layerById.has(deepLinked.id)) flyToItem(deepLinked);
+      else renderMapPolygons(true);
+    }
     openDetailModal(deepLinked);
   }
-  map.on('moveend', () => syncUrlParams());
+  syncUrlParams();
 });
 
 function initTheme() {
@@ -420,24 +427,40 @@ function normalizeTideCurrentIndex(index) {
 // Filtering & Rendering
 // --------------------------------------------------------------------------
 
+function itemMatchesFilters(item) {
+  const q = state.searchQuery.trim().toLowerCase();
+  const isTidal = state.activeCatalog === 'tidal';
+  if (isTidal && state.activeTypes.size > 0 && !state.activeTypes.has(item.type)) return false;
+  if (state.activeTags.size > 0) {
+    for (const t of state.activeTags) {
+      if (!item.tags.includes(t)) return false;
+    }
+  }
+  if (q) {
+    const haystack = `${item.rawId || ''} ${item.name} ${item.regionName} ${item.provider} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
+    if (!haystack.includes(q)) return false;
+  }
+  return true;
+}
+
+// Clear filters that would hide a deep-linked dataset, so it is listed and drawn on the map
+function revealItem(item) {
+  if (itemMatchesFilters(item)) return;
+  state.activeTypes.clear();
+  state.activeTags.clear();
+  state.searchQuery = '';
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) searchInput.value = '';
+  syncTypePillUI();
+  renderTagsPopover();
+}
+
 function applyFilters({ fitMap = false } = {}) {
   const q = state.searchQuery.trim().toLowerCase();
   const { items: sourceItems } = getCurrentCatalog();
   const isTidal = state.activeCatalog === 'tidal';
 
-  const filtered = sourceItems.filter((item) => {
-    if (isTidal && state.activeTypes.size > 0 && !state.activeTypes.has(item.type)) return false;
-    if (state.activeTags.size > 0) {
-      for (const t of state.activeTags) {
-        if (!item.tags.includes(t)) return false;
-      }
-    }
-    if (q) {
-      const haystack = `${item.rawId || ''} ${item.name} ${item.regionName} ${item.provider} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
-    }
-    return true;
-  });
+  const filtered = sourceItems.filter(itemMatchesFilters);
 
   // Sort list: type order, then alphabetically
   filtered.sort((a, b) => {
@@ -813,14 +836,20 @@ async function locateUser({ forceIp = false } = {}) {
 
 let toastTimer = null;
 
+const COPY_LINK_LABEL = 'Copy link 🔗';
+
 async function copyDatasetLink(item, btn) {
-  // No #map= hash: the recipient's map zooms to fit the dataset on their screen
-  const link = `${window.location.origin}${window.location.pathname}?dataset=${encodeURIComponent(item.rawId)}`;
-  const label = btn.textContent;
+  // No #map= hash: the recipient's map zooms to fit the dataset on their screen.
+  // catalog= disambiguates rawIds that exist in both catalogs.
+  const params = new URLSearchParams();
+  if (item.type === 'routing') params.set('catalog', 'routing');
+  params.set('dataset', item.rawId);
+  const link = `${window.location.origin}${window.location.pathname}?${params}`;
   try {
     await navigator.clipboard.writeText(link);
     btn.textContent = 'Link copied ✓';
-    setTimeout(() => { btn.textContent = label; }, 2000);
+    clearTimeout(btn._resetTimer);
+    btn._resetTimer = setTimeout(() => { btn.textContent = COPY_LINK_LABEL; }, 2000);
   } catch {
     // Clipboard API unavailable (insecure context / permission denied)
     window.prompt('Copy this link:', link);
@@ -1067,7 +1096,7 @@ function openDetailModal(item) {
   if (item.rawId) {
     const shareBtn = el('button', 'btn btn-secondary');
     shareBtn.type = 'button';
-    shareBtn.textContent = 'Copy link 🔗';
+    shareBtn.textContent = COPY_LINK_LABEL;
     shareBtn.title = 'Copy a link that opens this dataset';
     shareBtn.addEventListener('click', () => copyDatasetLink(item, shareBtn));
     footer.appendChild(shareBtn);
@@ -1369,20 +1398,23 @@ function readUrlParams() {
   const m = /(?:^#|&)map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(window.location.hash);
   if (m) {
     const [zoom, lat, lng] = m.slice(1).map(Number);
-    if (zoom >= 2 && zoom <= 16 && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-      state.initialView = { zoom, lat, lng };
+    if (zoom >= 2 && zoom <= 16 && Math.abs(lat) <= 90 && Number.isFinite(lng)) {
+      state.initialView = { zoom, lat, lng: wrapLongitude(lng) };
     }
   }
 }
 
 function findItemByRawId(rawId) {
-  for (const key of ['tidal', 'routing']) {
+  // Prefer the catalog from ?catalog= so ids present in both resolve as linked
+  const order = state.activeCatalog === 'routing' ? ['routing', 'tidal'] : ['tidal', 'routing'];
+  for (const key of order) {
     const item = state.catalogs[key].items.find((i) => i.rawId === rawId);
     if (item) {
       if (state.activeCatalog !== key) {
         state.activeCatalog = key;
         state.activeTypes.clear();
         syncCatalogUI();
+        syncTypePillUI();
       }
       return item;
     }
@@ -1405,7 +1437,8 @@ function syncUrlParams() {
     const c = map.getCenter();
     const z = map.getZoom();
     const prec = Math.max(2, Math.ceil(Math.log10(Math.pow(2, z))));
-    hash = `#map=${Math.round(z * 100) / 100}/${c.lat.toFixed(prec)}/${c.lng.toFixed(prec)}`;
+    // Leaflet does not wrap the center after panning across the antimeridian
+    hash = `#map=${Math.round(z * 100) / 100}/${c.lat.toFixed(prec)}/${wrapLongitude(c.lng).toFixed(prec)}`;
   }
   const newUrl = (qs ? `${window.location.pathname}?${qs}` : window.location.pathname) + hash;
   window.history.replaceState(null, '', newUrl);
