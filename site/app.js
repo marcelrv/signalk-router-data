@@ -38,6 +38,8 @@ const state = {
   availableTags: [],
   seamarksEnabled: true,
   userLocation: null, // { lat, lng, source }
+  initialView: null, // { zoom, lat, lng } from #map=zoom/lat/lng
+  openDataset: null, // rawId shown in the detail modal (?dataset=)
 };
 
 let map;
@@ -61,7 +63,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loaded = await loadCatalogs();
   if (!loaded) return;
   syncCatalogUI();
-  applyFilters({ fitMap: true });
+  const deepLinked = state.openDataset ? findItemByRawId(state.openDataset) : null;
+  if (state.openDataset && !deepLinked) state.openDataset = null;
+  applyFilters({ fitMap: !state.initialView && !deepLinked });
+  if (deepLinked) {
+    if (!state.initialView) flyToItem(deepLinked);
+    openDetailModal(deepLinked);
+  }
+  map.on('moveend', () => syncUrlParams());
 });
 
 function initTheme() {
@@ -96,9 +105,10 @@ function getTypeColor(type) {
 }
 
 function initMap() {
+  const view = state.initialView;
   map = L.map('map', {
-    center: [25, 0],
-    zoom: 2.5,
+    center: view ? [view.lat, view.lng] : [25, 0],
+    zoom: view ? view.zoom : 2.5,
     minZoom: 2,
     maxZoom: 16,
     zoomSnap: 0.25,
@@ -894,6 +904,8 @@ function distanceToBboxDeg(lat, lng, bbox) {
 // --------------------------------------------------------------------------
 
 function openDetailModal(item) {
+  state.openDataset = item.rawId || null;
+  syncUrlParams();
   const backdrop = document.getElementById('detail-backdrop');
   const badges = document.getElementById('detail-badges');
   const title = document.getElementById('detail-title');
@@ -1108,6 +1120,10 @@ function addMetaBox(grid, label, value) {
 function closeModal(name) {
   const elNode = document.getElementById(`${name}-backdrop`);
   if (elNode) elNode.hidden = true;
+  if (name === 'detail' && state.openDataset) {
+    state.openDataset = null;
+    syncUrlParams();
+  }
   if (!getActiveModalBackdrop() && lastFocusedElement && document.contains(lastFocusedElement)) {
     lastFocusedElement.focus();
     lastFocusedElement = null;
@@ -1323,6 +1339,32 @@ function readUrlParams() {
   }
   const q = params.get('q');
   if (q) state.searchQuery = q;
+  const dataset = params.get('dataset');
+  if (dataset) state.openDataset = dataset;
+
+  // OSM-style map position: #map=zoom/lat/lng
+  const m = /(?:^#|&)map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(window.location.hash);
+  if (m) {
+    const [zoom, lat, lng] = m.slice(1).map(Number);
+    if (zoom >= 2 && zoom <= 16 && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      state.initialView = { zoom, lat, lng };
+    }
+  }
+}
+
+function findItemByRawId(rawId) {
+  for (const key of ['tidal', 'routing']) {
+    const item = state.catalogs[key].items.find((i) => i.rawId === rawId);
+    if (item) {
+      if (state.activeCatalog !== key) {
+        state.activeCatalog = key;
+        state.activeTypes.clear();
+        syncCatalogUI();
+      }
+      return item;
+    }
+  }
+  return null;
 }
 
 function syncUrlParams() {
@@ -1333,8 +1375,16 @@ function syncUrlParams() {
   }
   if (state.activeTags.size) params.set('tags', [...state.activeTags].join(','));
   if (state.searchQuery.trim()) params.set('q', state.searchQuery.trim());
+  if (state.openDataset) params.set('dataset', state.openDataset);
   const qs = params.toString();
-  const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+  let hash = '';
+  if (map) {
+    const c = map.getCenter();
+    const z = map.getZoom();
+    const prec = Math.max(2, Math.ceil(Math.log10(Math.pow(2, z))));
+    hash = `#map=${Math.round(z * 100) / 100}/${c.lat.toFixed(prec)}/${c.lng.toFixed(prec)}`;
+  }
+  const newUrl = (qs ? `${window.location.pathname}?${qs}` : window.location.pathname) + hash;
   window.history.replaceState(null, '', newUrl);
 }
 
