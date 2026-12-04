@@ -38,6 +38,8 @@ const state = {
   availableTags: [],
   seamarksEnabled: true,
   userLocation: null, // { lat, lng, source }
+  initialView: null, // { zoom, lat, lng } from #map=zoom/lat/lng
+  openDataset: null, // rawId shown in the detail modal (?dataset=)
 };
 
 let map;
@@ -61,7 +63,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loaded = await loadCatalogs();
   if (!loaded) return;
   syncCatalogUI();
-  applyFilters({ fitMap: true });
+  // Register before the initial positioning so a non-animated fit still updates the hash
+  map.on('moveend', () => syncUrlParams());
+  const deepLinked = state.openDataset ? findItemByRawId(state.openDataset) : null;
+  if (state.openDataset && !deepLinked) state.openDataset = null;
+  if (deepLinked) revealItem(deepLinked);
+  applyFilters({ fitMap: !state.initialView && !deepLinked });
+  if (deepLinked) {
+    if (!state.initialView) {
+      // Global/harmonic datasets have no polygon to fly to: fit all regions instead
+      if (layerById.has(deepLinked.id)) flyToItem(deepLinked);
+      else renderMapPolygons(true);
+    }
+    openDetailModal(deepLinked);
+  }
+  syncUrlParams();
 });
 
 function initTheme() {
@@ -96,9 +112,10 @@ function getTypeColor(type) {
 }
 
 function initMap() {
+  const view = state.initialView;
   map = L.map('map', {
-    center: [25, 0],
-    zoom: 2.5,
+    center: view ? [view.lat, view.lng] : [25, 0],
+    zoom: view ? view.zoom : 2.5,
     minZoom: 2,
     maxZoom: 16,
     zoomSnap: 0.25,
@@ -410,24 +427,40 @@ function normalizeTideCurrentIndex(index) {
 // Filtering & Rendering
 // --------------------------------------------------------------------------
 
+function itemMatchesFilters(item) {
+  const q = state.searchQuery.trim().toLowerCase();
+  const isTidal = state.activeCatalog === 'tidal';
+  if (isTidal && state.activeTypes.size > 0 && !state.activeTypes.has(item.type)) return false;
+  if (state.activeTags.size > 0) {
+    for (const t of state.activeTags) {
+      if (!item.tags.includes(t)) return false;
+    }
+  }
+  if (q) {
+    const haystack = `${item.rawId || ''} ${item.name} ${item.regionName} ${item.provider} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
+    if (!haystack.includes(q)) return false;
+  }
+  return true;
+}
+
+// Clear filters that would hide a deep-linked dataset, so it is listed and drawn on the map
+function revealItem(item) {
+  if (itemMatchesFilters(item)) return;
+  state.activeTypes.clear();
+  state.activeTags.clear();
+  state.searchQuery = '';
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) searchInput.value = '';
+  syncTypePillUI();
+  renderTagsPopover();
+}
+
 function applyFilters({ fitMap = false } = {}) {
   const q = state.searchQuery.trim().toLowerCase();
   const { items: sourceItems } = getCurrentCatalog();
   const isTidal = state.activeCatalog === 'tidal';
 
-  const filtered = sourceItems.filter((item) => {
-    if (isTidal && state.activeTypes.size > 0 && !state.activeTypes.has(item.type)) return false;
-    if (state.activeTags.size > 0) {
-      for (const t of state.activeTags) {
-        if (!item.tags.includes(t)) return false;
-      }
-    }
-    if (q) {
-      const haystack = `${item.rawId || ''} ${item.name} ${item.regionName} ${item.provider} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
-      if (!haystack.includes(q)) return false;
-    }
-    return true;
-  });
+  const filtered = sourceItems.filter(itemMatchesFilters);
 
   // Sort list: type order, then alphabetically
   filtered.sort((a, b) => {
@@ -803,6 +836,26 @@ async function locateUser({ forceIp = false } = {}) {
 
 let toastTimer = null;
 
+const COPY_LINK_LABEL = 'Copy link 🔗';
+
+async function copyDatasetLink(item, btn) {
+  // No #map= hash: the recipient's map zooms to fit the dataset on their screen.
+  // catalog= disambiguates rawIds that exist in both catalogs.
+  const params = new URLSearchParams();
+  if (item.type === 'routing') params.set('catalog', 'routing');
+  params.set('dataset', item.rawId);
+  const link = `${window.location.origin}${window.location.pathname}?${params}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    btn.textContent = 'Link copied ✓';
+    clearTimeout(btn._resetTimer);
+    btn._resetTimer = setTimeout(() => { btn.textContent = COPY_LINK_LABEL; }, 2000);
+  } catch {
+    // Clipboard API unavailable (insecure context / permission denied)
+    window.prompt('Copy this link:', link);
+  }
+}
+
 function showMapToast(message, { actionLabel, onAction, timeoutMs = 10000 } = {}) {
   const toast = document.getElementById('map-toast');
   const text = document.getElementById('map-toast-text');
@@ -894,6 +947,8 @@ function distanceToBboxDeg(lat, lng, bbox) {
 // --------------------------------------------------------------------------
 
 function openDetailModal(item) {
+  state.openDataset = item.rawId || null;
+  syncUrlParams();
   const backdrop = document.getElementById('detail-backdrop');
   const badges = document.getElementById('detail-badges');
   const title = document.getElementById('detail-title');
@@ -1038,6 +1093,15 @@ function openDetailModal(item) {
     footer.appendChild(zoomBtn);
   }
 
+  if (item.rawId) {
+    const shareBtn = el('button', 'btn btn-secondary');
+    shareBtn.type = 'button';
+    shareBtn.textContent = COPY_LINK_LABEL;
+    shareBtn.title = 'Copy a link that opens this dataset';
+    shareBtn.addEventListener('click', () => copyDatasetLink(item, shareBtn));
+    footer.appendChild(shareBtn);
+  }
+
   if (item.url) {
     const srcLink = el('a', 'btn btn-secondary');
     srcLink.href = item.url;
@@ -1108,6 +1172,10 @@ function addMetaBox(grid, label, value) {
 function closeModal(name) {
   const elNode = document.getElementById(`${name}-backdrop`);
   if (elNode) elNode.hidden = true;
+  if (name === 'detail' && state.openDataset) {
+    state.openDataset = null;
+    syncUrlParams();
+  }
   if (!getActiveModalBackdrop() && lastFocusedElement && document.contains(lastFocusedElement)) {
     lastFocusedElement.focus();
     lastFocusedElement = null;
@@ -1323,6 +1391,35 @@ function readUrlParams() {
   }
   const q = params.get('q');
   if (q) state.searchQuery = q;
+  const dataset = params.get('dataset');
+  if (dataset) state.openDataset = dataset;
+
+  // OSM-style map position: #map=zoom/lat/lng
+  const m = /(?:^#|&)map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)/.exec(window.location.hash);
+  if (m) {
+    const [zoom, lat, lng] = m.slice(1).map(Number);
+    if (zoom >= 2 && zoom <= 16 && Math.abs(lat) <= 90 && Number.isFinite(lng)) {
+      state.initialView = { zoom, lat, lng: wrapLongitude(lng) };
+    }
+  }
+}
+
+function findItemByRawId(rawId) {
+  // Prefer the catalog from ?catalog= so ids present in both resolve as linked
+  const order = state.activeCatalog === 'routing' ? ['routing', 'tidal'] : ['tidal', 'routing'];
+  for (const key of order) {
+    const item = state.catalogs[key].items.find((i) => i.rawId === rawId);
+    if (item) {
+      if (state.activeCatalog !== key) {
+        state.activeCatalog = key;
+        state.activeTypes.clear();
+        syncCatalogUI();
+        syncTypePillUI();
+      }
+      return item;
+    }
+  }
+  return null;
 }
 
 function syncUrlParams() {
@@ -1333,8 +1430,17 @@ function syncUrlParams() {
   }
   if (state.activeTags.size) params.set('tags', [...state.activeTags].join(','));
   if (state.searchQuery.trim()) params.set('q', state.searchQuery.trim());
+  if (state.openDataset) params.set('dataset', state.openDataset);
   const qs = params.toString();
-  const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+  let hash = '';
+  if (map) {
+    const c = map.getCenter();
+    const z = map.getZoom();
+    const prec = Math.max(2, Math.ceil(Math.log10(Math.pow(2, z))));
+    // Leaflet does not wrap the center after panning across the antimeridian
+    hash = `#map=${Math.round(z * 100) / 100}/${c.lat.toFixed(prec)}/${wrapLongitude(c.lng).toFixed(prec)}`;
+  }
+  const newUrl = (qs ? `${window.location.pathname}?${qs}` : window.location.pathname) + hash;
   window.history.replaceState(null, '', newUrl);
 }
 
