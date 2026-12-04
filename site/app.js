@@ -813,6 +813,20 @@ async function locateUser({ forceIp = false } = {}) {
 
 let toastTimer = null;
 
+async function copyDatasetLink(item, btn) {
+  // No #map= hash: the recipient's map zooms to fit the dataset on their screen
+  const link = `${window.location.origin}${window.location.pathname}?dataset=${encodeURIComponent(item.rawId)}`;
+  const label = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(link);
+    btn.textContent = 'Link copied ✓';
+    setTimeout(() => { btn.textContent = label; }, 2000);
+  } catch {
+    // Clipboard API unavailable (insecure context / permission denied)
+    window.prompt('Copy this link:', link);
+  }
+}
+
 function showMapToast(message, { actionLabel, onAction, timeoutMs = 10000 } = {}) {
   const toast = document.getElementById('map-toast');
   const text = document.getElementById('map-toast-text');
@@ -1048,6 +1062,15 @@ function openDetailModal(item) {
       flyToItem(item);
     });
     footer.appendChild(zoomBtn);
+  }
+
+  if (item.rawId) {
+    const shareBtn = el('button', 'btn btn-secondary');
+    shareBtn.type = 'button';
+    shareBtn.textContent = 'Copy link 🔗';
+    shareBtn.title = 'Copy a link that opens this dataset';
+    shareBtn.addEventListener('click', () => copyDatasetLink(item, shareBtn));
+    footer.appendChild(shareBtn);
   }
 
   if (item.url) {
