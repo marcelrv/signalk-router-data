@@ -109,12 +109,12 @@ SOURCES = {
         "intro": (
             "Rolling data release: high-resolution **forecast currents for the Dutch "
             "Wadden Sea and the Delta** (tide + wind + surge, depth-averaged), regenerated from "
-            "the 00Z and 12Z runs of Rijkswaterstaat's operational DCSM-FM 100 m model as "
+            "the latest run of Rijkswaterstaat's operational DCSM-FM 100 m model as "
             "published on the open [NOOS Matroos](https://noos.matroos.rws.nl/) server "
             "(source `dcsm7_harmonie_bf_f2w_zuno`) — u/v regridded from the curvilinear model "
             "grid to a regular lat/lon grid and re-encoded as compact GRIB2."
         ),
-        "updated": "twice daily (~06:30 and ~18:30 UTC, from the 00Z and 12Z runs)",
+        "updated": "four times a day (~05:00, 11:00, 17:00 and 23:00 UTC, from the newest model run)",
         "footer": [
             "- Depth-averaged currents: expect speeds ~20% below surface-current models "
             "such as BSH. Dry tidal flats read 0.",
