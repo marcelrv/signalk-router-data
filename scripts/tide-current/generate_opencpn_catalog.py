@@ -18,7 +18,8 @@ the manifests on GitHub Pages.
 
 Output (in --output-dir):
   sources.json          catalog fragment in OpenCPN format
-  <region_id>.json      one manifest per GRIB: {"url": "<download url>"}
+  <source>.<region_id>.<type>[.<variant>].json
+                        one manifest per GRIB: {"url": "<download url>"}
 
 Usage:
   python scripts/tide-current/generate_opencpn_catalog.py \
@@ -64,8 +65,8 @@ def is_fixed_url(url):
     return bool(url) and url.startswith(("https://", "http://")) and "{" not in url
 
 
-def safe_id(region_id):
-    return re.sub(r"[^A-Za-z0-9_.-]", "_", region_id)
+def safe_id(value):
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", value)
 
 
 def build_catalog(index, base_url):
@@ -81,7 +82,7 @@ def build_catalog(index, base_url):
 
         areas = {}
         for f in files:
-            rid = safe_id(f["region_id"])
+            rid = f["region_id"]
             box = bbox(f.get("boundary_geometry")) or bbox(src.get("region", {}).get("boundary_geometry"))
             if box is None:
                 print(f"warning: {src['id']}/{rid} has no geometry, skipped", file=sys.stderr)
@@ -89,14 +90,22 @@ def build_catalog(index, base_url):
             if box["lon_max"] - box["lon_min"] > 180:
                 print(f"warning: {src['id']}/{rid} spans the antimeridian, skipped", file=sys.stderr)
                 continue
-            if rid in manifests and manifests[rid]["url"] != f["url_template"]:
-                print(f"error: region_id {rid} used for two different URLs", file=sys.stderr)
-                sys.exit(1)
-            manifests[rid] = {"url": f["url_template"]}
-            areas.setdefault(rid, {
-                "name": f.get("name") or rid,
-                "boundary": box,
-                "gribs": [{"name": GRIB_NAME, "cat_url": f"{base_url}opencpn/{rid}.json"}],
+            # The spec makes region_id + type + variant unique within a source,
+            # so a region may have several files (e.g. nowcast + forecast).
+            ftype = f.get("type") or "forecast"
+            variant = f.get("variant")
+            key = safe_id(".".join(p for p in (src["id"], rid, ftype, variant) if p))
+            if key in manifests:
+                if manifests[key]["url"] != f["url_template"]:
+                    print(f"error: {key} used for two different URLs", file=sys.stderr)
+                    sys.exit(1)
+                continue
+            manifests[key] = {"url": f["url_template"]}
+            area = areas.setdefault(rid, {"name": f.get("name") or rid, "boundary": box, "gribs": []})
+            qualifier = ", ".join(p for p in (ftype if ftype != "forecast" else None, variant) if p)
+            area["gribs"].append({
+                "name": f"{GRIB_NAME} ({qualifier})" if qualifier else GRIB_NAME,
+                "cat_url": f"{base_url}opencpn/{key}.json",
             })
 
         if areas:
