@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'scripts/build-seo.py'
+      - 'scripts/tide-current/generate_opencpn_catalog.py'
       - 'tide-current-index.json'
       - 'routing-index.json'
       - '.github/workflows/deploy-pages.yml'
@@ -36,6 +37,10 @@ jobs:
         with:
           ref: main
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Assemble Pages artifact & SEO metadata
         run: |
           mkdir -p _site
@@ -44,8 +49,14 @@ jobs:
           cp routing-index.json _site/
           python3 scripts/build-seo.py _site
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      # OpenCPN grib_pi "Local models" catalog + per-GRIB manifests, generated
+      # from tide-current-index.json (served at <pages>/opencpn/sources.json).
+      - name: Generate OpenCPN GRIB catalog
+        run: |
+          python3 scripts/tide-current/generate_opencpn_catalog.py \
+            --index tide-current-index.json \
+            --output-dir _site/opencpn \
+            --base-url "${{ steps.pages.outputs.base_url }}"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -63,6 +63,7 @@ See [specs/tide-current-catalog.md](specs/tide-current-catalog.md) for the full 
 | Routing graph databases | [`routing-index.json`](routing-index.json) | [specs/routing-database-catalog.md](specs/routing-database-catalog.md) |
 | Tide/current data sources | [`tide-current-index.json`](tide-current-index.json) | [specs/tide-current-catalog.md](specs/tide-current-catalog.md) |
 | Unified Tidal and Current Exchange Format (UTCEF) | — | [specs/utcef-specification.md](specs/utcef-specification.md) |
+| OpenCPN GRIB plugin *Local models* catalog (generated from the tide/current index at Pages deploy) | [`opencpn/sources.json`](https://marcelrv.github.io/signalk-router-data/opencpn/sources.json) | [OpenCPN grib_pi catalog format](https://github.com/chartcatalogs/gribcatalog/blob/main/sources.json) |
 
 ## Quick Start
 
@@ -81,6 +82,7 @@ Multiple `.sqlite` files can coexist in the same directory — the plugin merges
 3. Download the sources for your region via the plugin UI (with automatic forecast refreshes)
 
 ### Other Marine Apps (OpenCPN, qtVlm, XyGrib, LuckGrib, Expedition)
+- **Forecast currents in OpenCPN (GRIB plugin):** a ready-made *Local models* catalog is published at [`opencpn/sources.json`](https://marcelrv.github.io/signalk-router-data/opencpn/sources.json) and proposed for the shared [OpenCPN GRIB catalog](https://github.com/chartcatalogs/gribcatalog). Once it is included there, the forecasts can be downloaded straight from *GRIB → Download → Local models*.
 - **Forecast currents (`.grb2`):** Browse the [Interactive GRIB2 Forecast Map](https://marcelrv.github.io/signalk-router-data/?type=grib2) and download the regional `.grb2` file directly, then open it in **OpenCPN** (built-in GRIB plugin → *Current* overlay), **qtVlm** (*GRIB → Open GRIB / Currents GRIB*), **XyGrib**, **LuckGrib**, or **Expedition/Adrena**.
 - **Harmonic stations (`HARMONICS_*` + `.IDX`):** Download both the `HARMONICS_*` data file and its matching `.IDX` companion file into the same folder, then select the `.IDX` file in **OpenCPN** (*Options → Charts → Tides & Currents → Add Dataset*) or use with **XTide**.
 

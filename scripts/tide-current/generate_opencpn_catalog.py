@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Generate an OpenCPN grib_pi "local models" catalog from tide-current-index.json.
+
+The OpenCPN GRIB plugin lists regional high-resolution GRIBs under
+"Local models", from a catalog at
+https://github.com/chartcatalogs/gribcatalog/blob/main/sources.json
+(format: {"sources": [{"source", "url", "description", "areas": [{"name",
+"boundary": {lat_min, lon_min, lat_max, lon_max}, "gribs": [{"name",
+"url" | "cat_url"}]}]}]}).
+
+Nothing here is hardcoded per dataset: every grib2 source in the index whose
+files have a fixed http(s) download URL (no {YYYYMMDD}-style placeholders)
+becomes one catalog source, and each of its regions one area. Each GRIB is
+listed with a ``cat_url`` that points to a small manifest ({"url": ...})
+written next to the catalog. The catalog entries therefore only need to
+change when regions are added or removed; download URLs can move by updating
+the manifests on GitHub Pages.
+
+Output (in --output-dir):
+  sources.json          catalog fragment in OpenCPN format
+  <region_id>.json      one manifest per GRIB: {"url": "<download url>"}
+
+Usage:
+  python scripts/tide-current/generate_opencpn_catalog.py \
+      --index tide-current-index.json --output-dir _site/opencpn \
+      --base-url https://marcelrv.github.io/signalk-router-data/
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+
+GRIB_NAME = "Currents"
+
+
+def iter_coords(geometry):
+    """Yield (lon, lat) pairs from a GeoJSON Polygon/MultiPolygon."""
+    def walk(node):
+        if node and isinstance(node[0], (int, float)):
+            yield node[0], node[1]
+        else:
+            for child in node:
+                yield from walk(child)
+    yield from walk(geometry.get("coordinates", []))
+
+
+def bbox(geometry):
+    coords = list(iter_coords(geometry or {}))
+    if not coords:
+        return None
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    return {
+        "lat_min": round(min(lats), 3),
+        "lon_min": round(min(lons), 3),
+        "lat_max": round(max(lats), 3),
+        "lon_max": round(max(lons), 3),
+    }
+
+
+def is_fixed_url(url):
+    return bool(url) and url.startswith(("https://", "http://")) and "{" not in url
+
+
+def safe_id(region_id):
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", region_id)
+
+
+def build_catalog(index, base_url):
+    base_url = base_url.rstrip("/") + "/"
+    sources = []
+    manifests = {}
+    for src in index.get("sources", []):
+        if src.get("type") != "grib2":
+            continue
+        files = src.get("files", [])
+        if not files or not all(is_fixed_url(f.get("url_template")) for f in files):
+            continue
+
+        areas = {}
+        for f in files:
+            rid = safe_id(f["region_id"])
+            box = bbox(f.get("boundary_geometry")) or bbox(src.get("region", {}).get("boundary_geometry"))
+            if box is None:
+                print(f"warning: {src['id']}/{rid} has no geometry, skipped", file=sys.stderr)
+                continue
+            if box["lon_max"] - box["lon_min"] > 180:
+                print(f"warning: {src['id']}/{rid} spans the antimeridian, skipped", file=sys.stderr)
+                continue
+            if rid in manifests and manifests[rid]["url"] != f["url_template"]:
+                print(f"error: region_id {rid} used for two different URLs", file=sys.stderr)
+                sys.exit(1)
+            manifests[rid] = {"url": f["url_template"]}
+            areas.setdefault(rid, {
+                "name": f.get("name") or rid,
+                "boundary": box,
+                "gribs": [{"name": GRIB_NAME, "cat_url": f"{base_url}opencpn/{rid}.json"}],
+            })
+
+        if areas:
+            sources.append({
+                "source": src.get("name") or src["id"],
+                "url": f"{base_url}?dataset={src['id']}",
+                "description": src.get("description", ""),
+                "areas": sorted(areas.values(), key=lambda a: a["name"]),
+            })
+    return {"sources": sources}, manifests
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--index", default="tide-current-index.json")
+    ap.add_argument("--output-dir", required=True)
+    ap.add_argument("--base-url", required=True,
+                    help="public URL of the GitHub Pages site the output is served under")
+    args = ap.parse_args()
+
+    with open(args.index, encoding="utf-8") as fh:
+        index = json.load(fh)
+    catalog, manifests = build_catalog(index, args.base_url)
+
+    os.makedirs(args.output_dir, exist_ok=True)
+    with open(os.path.join(args.output_dir, "sources.json"), "w", encoding="utf-8") as fh:
+        json.dump(catalog, fh, indent=4, ensure_ascii=False)
+        fh.write("\n")
+    for rid, manifest in manifests.items():
+        with open(os.path.join(args.output_dir, f"{rid}.json"), "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh)
+            fh.write("\n")
+
+    n_areas = sum(len(s["areas"]) for s in catalog["sources"])
+    print(f"OpenCPN catalog: {len(catalog['sources'])} sources, {n_areas} areas -> {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()
