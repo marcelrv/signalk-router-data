@@ -8,9 +8,10 @@ https://github.com/chartcatalogs/gribcatalog/blob/main/sources.json
 "boundary": {lat_min, lon_min, lat_max, lon_max}, "gribs": [{"name",
 "url" | "cat_url"}]}]}]}).
 
-Nothing here is hardcoded per dataset: every grib2 source in the index whose
-files have a fixed http(s) download URL (no {YYYYMMDD}-style placeholders)
-becomes one catalog source, and each of its regions one area. Each GRIB is
+Nothing here is hardcoded per dataset: every grib2 source in the index with
+files that have a fixed http(s) download URL (no {YYYYMMDD}-style
+placeholders, no ftp) becomes one catalog source, and each of its regions one
+area; files without such a URL are skipped with a warning. Each GRIB is
 listed with a ``cat_url`` that points to a small manifest ({"url": ...})
 written next to the catalog. The catalog entries therefore only need to
 change when regions are added or removed; download URLs can move by updating
@@ -29,6 +30,7 @@ Usage:
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -53,11 +55,22 @@ def bbox(geometry):
         return None
     lons = [c[0] for c in coords]
     lats = [c[1] for c in coords]
+    # Round outward (floor the minimums, ceil the maximums) so the advertised
+    # box never ends up smaller than the GRIB's real coverage.
     return {
-        "lat_min": round(min(lats), 3),
-        "lon_min": round(min(lons), 3),
-        "lat_max": round(max(lats), 3),
-        "lon_max": round(max(lons), 3),
+        "lat_min": math.floor(min(lats) * 1000) / 1000,
+        "lon_min": math.floor(min(lons) * 1000) / 1000,
+        "lat_max": math.ceil(max(lats) * 1000) / 1000,
+        "lon_max": math.ceil(max(lons) * 1000) / 1000,
+    }
+
+
+def union(a, b):
+    return {
+        "lat_min": min(a["lat_min"], b["lat_min"]),
+        "lon_min": min(a["lon_min"], b["lon_min"]),
+        "lat_max": max(a["lat_max"], b["lat_max"]),
+        "lon_max": max(a["lon_max"], b["lon_max"]),
     }
 
 
@@ -76,14 +89,16 @@ def build_catalog(index, base_url):
     for src in index.get("sources", []):
         if src.get("type") != "grib2":
             continue
-        files = src.get("files", [])
-        if not files or not all(is_fixed_url(f.get("url_template")) for f in files):
-            continue
+        files = src.get("files") or []
+        fixed = [f for f in files if is_fixed_url(f.get("url_template"))]
+        if len(fixed) < len(files):
+            print(f"warning: {src['id']}: {len(files) - len(fixed)} of {len(files)} files have no "
+                  f"fixed http(s) URL, skipped", file=sys.stderr)
 
         areas = {}
-        for f in files:
+        for f in fixed:
             rid = f["region_id"]
-            box = bbox(f.get("boundary_geometry")) or bbox(src.get("region", {}).get("boundary_geometry"))
+            box = bbox(f.get("boundary_geometry")) or bbox((src.get("region") or {}).get("boundary_geometry"))
             if box is None:
                 print(f"warning: {src['id']}/{rid} has no geometry, skipped", file=sys.stderr)
                 continue
@@ -101,7 +116,13 @@ def build_catalog(index, base_url):
                     sys.exit(1)
                 continue
             manifests[key] = {"url": f["url_template"]}
-            area = areas.setdefault(rid, {"name": f.get("name") or rid, "boundary": box, "gribs": []})
+            area = areas.get(rid)
+            if area is None:
+                area = areas[rid] = {"name": f.get("name") or rid, "boundary": box, "gribs": []}
+            else:
+                # Several files per region (nowcast + forecasts): advertise the
+                # union of their extents.
+                area["boundary"] = union(area["boundary"], box)
             qualifier = ", ".join(p for p in (ftype if ftype != "forecast" else None, variant) if p)
             area["gribs"].append({
                 "name": f"{GRIB_NAME} ({qualifier})" if qualifier else GRIB_NAME,
@@ -114,7 +135,7 @@ def build_catalog(index, base_url):
                 # grib_pi shows one URL per source (its areas reuse it), and the
                 # site only deep-links per region, so link the GRIB2 forecast map.
                 "url": f"{base_url}?type=grib2",
-                "description": src.get("description", ""),
+                "description": src.get("description") or "",
                 "areas": sorted(areas.values(), key=lambda a: a["name"]),
             })
     return {"sources": sources}, manifests

@@ -51,7 +51,9 @@ jobs:
 
       # OpenCPN grib_pi "Local models" catalog + per-GRIB manifests, generated
       # from tide-current-index.json (served at <pages>/opencpn/sources.json).
+      # Optional extra: a catalog problem must not block the site deploy.
       - name: Generate OpenCPN GRIB catalog
+        continue-on-error: true
         run: |
           python3 scripts/tide-current/generate_opencpn_catalog.py \
             --index tide-current-index.json \
