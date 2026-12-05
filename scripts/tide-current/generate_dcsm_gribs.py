@@ -6,26 +6,31 @@
 GRIB2 generator for Rijkswaterstaat DCSM-FM 100 m forecast currents
 (Dutch Wadden Sea + Delta), from the open NOOS Matroos server.
 
-Pipeline: pick a run -> download the whole-shelf NetCDF -> crop each region
--> regrid the curvilinear source onto a regular lat/lon grid -> write one
-multi-message GRIB2 per region with the shared grib2_writer tail (same wire
-format as the CMEMS/CIOPS/OFS files) -> delete the raw file.
+Pipeline: pick a run -> fetch each region's block of the native model grid
+with get_matroos (server-side crop) -> regrid the curvilinear source onto a
+regular lat/lon grid -> write one multi-message GRIB2 per region with the
+shared grib2_writer tail (same wire format as the CMEMS/CIOPS/OFS files).
 
-Source quirks (checked on real runs, Nov 2026):
-  - Matroos cannot subset 2-D maps on the server: one run is a single
-    ~4.5 GB NetCDF covering the NW European shelf (ZUNO v4 curvilinear
-    grid, dims time x row x col = 307 x 638 x 1449). It is streamed to disk
-    with curl and read with netCDF4 slices. Speed depends on where it runs:
-    ~4 MB/s (~18 min) from the Netherlands, but only ~0.8 MB/s (~95 min) on a
-    GitHub-hosted runner (measured 2026-11-21). The server ignores Range
-    requests, so the download cannot be split into parallel parts.
-  - `time` has 307 slots at 10-min steps from analysis -3 h. The 00Z run of
-    21 Nov 2026 filled all of them (to +48 h); runs seen earlier filled only
-    ~169 (to +25 h) and padded the rest with time = 0 (not masked). So the
-    horizon varies: every full hour from the analysis up to
-    max_forecast_hours is kept as long as the hours are contiguous, and a run
-    that does not reach forecast_hours (the guaranteed minimum) is rejected.
-  - lat/lon (row, col) hold fill values outside the model domain.
+Source quirks (checked on real runs, Nov-Dec 2026):
+  - get_netcdf.php only serves a whole run: one ~4.5 GB NetCDF for the NW
+    European shelf (~95 min on a GitHub runner). get_matroos.php crops on
+    the server instead: with xmin/xmax/ymin/ymax (WGS84) and no xn/yn it
+    returns the model's own ZUNO v4 curvilinear cells covering the box,
+    values identical to the full file. A region is ~25 MB per 24 hourly
+    steps (~20 s); one request is capped somewhere around 75-100 MB, so the
+    forecast is fetched in CHUNK_HOURS pieces.
+  - get_matroos answers any analysis time, also one that does not exist,
+    and labels the data with the requested time; so only runs listed by
+    get_anal_times are requested. Asking past the end of a run returns a
+    plain-text "geen data beschikbaar" message, which ends the forecast.
+    The atime variable echoes the requested time, but the global
+    analysis_time attribute names the run actually served; it is checked
+    against the requested run.
+  - Runs start every 3 h. Every run seen in Dec 2026 reached +48 h (some
+    in Nov stopped at +25 h): every full hour up to max_forecast_hours is
+    kept as long as the hours are contiguous, and a run that does not reach
+    forecast_hours (the guaranteed minimum) is rejected.
+  - lat/lon (variables y/x) hold fill values outside the model domain.
   - Land cells are masked (the mask does not change in time). Dry cells are
     NOT masked: their velocity is exactly 0, and stays 0 here (a dry flat
     has no current; it is not missing data).
@@ -44,8 +49,8 @@ to every hour.
 
 Usage:
     python generate_dcsm_gribs.py [--output-dir DIR] [--regions r1,r2]
-        [--cycles 00,12] [--analysis YYYYMMDDHHMM] [--raw-file FILE]
-        [--keep-raw] [--forecast-hours N]
+        [--cycles 00,03,...] [--analysis YYYYMMDDHHMM] [--keep-raw]
+        [--forecast-hours N]
 
 Requires: numpy, scipy, netCDF4, eccodes, curl.
 """
@@ -73,23 +78,35 @@ import rws_dcsm  # noqa: E402
 
 REGIONS = rws_dcsm.REGIONS
 
-# Source cells this far outside a region box are still read, so the
-# triangulation reaches the box edges.
+# Source cells this far outside a region box are still requested and read,
+# so the triangulation reaches the box edges.
 CROP_MARGIN_DEG = 0.03
-# A full run is ~4.5 GB (Nov 2026); anything much smaller is an error page or a
-# truncated transfer.
-MIN_RAW_BYTES = 500_000_000
-# Total time for the download, all attempts together. A full transfer takes
-# ~95 min on a GitHub runner; the workflow's job timeout (330 min) leaves
-# ~60 min on top of this for setup, processing and the release upload.
-DOWNLOAD_BUDGET_S = 270 * 60
-# Abort an attempt that stalls (below 10 kB/s for 5 min) so it can be retried.
-STALL_BYTES_PER_S = 10_000
-STALL_SECONDS = 300
-RETRY_WAIT_S = 120
-MIN_ATTEMPT_S = 15 * 60
+# Lead hours per get_matroos request. One request seems capped somewhere
+# between ~75 and ~100 MB (a 48 h Wadden request at 30-min steps got a 503);
+# 25 hourly steps of the larger region are ~29 MB (two requests for +48 h).
+CHUNK_HOURS = 25
+# stridetime=12 gives hourly steps from the 10-min source (checked Dec 2026:
+# the stride unit is 5 min, not one source step).
+STRIDE_HOURLY = 12
+# A chunk normally takes ~20 s. Each attempt may use REQUEST_TIMEOUT_S, and
+# all downloads of one job together get DOWNLOAD_BUDGET_S: the workflow's job
+# timeout (40 min) must leave room after it for processing and the release
+# upload, or a slow server would get the whole job killed and even a finished
+# region would not be published.
+REQUEST_TIMEOUT_S = 180
+REQUEST_ATTEMPTS = 3
+RETRY_WAIT_S = 30
+DOWNLOAD_BUDGET_S = 20 * 60
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 KM_PER_DEG_LAT = 110.57
+
+
+class NoData(Exception):
+    """Matroos has no data for the requested period (past the end of the run)."""
+
+
+class OutOfTime(Exception):
+    """The download budget (DOWNLOAD_BUDGET_S) is used up."""
 
 
 # ---------------------------------------------------------------------------
@@ -107,56 +124,141 @@ def list_runs(days_back: int = 3) -> list:
                   for s in tokens if s.isdigit() and len(s) == 12)
 
 
-def pick_run(cycles: list) -> datetime:
-    runs = [t for t in retry(list_runs, label="list runs") if f"{t:%H}" in cycles and t.minute == 0]
+def pick_run(cycles: list, wanted: datetime = None) -> datetime:
+    """The latest listed run whose hour is in cycles, or `wanted` if it is
+    listed. get_matroos answers any analysis time, even one that does not
+    exist (it then labels data from another run with the requested time), so
+    only listed runs may be requested."""
+    runs = retry(list_runs, label="list runs")
+    if wanted is not None:
+        if wanted not in runs:
+            raise RuntimeError(f"run {wanted:%Y%m%d%H%M} is not listed on Matroos (last 3 days)")
+        return wanted
+    runs = [t for t in runs if f"{t:%H}" in cycles and t.minute == 0]
     if not runs:
         raise RuntimeError(f"no {'/'.join(cycles)}Z run listed on Matroos in the last 3 days")
     return runs[-1]
 
 
-def download_run(analysis: datetime, dest: str) -> None:
-    url = (f"{rws_dcsm.MATROOS_BASE}/get_netcdf.php?database={rws_dcsm.MATROOS_DATABASE}"
-           f"&source={rws_dcsm.MATROOS_SOURCE}&analysis={analysis:%Y%m%d%H%M}&timezone=GMT")
-    print(f"  downloading {url}", file=sys.stderr)
+def _fetch_chunk(analysis: datetime, bounds: dict, t0: datetime, t1: datetime, dest: str,
+                 timeout_s: int) -> None:
+    """One get_matroos request: velu/velv on the native curvilinear cells
+    covering bounds (+ margin), hourly from t0 to t1, as NetCDF."""
+    m = CROP_MARGIN_DEG
+    url = (f"{rws_dcsm.MATROOS_BASE}/get_matroos.php?source={rws_dcsm.MATROOS_SOURCE}"
+           f"&anal={analysis:%Y%m%d%H%M}&from={t0:%Y%m%d%H%M}&to={t1:%Y%m%d%H%M}"
+           f"&stridetime={STRIDE_HOURLY}&field=velu,velv&format=nc&coords=WGS84"
+           f"&xmin={bounds['min_lon'] - m:.4f}&xmax={bounds['max_lon'] + m:.4f}"
+           f"&ymin={bounds['min_lat'] - m:.4f}&ymax={bounds['max_lat'] + m:.4f}")
     tmp = dest + ".part"
-    t0 = time.monotonic()
-    deadline = t0 + DOWNLOAD_BUDGET_S
-    attempt = 0
-    # Retry until the total budget is used up rather than a fixed number of
-    # times: a short outage (HTTP 5xx, connection refused) fails fast and is
-    # retried every RETRY_WAIT_S, while each attempt may use whatever budget is
-    # left, so a slow but steady transfer still completes. No curl --retry:
-    # its retries would not respect the overall deadline.
-    while True:
-        attempt += 1
-        left = deadline - time.monotonic()
+    try:
+        subprocess.run(["curl", "-fsS", "-m", str(timeout_s), "-o", tmp, url], check=True)
+        with open(tmp, "rb") as f:
+            head = f.read(400)
+        if not head.startswith((b"CDF", b"\x89HDF")):
+            text = head.decode("utf-8", "replace").strip()
+            # "er is geen data beschikbaar ... in de gevraagde periode"
+            if "geen data" in text:
+                raise NoData(text)
+            raise RuntimeError(f"not a NetCDF file: {text[:200]!r}")
+        os.replace(tmp, dest)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def _fetch_chunk_retrying(label: str, deadline: float, **kwargs) -> None:
+    """_fetch_chunk with retries for transient failures, within the overall
+    download deadline (time.monotonic()). NoData is an answer, not a
+    failure, so it is passed on at once."""
+    for attempt in range(1, REQUEST_ATTEMPTS + 1):
+        left = int(deadline - time.monotonic())
+        if left < 30:
+            raise OutOfTime(f"{label}: download budget of {DOWNLOAD_BUDGET_S // 60} min used up")
         try:
-            subprocess.run(["curl", "-fsS", "-m", str(int(left)),
-                            "--speed-limit", str(STALL_BYTES_PER_S), "--speed-time", str(STALL_SECONDS),
-                            "-o", tmp, url], check=True)
-            size = os.path.getsize(tmp)
-            if size < MIN_RAW_BYTES:
-                raise RuntimeError(f"download only {size} bytes, expected a multi-GB NetCDF")
-            os.replace(tmp, dest)
-            break
+            return _fetch_chunk(timeout_s=min(REQUEST_TIMEOUT_S, left), **kwargs)
+        except NoData:
+            raise
         except Exception as e:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-            left = deadline - time.monotonic() - RETRY_WAIT_S
-            if left < MIN_ATTEMPT_S:
-                raise RuntimeError(f"download failed after {attempt} attempt(s) in "
-                                   f"{(time.monotonic() - t0) / 60:.0f} min: {e}") from e
-            print(f"  download attempt {attempt} failed ({type(e).__name__}: {e}); retrying in "
-                  f"{RETRY_WAIT_S}s, {left / 60:.0f} min of the budget left", file=sys.stderr)
-            time.sleep(RETRY_WAIT_S)
-    dt = time.monotonic() - t0
-    size = os.path.getsize(dest)
-    print(f"  downloaded {size / 1e9:.2f} GB in {dt / 60:.1f} min "
-          f"({size / 1e6 / max(dt, 1):.1f} MB/s)", file=sys.stderr)
+            wait = RETRY_WAIT_S * attempt
+            if attempt == REQUEST_ATTEMPTS or deadline - time.monotonic() - wait < 30:
+                raise
+            print(f"  {label}: attempt {attempt}/{REQUEST_ATTEMPTS} failed "
+                  f"({type(e).__name__}: {e}); retrying in {wait}s", file=sys.stderr)
+            time.sleep(wait)
+
+
+def _parse_analysis_attr(ds) -> datetime:
+    """The run the server actually used, from the global analysis_time
+    attribute ("2026-12-05 12:00:00 GMT"). Unlike the atime variable, which
+    echoes the requested time, it names the run the data came from (checked
+    Dec 2026: anal=...1800 before that run existed came back as 15:00)."""
+    raw = getattr(ds, "analysis_time", None)
+    if raw is None:
+        raise RuntimeError("get_matroos NetCDF has no analysis_time attribute; cannot verify the run")
+    try:
+        return datetime.strptime(raw.strip(), "%Y-%m-%d %H:%M:%S GMT").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise RuntimeError(f"unexpected analysis_time attribute {raw!r}") from None
+
+
+def download_region(rid: str, analysis: datetime, bounds: dict, max_hours: int, work_dir: str,
+                    deadline: float, keep: bool = False) -> dict:
+    """Hourly velu/velv for one region from +0 h to +max_hours (or the end of
+    the run, whichever comes first), fetched in CHUNK_HOURS pieces and
+    joined. Returns lat/lon (2-D), analysis/time (minutes since epoch) and
+    the masked u/v stacks (time, row, col)."""
+    parts, start = [], 0
+    try:
+        while start <= max_hours:
+            stop = min(start + CHUNK_HOURS - 1, max_hours)
+            dest = os.path.join(work_dir, f"_dcsm_{analysis:%Y%m%d%H%M}_{rid}_{start:02d}.nc")
+            t0 = time.monotonic()
+            try:
+                _fetch_chunk_retrying(f"get_matroos +{start}..+{stop} h", deadline,
+                                      analysis=analysis, bounds=bounds,
+                                      t0=analysis + timedelta(hours=start),
+                                      t1=analysis + timedelta(hours=stop), dest=dest)
+            except NoData:
+                if not parts:
+                    raise RuntimeError(f"Matroos has no data for run {analysis:%Y%m%d%H%M}")
+                break  # the run ends before this chunk
+            parts.append(dest)
+            print(f"  +{start}..+{stop} h: {os.path.getsize(dest) / 1e6:.1f} MB in "
+                  f"{time.monotonic() - t0:.0f} s", file=sys.stderr)
+            start = stop + 1
+
+        lat = lon = None
+        times, us, vs = [], [], []
+        for path in parts:
+            with netCDF4.Dataset(path) as ds:
+                ds.set_auto_mask(True)
+                served = _parse_analysis_attr(ds)
+                if served != analysis:
+                    raise RuntimeError(f"Matroos served run {served:%Y%m%d%H%M} for requested run "
+                                       f"{analysis:%Y%m%d%H%M} ({os.path.basename(path)})")
+                la = np.ma.filled(ds["y"][:].astype(np.float64), np.nan)
+                lo = np.ma.filled(ds["x"][:].astype(np.float64), np.nan)
+                if lat is None:
+                    lat, lon = la, lo
+                elif not (np.array_equal(la, lat, equal_nan=True) and np.array_equal(lo, lon, equal_nan=True)):
+                    raise RuntimeError("chunks of one run came back on different grids")
+                times.append(_minutes_since_epoch(ds["time"]))
+                us.append(ds["velu"][:])
+                vs.append(ds["velv"][:])
+    finally:
+        if not keep:
+            for path in parts:
+                if os.path.exists(path):
+                    os.remove(path)
+    return {"lat": lat, "lon": lon,
+            "analysis": (analysis - EPOCH).total_seconds() / 60.0,
+            "time": np.concatenate(times),
+            "velu": np.ma.concatenate(us), "velv": np.ma.concatenate(vs)}
 
 
 # ---------------------------------------------------------------------------
-# Source file reading
+# Source data checks
 # ---------------------------------------------------------------------------
 
 def _minutes_since_epoch(var) -> np.ndarray:
@@ -173,22 +275,18 @@ def _minutes_since_epoch(var) -> np.ndarray:
     raise RuntimeError(f"unexpected time units {units!r}")
 
 
-def select_hours(ds, min_hours: int, max_hours: int) -> tuple:
-    """Returns (analysis datetime, [(time index, lead hour), ...]) for the
-    contiguous full-hour slots from the analysis up to +max_hours. Padding
-    slots (time == 0) fall outside that window and drop out. Fails if the
-    contiguous run does not reach +min_hours."""
-    anal_min = float(_minutes_since_epoch(ds["analysis_time"])[0])
-    analysis = EPOCH + timedelta(minutes=anal_min)
-    t = _minutes_since_epoch(ds["time"])
+def select_hours(src: dict, min_hours: int, max_hours: int) -> list:
+    """[(time index, lead hour), ...] for the contiguous full-hour steps from
+    the analysis up to +max_hours. Fails if they do not reach +min_hours."""
+    anal_min = src["analysis"]
     picked = {}
-    for i, m in enumerate(t):
+    for i, m in enumerate(src["time"]):
         lead = (m - anal_min) / 60.0
         if 0 <= lead <= max_hours + 1e-6 and abs(lead - round(lead)) < 1e-6:
             picked.setdefault(int(round(lead)), i)
     hours = sorted(picked)
     if not hours or hours[0] != 0:
-        raise RuntimeError(f"no analysis-time slot in the file (analysis {analysis:%Y-%m-%d %H:%MZ})")
+        raise RuntimeError("no analysis-time step in the data")
     # Keep the contiguous hours from 0; the guaranteed minimum must be there,
     # or a truncated run would be published while the notes promise +min_hours.
     last = 0
@@ -197,14 +295,13 @@ def select_hours(ds, min_hours: int, max_hours: int) -> tuple:
     if last < min_hours:
         missing = sorted(set(range(min_hours + 1)) - set(hours))
         raise RuntimeError(f"missing lead hours {missing} (need at least 0..{min_hours})")
-    return analysis, [(picked[h], h) for h in range(last + 1)]
+    return [(picked[h], h) for h in range(last + 1)]
 
 
-def read_crop(ds, bounds: dict) -> tuple:
-    """Row/col slices of the source grid covering bounds (+ margin), and the
-    lat/lon of that block (NaN where the grid is filled)."""
-    lat = np.ma.filled(ds["lat"][:].astype(np.float64), np.nan)
-    lon = np.ma.filled(ds["lon"][:].astype(np.float64), np.nan)
+def read_crop(src: dict, bounds: dict) -> tuple:
+    """Row/col slices of the downloaded block covering bounds (+ margin), and
+    the lat/lon there (NaN where the grid is filled)."""
+    lat, lon = src["lat"], src["lon"]
     m = CROP_MARGIN_DEG
     inside = ((lon >= bounds["min_lon"] - m) & (lon <= bounds["max_lon"] + m)
               & (lat >= bounds["min_lat"] - m) & (lat <= bounds["max_lat"] + m))
@@ -289,15 +386,15 @@ def target_axes(bounds: dict, res_lat: float, res_lon: float) -> tuple:
 # Per region
 # ---------------------------------------------------------------------------
 
-def process_region(rid, r, ds, analysis, slots, out_dir):
+def process_region(rid, r, src, analysis, slots, out_dir):
     out = os.path.join(out_dir, f"{rid}_currents.grb2")
-    rs, cs, lat2d, lon2d = read_crop(ds, r["bounds"])
+    rs, cs, lat2d, lon2d = read_crop(src, r["bounds"])
     lats, lons = target_axes(r["bounds"], r["target_res_lat_deg"], r["target_res_lon_deg"])
     nj, ni = len(lats), len(lons)
 
     # Land mask from the analysis-time slot; it is static, which is checked
     # below on every hour.
-    u0 = ds["velu"][slots[0][0], rs, cs]
+    u0 = src["velu"][slots[0][0], rs, cs]
     wet = ~np.ma.getmaskarray(u0) & np.isfinite(lat2d) & np.isfinite(lon2d)
     mat, valid, st = build_regridder(lat2d, lon2d, wet, lats, lons)
     print(f"  {rid}: source block {lat2d.shape[0]}x{lat2d.shape[1]}, {int(wet.sum())} wet cells; "
@@ -307,8 +404,8 @@ def process_region(rid, r, ds, analysis, slots, out_dir):
 
     au, av, avu, ah = [], [], [], []
     for ti, lead in slots:
-        u = ds["velu"][ti, rs, cs]
-        v = ds["velv"][ti, rs, cs]
+        u = src["velu"][ti, rs, cs]
+        v = src["velv"][ti, rs, cs]
         if np.ma.getmaskarray(u)[wet].any() or np.ma.getmaskarray(v)[wet].any():
             raise RuntimeError(f"{rid}: a wet cell is masked at +{lead} h (land mask not static?)")
         uw = np.ma.filled(u, np.nan)[wet].astype(np.float64)
@@ -337,11 +434,9 @@ def main():
     parser.add_argument("--cycles", default=",".join(rws_dcsm.CYCLES),
                         help="Analysis hours to choose from, latest wins (default: %(default)s)")
     parser.add_argument("--analysis", default=None,
-                        help="Use this run (YYYYMMDDHHMM) instead of the latest")
-    parser.add_argument("--raw-file", default=None,
-                        help="Use an already-downloaded Matroos NetCDF (not deleted)")
+                        help="Use this run (YYYYMMDDHHMM) instead of the latest; must be listed on Matroos")
     parser.add_argument("--keep-raw", action="store_true",
-                        help="Keep the downloaded NetCDF")
+                        help="Keep the downloaded NetCDF pieces")
     parser.add_argument("--forecast-hours", type=int, default=None,
                         help="Require and write exactly this horizon (testing only)")
     args = parser.parse_args()
@@ -352,52 +447,40 @@ def main():
     if unknown:
         sys.exit(f"Unknown region id(s): {', '.join(unknown)}")
 
-    raw = args.raw_file
-    delete_raw = False
-    if raw is None:
-        if args.analysis:
-            analysis = datetime.strptime(args.analysis, "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
-        else:
-            analysis = pick_run([c.strip() for c in args.cycles.split(",")])
-        print(f"Run: {analysis:%Y-%m-%d %H:%MZ}", file=sys.stderr)
-        raw = os.path.join(args.output_dir, f"_dcsm_{analysis:%Y%m%d%H%M}.nc")
-        delete_raw = not args.keep_raw
+    wanted = None
+    if args.analysis:
         try:
-            download_run(analysis, raw)
-        except Exception as e:
-            print(f"Download failed: {type(e).__name__}: {e}", file=sys.stderr)
-            sys.exit(1)
-
-    generated, failed = 0, []
+            wanted = datetime.strptime(args.analysis, "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
+        except ValueError:
+            sys.exit(f"--analysis must be YYYYMMDDHHMM, got {args.analysis!r}")
     try:
-        with netCDF4.Dataset(raw) as ds:
-            ds.set_auto_mask(True)
-            fh = args.forecast_hours
-            min_h = fh if fh is not None else max(REGIONS[rid]["forecast_hours"] for rid in selected)
-            max_h = fh if fh is not None else max(
-                REGIONS[rid].get("max_forecast_hours", REGIONS[rid]["forecast_hours"]) for rid in selected)
-            analysis, slots = select_hours(ds, min_h, max_h)
-            print(f"Analysis {analysis:%Y-%m-%d %H:%MZ}, lead hours "
-                  f"{slots[0][1]}..{slots[-1][1]} ({len(slots)} steps)", file=sys.stderr)
-            if args.analysis and f"{analysis:%Y%m%d%H%M}" != args.analysis:
-                sys.exit(f"Server returned analysis {analysis:%Y%m%d%H%M}, wanted {args.analysis}")
-            for rid in selected:
-                r = REGIONS[rid]
-                print(f"\n=== {rid} ({r['name']}) ===", file=sys.stderr)
-                want = fh if fh is not None else r.get("max_forecast_hours", r["forecast_hours"])
-                try:
-                    path = process_region(rid, r, ds, analysis,
-                                          [s for s in slots if s[1] <= want], args.output_dir)
-                except Exception as e:
-                    print(f"  {rid}: ERROR — {type(e).__name__}: {e!r}", file=sys.stderr)
-                    traceback.print_exc()
-                    failed.append(rid)
-                    continue
-                print(f"  {os.path.basename(path)}: {os.path.getsize(path)} bytes", file=sys.stderr)
-                generated += 1
-    finally:
-        if delete_raw and os.path.exists(raw):
-            os.remove(raw)
+        analysis = pick_run([c.strip() for c in args.cycles.split(",")], wanted)
+    except Exception as e:
+        print(f"Run selection failed: {type(e).__name__}: {e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Run: {analysis:%Y-%m-%d %H:%MZ}", file=sys.stderr)
+
+    fh = args.forecast_hours
+    deadline = time.monotonic() + DOWNLOAD_BUDGET_S
+    generated, failed = 0, []
+    for rid in selected:
+        r = REGIONS[rid]
+        print(f"\n=== {rid} ({r['name']}) ===", file=sys.stderr)
+        min_h = fh if fh is not None else r["forecast_hours"]
+        max_h = fh if fh is not None else r.get("max_forecast_hours", r["forecast_hours"])
+        try:
+            src = download_region(rid, analysis, r["bounds"], max_h, args.output_dir,
+                                  deadline, keep=args.keep_raw)
+            slots = select_hours(src, min_h, max_h)
+            print(f"  lead hours {slots[0][1]}..{slots[-1][1]} ({len(slots)} steps)", file=sys.stderr)
+            path = process_region(rid, r, src, analysis, slots, args.output_dir)
+        except Exception as e:
+            print(f"  {rid}: ERROR — {type(e).__name__}: {e!r}", file=sys.stderr)
+            traceback.print_exc()
+            failed.append(rid)
+            continue
+        print(f"  {os.path.basename(path)}: {os.path.getsize(path)} bytes", file=sys.stderr)
+        generated += 1
 
     # Same exit codes as the other generators: 1 = nothing produced,
     # 2 = some regions failed (the workflow still uploads the others).

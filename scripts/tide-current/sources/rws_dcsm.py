@@ -20,8 +20,7 @@ with KNMI HARMONIE wind/pressure, as published on the open NOOS Matroos server
 interpolated to the ZUNO v4 curvilinear grid (638 x 1449), ~175-220 m cells
 in the Wadden and ~70-110 m in the Delta. Velocities are depth-averaged
 (east/north, m/s); land is masked, dry cells read exactly 0. Runs every 3 h
-from analysis -3 h to +25 h, or to +48 h (the 00Z run of 21 Nov 2026 had
-the full +48 h; earlier runs stopped at +25 h).
+to +48 h (some runs in Nov 2026 stopped at +25 h).
 See generate_dcsm_gribs.py for the download, time and mask quirks.
 
 This complements, not replaces:
@@ -53,10 +52,11 @@ MATROOS_BASE = "https://noos.matroos.rws.nl/direct"
 MATROOS_DATABASE = "maps2d"
 MATROOS_SOURCE = "dcsm7_harmonie_bf_f2w_zuno"
 
-# Analysis hours the pipeline is allowed to pick (the workflow passes the
-# one it wants). The 00Z run is on Matroos around 04:15 UTC, the 12Z run
-# around 16:15 UTC.
-CYCLES = ["00", "12"]
+# Analysis hours the pipeline may pick; the latest listed run wins. Runs
+# start every 3 h and appear on Matroos ~4 h 15 min after their analysis
+# time. The workflow runs four times a day (~30 min after the 00/06/12/18Z
+# runs appear), so a late GitHub start still publishes the newest run.
+CYCLES = ["00", "03", "06", "09", "12", "15", "18", "21"]
 
 # Output grid: ~240 m E-W x ~280 m N-S at 52-53.5N. The source is ~200 m in
 # the Wadden and ~70-110 m in the Delta, so this keeps the channels while
@@ -105,7 +105,7 @@ DESCRIPTION = (
     "model as published on the open NOOS Matroos server, regridded to a regular lat/lon "
     "grid and re-encoded as GRIB2 by signalk-router-data scripts "
     "(https://github.com/marcelrv/signalk-router-data). Hourly, from the model analysis "
-    "to at least +25 h, up to +48 h when the run has it. Depth-averaged, so speeds are ~20% below surface-current models such as "
+    "to +48 h (at least +25 h), refreshed four times a day. Depth-averaged, so speeds are ~20% below surface-current models such as "
     "BSH. Source: Rijkswaterstaat / Deltares DCSM-FM (NOOS Matroos), open data (CC0 1.0); "
     "processed by signalk-router-data, licensed CC-BY-4.0. Not an official Rijkswaterstaat "
     "product and not endorsed by Rijkswaterstaat or Deltares. Not for official navigation."
@@ -143,10 +143,9 @@ def build_source() -> dict:
             # One multi-message file per region (all hours), same as
             # cmems_nws.py.
             "forecast_hours": [0],
-            # When the release asset is refreshed: the workflow starts at 04:45
-            # and 16:45 UTC and the download takes ~95 min on a GitHub runner,
-            # so ~06:30 UTC from the 00Z run and ~18:30 UTC from the 12Z run.
-            "cycle_hours": ["07", "19"],
+            # When the release asset is refreshed: the workflow starts at
+            # 04:45, 10:45, 16:45 and 22:45 UTC and takes a few minutes.
+            "cycle_hours": ["05", "11", "17", "23"],
         })
 
     return {
@@ -164,8 +163,9 @@ def build_source() -> dict:
             "bounding_box": _bbox_of_polygons(all_poly_coords),
             "boundary_geometry": {"type": "MultiPolygon", "coordinates": all_poly_coords},
         },
-        # 00Z and 12Z runs, so a file is never more than ~12 h old when the
-        # pipeline is healthy.
+        # Refreshed every 6 h; 12 h (as for CIOPS, also four times a day)
+        # leaves slack for late cron starts, so clients do not re-download
+        # the same file just before the next one is up.
         "update_check": {"method": "expiry", "max_age_hours": 12, "last_checked": ""},
         "files": files_entries,
     }
