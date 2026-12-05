@@ -23,6 +23,9 @@ Source quirks (checked on real runs, Nov-Dec 2026):
     and labels the data with the requested time; so only runs listed by
     get_anal_times are requested. Asking past the end of a run returns a
     plain-text "geen data beschikbaar" message, which ends the forecast.
+    The atime variable echoes the requested time, but the global
+    analysis_time attribute names the run actually served; it is checked
+    against the requested run.
   - Runs start every 3 h. Every run seen in Dec 2026 reached +48 h (some
     in Nov stopped at +25 h): every full hour up to max_forecast_hours is
     kept as long as the hours are contiguous, and a run that does not reach
@@ -85,13 +88,25 @@ CHUNK_HOURS = 25
 # stridetime=12 gives hourly steps from the 10-min source (checked Dec 2026:
 # the stride unit is 5 min, not one source step).
 STRIDE_HOURLY = 12
-REQUEST_TIMEOUT_S = 600
+# A chunk normally takes ~20 s. Each attempt may use REQUEST_TIMEOUT_S, and
+# all downloads of one job together get DOWNLOAD_BUDGET_S: the workflow's job
+# timeout (40 min) must leave room after it for processing and the release
+# upload, or a slow server would get the whole job killed and even a finished
+# region would not be published.
+REQUEST_TIMEOUT_S = 180
+REQUEST_ATTEMPTS = 3
+RETRY_WAIT_S = 30
+DOWNLOAD_BUDGET_S = 20 * 60
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 KM_PER_DEG_LAT = 110.57
 
 
 class NoData(Exception):
     """Matroos has no data for the requested period (past the end of the run)."""
+
+
+class OutOfTime(Exception):
+    """The download budget (DOWNLOAD_BUDGET_S) is used up."""
 
 
 # ---------------------------------------------------------------------------
@@ -125,7 +140,8 @@ def pick_run(cycles: list, wanted: datetime = None) -> datetime:
     return runs[-1]
 
 
-def _fetch_chunk(analysis: datetime, bounds: dict, t0: datetime, t1: datetime, dest: str) -> None:
+def _fetch_chunk(analysis: datetime, bounds: dict, t0: datetime, t1: datetime, dest: str,
+                 timeout_s: int) -> None:
     """One get_matroos request: velu/velv on the native curvilinear cells
     covering bounds (+ margin), hourly from t0 to t1, as NetCDF."""
     m = CROP_MARGIN_DEG
@@ -136,7 +152,7 @@ def _fetch_chunk(analysis: datetime, bounds: dict, t0: datetime, t1: datetime, d
            f"&ymin={bounds['min_lat'] - m:.4f}&ymax={bounds['max_lat'] + m:.4f}")
     tmp = dest + ".part"
     try:
-        subprocess.run(["curl", "-fsS", "-m", str(REQUEST_TIMEOUT_S), "-o", tmp, url], check=True)
+        subprocess.run(["curl", "-fsS", "-m", str(timeout_s), "-o", tmp, url], check=True)
         with open(tmp, "rb") as f:
             head = f.read(400)
         if not head.startswith((b"CDF", b"\x89HDF")):
@@ -151,36 +167,76 @@ def _fetch_chunk(analysis: datetime, bounds: dict, t0: datetime, t1: datetime, d
             os.remove(tmp)
 
 
-def download_region(analysis: datetime, bounds: dict, max_hours: int, work_dir: str,
-                    keep: bool = False) -> dict:
+def _fetch_chunk_retrying(label: str, deadline: float, **kwargs) -> None:
+    """_fetch_chunk with retries for transient failures, within the overall
+    download deadline (time.monotonic()). NoData is an answer, not a
+    failure, so it is passed on at once."""
+    for attempt in range(1, REQUEST_ATTEMPTS + 1):
+        left = int(deadline - time.monotonic())
+        if left < 30:
+            raise OutOfTime(f"{label}: download budget of {DOWNLOAD_BUDGET_S // 60} min used up")
+        try:
+            return _fetch_chunk(timeout_s=min(REQUEST_TIMEOUT_S, left), **kwargs)
+        except NoData:
+            raise
+        except Exception as e:
+            wait = RETRY_WAIT_S * attempt
+            if attempt == REQUEST_ATTEMPTS or deadline - time.monotonic() - wait < 30:
+                raise
+            print(f"  {label}: attempt {attempt}/{REQUEST_ATTEMPTS} failed "
+                  f"({type(e).__name__}: {e}); retrying in {wait}s", file=sys.stderr)
+            time.sleep(wait)
+
+
+def _parse_analysis_attr(ds) -> datetime:
+    """The run the server actually used, from the global analysis_time
+    attribute ("2026-12-05 12:00:00 GMT"). Unlike the atime variable, which
+    echoes the requested time, it names the run the data came from (checked
+    Dec 2026: anal=...1800 before that run existed came back as 15:00)."""
+    raw = getattr(ds, "analysis_time", None)
+    if raw is None:
+        raise RuntimeError("get_matroos NetCDF has no analysis_time attribute; cannot verify the run")
+    try:
+        return datetime.strptime(raw.strip(), "%Y-%m-%d %H:%M:%S GMT").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise RuntimeError(f"unexpected analysis_time attribute {raw!r}") from None
+
+
+def download_region(rid: str, analysis: datetime, bounds: dict, max_hours: int, work_dir: str,
+                    deadline: float, keep: bool = False) -> dict:
     """Hourly velu/velv for one region from +0 h to +max_hours (or the end of
     the run, whichever comes first), fetched in CHUNK_HOURS pieces and
     joined. Returns lat/lon (2-D), analysis/time (minutes since epoch) and
     the masked u/v stacks (time, row, col)."""
     parts, start = [], 0
-    while start <= max_hours:
-        stop = min(start + CHUNK_HOURS - 1, max_hours)
-        dest = os.path.join(work_dir, f"_dcsm_{analysis:%Y%m%d%H%M}_{bounds['min_lon']:.2f}_{start:02d}.nc")
-        t0 = time.monotonic()
-        try:
-            retry(_fetch_chunk, label=f"get_matroos +{start}..+{stop} h", analysis=analysis,
-                  bounds=bounds, t0=analysis + timedelta(hours=start),
-                  t1=analysis + timedelta(hours=stop), dest=dest)
-        except NoData:
-            if not parts:
-                raise RuntimeError(f"Matroos has no data for run {analysis:%Y%m%d%H%M}")
-            break  # the run ends before this chunk
-        print(f"  +{start}..+{stop} h: {os.path.getsize(dest) / 1e6:.1f} MB in "
-              f"{time.monotonic() - t0:.0f} s", file=sys.stderr)
-        parts.append(dest)
-        start = stop + 1
-
-    lat = lon = None
-    times, us, vs = [], [], []
     try:
+        while start <= max_hours:
+            stop = min(start + CHUNK_HOURS - 1, max_hours)
+            dest = os.path.join(work_dir, f"_dcsm_{analysis:%Y%m%d%H%M}_{rid}_{start:02d}.nc")
+            t0 = time.monotonic()
+            try:
+                _fetch_chunk_retrying(f"get_matroos +{start}..+{stop} h", deadline,
+                                      analysis=analysis, bounds=bounds,
+                                      t0=analysis + timedelta(hours=start),
+                                      t1=analysis + timedelta(hours=stop), dest=dest)
+            except NoData:
+                if not parts:
+                    raise RuntimeError(f"Matroos has no data for run {analysis:%Y%m%d%H%M}")
+                break  # the run ends before this chunk
+            parts.append(dest)
+            print(f"  +{start}..+{stop} h: {os.path.getsize(dest) / 1e6:.1f} MB in "
+                  f"{time.monotonic() - t0:.0f} s", file=sys.stderr)
+            start = stop + 1
+
+        lat = lon = None
+        times, us, vs = [], [], []
         for path in parts:
             with netCDF4.Dataset(path) as ds:
                 ds.set_auto_mask(True)
+                served = _parse_analysis_attr(ds)
+                if served != analysis:
+                    raise RuntimeError(f"Matroos served run {served:%Y%m%d%H%M} for requested run "
+                                       f"{analysis:%Y%m%d%H%M} ({os.path.basename(path)})")
                 la = np.ma.filled(ds["y"][:].astype(np.float64), np.nan)
                 lo = np.ma.filled(ds["x"][:].astype(np.float64), np.nan)
                 if lat is None:
@@ -193,7 +249,8 @@ def download_region(analysis: datetime, bounds: dict, max_hours: int, work_dir: 
     finally:
         if not keep:
             for path in parts:
-                os.remove(path)
+                if os.path.exists(path):
+                    os.remove(path)
     return {"lat": lat, "lon": lon,
             "analysis": (analysis - EPOCH).total_seconds() / 60.0,
             "time": np.concatenate(times),
@@ -404,6 +461,7 @@ def main():
     print(f"Run: {analysis:%Y-%m-%d %H:%MZ}", file=sys.stderr)
 
     fh = args.forecast_hours
+    deadline = time.monotonic() + DOWNLOAD_BUDGET_S
     generated, failed = 0, []
     for rid in selected:
         r = REGIONS[rid]
@@ -411,7 +469,8 @@ def main():
         min_h = fh if fh is not None else r["forecast_hours"]
         max_h = fh if fh is not None else r.get("max_forecast_hours", r["forecast_hours"])
         try:
-            src = download_region(analysis, r["bounds"], max_h, args.output_dir, keep=args.keep_raw)
+            src = download_region(rid, analysis, r["bounds"], max_h, args.output_dir,
+                                  deadline, keep=args.keep_raw)
             slots = select_hours(src, min_h, max_h)
             print(f"  lead hours {slots[0][1]}..{slots[-1][1]} ({len(slots)} steps)", file=sys.stderr)
             path = process_region(rid, r, src, analysis, slots, args.output_dir)

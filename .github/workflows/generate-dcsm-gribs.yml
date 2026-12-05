@@ -31,8 +31,10 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     # The generator fetches only the two regions (server-side crop, ~4
-    # requests of ~20 s each); a full run takes a few minutes.
-    timeout-minutes: 30
+    # requests of ~20 s each); a full run takes a few minutes. A slow server
+    # gets at most 20 min of downloading (DOWNLOAD_BUDGET_S in the generator),
+    # which leaves time to process and upload whatever region finished.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
 

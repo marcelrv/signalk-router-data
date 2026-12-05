@@ -54,7 +54,7 @@ MATROOS_SOURCE = "dcsm7_harmonie_bf_f2w_zuno"
 
 # Analysis hours the pipeline may pick; the latest listed run wins. Runs
 # start every 3 h and appear on Matroos ~4 h 15 min after their analysis
-# time. The workflow runs four times a day (~45 min after the 00/06/12/18Z
+# time. The workflow runs four times a day (~30 min after the 00/06/12/18Z
 # runs appear), so a late GitHub start still publishes the newest run.
 CYCLES = ["00", "03", "06", "09", "12", "15", "18", "21"]
 
@@ -163,9 +163,10 @@ def build_source() -> dict:
             "bounding_box": _bbox_of_polygons(all_poly_coords),
             "boundary_geometry": {"type": "MultiPolygon", "coordinates": all_poly_coords},
         },
-        # Refreshed every 6 h, so a file is never more than ~6 h old when the
-        # pipeline is healthy.
-        "update_check": {"method": "expiry", "max_age_hours": 6, "last_checked": ""},
+        # Refreshed every 6 h; 12 h (as for CIOPS, also four times a day)
+        # leaves slack for late cron starts, so clients do not re-download
+        # the same file just before the next one is up.
+        "update_check": {"method": "expiry", "max_age_hours": 12, "last_checked": ""},
         "files": files_entries,
     }
 
