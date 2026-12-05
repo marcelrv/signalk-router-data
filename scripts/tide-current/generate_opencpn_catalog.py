@@ -29,6 +29,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -78,8 +79,23 @@ def is_fixed_url(url):
     return bool(url) and url.startswith(("https://", "http://")) and "{" not in url
 
 
-def safe_id(value):
-    return re.sub(r"[^A-Za-z0-9_.-]", "_", value)
+SAFE_PART = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def manifest_key(parts):
+    """File-name-safe key for a file identity (source, region, type, variant).
+
+    Parts that are already safe are joined with "." as they are, so names stay
+    readable and stable. If any part needs sanitizing (or contains the "."
+    separator), a short hash of the exact identity is appended, so distinct
+    identities such as variants "+24h" and "_24h" never share a key.
+    """
+    parts = [p for p in parts if p]
+    joined = ".".join(parts)
+    if all(SAFE_PART.match(p) for p in parts):
+        return joined
+    digest = hashlib.sha1(json.dumps(parts).encode("utf-8")).hexdigest()[:8]
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", joined) + "-" + digest
 
 
 def build_catalog(index, base_url):
@@ -109,8 +125,9 @@ def build_catalog(index, base_url):
             # so a region may have several files (e.g. nowcast + forecast).
             ftype = f.get("type") or "forecast"
             variant = f.get("variant")
-            key = safe_id(".".join(p for p in (src["id"], rid, ftype, variant) if p))
+            key = manifest_key((src["id"], rid, ftype, variant))
             if key in manifests:
+                # Same identity listed twice, which the spec forbids.
                 if manifests[key]["url"] != f["url_template"]:
                     print(f"error: {key} used for two different URLs", file=sys.stderr)
                     sys.exit(1)
