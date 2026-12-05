@@ -123,7 +123,7 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
     with open(os.path.join(args.output_dir, "sources.json"), "w", encoding="utf-8") as fh:
-        json.dump(catalog, fh, indent=4, ensure_ascii=False)
+        json.dump(catalog, fh, indent=4)  # ASCII-only, like the upstream catalog
         fh.write("\n")
     for rid, manifest in manifests.items():
         with open(os.path.join(args.output_dir, f"{rid}.json"), "w", encoding="utf-8") as fh:
