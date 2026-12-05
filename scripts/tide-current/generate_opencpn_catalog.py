@@ -102,7 +102,9 @@ def build_catalog(index, base_url):
         if areas:
             sources.append({
                 "source": src.get("name") or src["id"],
-                "url": f"{base_url}?dataset={src['id']}",
+                # grib_pi shows one URL per source (its areas reuse it), and the
+                # site only deep-links per region, so link the GRIB2 forecast map.
+                "url": f"{base_url}?type=grib2",
                 "description": src.get("description", ""),
                 "areas": sorted(areas.values(), key=lambda a: a["name"]),
             })
