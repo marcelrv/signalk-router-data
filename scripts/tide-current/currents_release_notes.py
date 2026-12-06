@@ -4,14 +4,14 @@
 # Licensed under the GNU General Public License v3.0 or later.
 """
 Emit the markdown body for the rolling `<source>-currents-latest` GitHub
-releases of the CMEMS (IBI, MED, NWS) and ECCC CIOPS surface-current
+releases of the CMEMS (BAL, IBI, MED, NWS) and ECCC CIOPS surface-current
 pipelines, and of the Rijkswaterstaat DCSM-FM and MET Norway NorKyst ones,
 generated from each source module's REGIONS so the region table never
 drifts from what the pipeline actually produces. Stdlib-only.
 (The NOAA OFS release has its own generator: ofs_release_notes.py.)
 
 Usage:
-    python3 currents_release_notes.py {ibi|med|nws|ciops|dcsm|norkyst} > notes.md
+    python3 currents_release_notes.py {bal|ibi|med|nws|ciops|dcsm|norkyst} > notes.md
 """
 
 import importlib
@@ -42,6 +42,21 @@ def _cmems_attribution(doi: str, endorsers: str, issue: int) -> list:
 
 # Per-release text. `module` is the sources/ module whose REGIONS drive the table.
 SOURCES = {
+    "bal": {
+        "module": "cmems_bal",
+        "intro": (
+            "Rolling data release: gridded **surface current forecasts for the Baltic Sea outside "
+            "German/Danish waters** — Kattegat, Sweden, Finland, the Baltic states and Poland "
+            "(tide + weather forcing), regenerated twice daily from the "
+            "[Copernicus Marine Service BAL analysis-and-forecast model]"
+            "(https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description) "
+            "(dataset `cmems_mod_bal_phy_anfc_PT1H-i`, top model level at 0.5 m) — surface u/v "
+            "only, subset at native resolution (~1 nm) and re-encoded as compact GRIB2. "
+            "German and Danish waters are left to BSH's finer grids."
+        ),
+        "updated": "twice daily ~09:30 and ~21:30 UTC",
+        "footer": _cmems_attribution("10.48670/moi-00010", "SMHI or Mercator Ocean International", 6),
+    },
     "ibi": {
         "module": "cmems_ibi",
         "intro": (

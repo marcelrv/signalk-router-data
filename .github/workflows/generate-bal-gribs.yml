@@ -1,0 +1,91 @@
+name: Generate CMEMS BAL Current GRIB2 Files
+
+on:
+  schedule:
+    # Twice daily — SMHI's native files land ~08:15 and ~20:15 UTC (file
+    # last-modified times on the Copernicus Marine original-files service).
+    - cron: '30 9,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bal-gribs
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          pip install -q copernicusmarine numpy xarray netCDF4 eccodes
+
+      # continue-on-error: a region that fails to generate must not block the
+      # upload of the regions that succeeded — the job is failed explicitly by
+      # the final step instead, so stale assets still turn CI red.
+      - name: Generate BAL GRIB2 files
+        id: generate
+        continue-on-error: true
+        env:
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+        run: |
+          python scripts/tide-current/generate_bal_gribs.py \
+            --output-dir ./bal-gribs
+          echo "---"
+          echo "GRIB2 files:"
+          ls -lh ./bal-gribs/
+
+      # Built before the upload so a release created on the first run gets
+      # the full notes (attribution included) even if a later upload fails.
+      - name: Generate release notes
+        run: python scripts/tide-current/currents_release_notes.py bal > /tmp/bal_notes.md
+
+      # Read the download counts before the upload replaces the files (a
+      # replaced asset restarts at 0) and add them to download-stats.json
+      # in the release. Never blocks the upload.
+      - name: Record download counts
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_download_stats.py bal-currents-latest
+
+      - name: Upload GRIB2 files to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Each file is uploaded under a temporary name and swapped in, so a
+          # failed upload never removes the live file (`--clobber` deletes the
+          # old asset first). Per-file isolation; exit 1 if any file failed.
+          python3 scripts/release_upload.py bal-currents-latest ./bal-gribs/*.grb2 \
+            --repo "${{ github.repository }}" \
+            --title "Surface Current Forecasts — Baltic Sea (Copernicus Marine CMEMS BAL)" \
+            --notes-file /tmp/bal_notes.md
+
+      # Regenerated from sources/ REGIONS every run so the region table
+      # (files, coverage, resolution, horizons) never drifts from what the
+      # pipeline actually produces — adding a region updates the release
+      # page automatically.
+      - name: Update release notes
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit bal-currents-latest \
+            --repo "${{ github.repository }}" \
+            --title "Surface Current Forecasts — Baltic Sea (Copernicus Marine CMEMS BAL)" \
+            --notes-file /tmp/bal_notes.md
+
+      - name: Fail if any region failed to generate
+        if: steps.generate.outcome == 'failure'
+        run: |
+          echo "::error::One or more regions failed to generate (see the 'Generate BAL GRIB2 files' step log). Regions that did generate were still uploaded."
+          exit 1
