@@ -5426,6 +5426,426 @@
         "coordinates": [
           [
             [
+              10.3,
+              56.3
+            ],
+            [
+              12.9,
+              56.3
+            ],
+            [
+              12.9,
+              59.2
+            ],
+            [
+              10.3,
+              59.2
+            ],
+            [
+              10.3,
+              56.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Kattegat & Swedish West Coast",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the Kattegat and the Swedish west coast \u2014 Gothenburg, Bohusl\u00e4n, L\u00e6s\u00f8, Anholt and Frederikshavn.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14.5,
+              54.8
+            ],
+            [
+              17.0,
+              54.8
+            ],
+            [
+              17.0,
+              57.0
+            ],
+            [
+              14.5,
+              57.0
+            ],
+            [
+              14.5,
+              54.8
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Han\u00f6 Bay, Bornholm & Southern Sweden",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for Bornholm, Han\u00f6 Bay, the south-east coast of Sweden (Sk\u00e5ne, Blekinge) and southern \u00d6land.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14.3,
+              53.9
+            ],
+            [
+              21.3,
+              53.9
+            ],
+            [
+              21.3,
+              55.9
+            ],
+            [
+              14.3,
+              55.9
+            ],
+            [
+              14.3,
+              53.9
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Polish, Kaliningrad & Lithuanian Coast",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the southern Baltic coast east of \u015awinouj\u015bcie \u2014 Poland, the Gulf of Gda\u0144sk, Kaliningrad and Lithuania.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              15.9,
+              56.0
+            ],
+            [
+              19.5,
+              56.0
+            ],
+            [
+              19.5,
+              58.9
+            ],
+            [
+              15.9,
+              58.9
+            ],
+            [
+              15.9,
+              56.0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Kalmar Sound, \u00d6land & Gotland",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for Kalmar Sound, \u00d6land, Gotland and the Swedish east coast up to Oxel\u00f6sund.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              20.4,
+              55.8
+            ],
+            [
+              24.6,
+              55.8
+            ],
+            [
+              24.6,
+              59.3
+            ],
+            [
+              20.4,
+              59.3
+            ],
+            [
+              20.4,
+              55.8
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Gulf of Riga, Latvia & West Estonia",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the Gulf of Riga, the Latvian coast and the West Estonian archipelago (Saaremaa, Hiiumaa).",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              17.3,
+              58.6
+            ],
+            [
+              22.6,
+              58.6
+            ],
+            [
+              22.6,
+              60.9
+            ],
+            [
+              17.3,
+              60.9
+            ],
+            [
+              17.3,
+              58.6
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Stockholm Archipelago, \u00c5land & Archipelago Sea",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the Stockholm archipelago, the \u00c5land Islands and the Finnish Archipelago Sea (Turku).",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              22.3,
+              59.0
+            ],
+            [
+              30.21,
+              59.0
+            ],
+            [
+              30.21,
+              60.9
+            ],
+            [
+              22.3,
+              60.9
+            ],
+            [
+              22.3,
+              59.0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Gulf of Finland",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the Gulf of Finland \u2014 Hanko, Helsinki, Tallinn, Kotka and St. Petersburg.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              16.8,
+              60.5
+            ],
+            [
+              22.4,
+              60.5
+            ],
+            [
+              22.4,
+              62.6
+            ],
+            [
+              16.8,
+              62.6
+            ],
+            [
+              16.8,
+              60.5
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Bothnian Sea (south)",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the southern Bothnian Sea \u2014 G\u00e4vle, Hudiksvall, Rauma and Pori.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              16.8,
+              62.4
+            ],
+            [
+              24.0,
+              62.4
+            ],
+            [
+              24.0,
+              64.3
+            ],
+            [
+              16.8,
+              64.3
+            ],
+            [
+              16.8,
+              62.4
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "High Coast & Kvarken",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the northern Bothnian Sea and the Kvarken \u2014 Sundsvall, the Swedish High Coast, Ume\u00e5, Vaasa and Kokkola.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              20.5,
+              64.1
+            ],
+            [
+              25.7,
+              64.1
+            ],
+            [
+              25.7,
+              65.9
+            ],
+            [
+              20.5,
+              65.9
+            ],
+            [
+              20.5,
+              64.1
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "Bothnian Bay",
+        "category": "Forecast currents (tide + weather)",
+        "provider": "Copernicus Marine Service / SMHI (Sweden)",
+        "description": "Surface current forecasts for the Bothnian Bay \u2014 Skellefte\u00e5, Lule\u00e5, Kemi and Oulu.",
+        "info_url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+        "stroke": "#22c55e",
+        "stroke-width": 1,
+        "stroke-opacity": 0.7,
+        "fill": "#22c55e",
+        "fill-opacity": 0.45
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
               -9.5,
               41.5
             ],

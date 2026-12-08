@@ -1,8 +1,8 @@
 {
   "catalog_schema_version": "1.0.0",
   "version": 1,
-  "generated": "2026-12-06T15:23:35Z",
-  "source_count": 90,
+  "generated": "2026-12-08T22:57:45Z",
+  "source_count": 91,
   "sources": [
     {
       "id": "bsh_currents",
@@ -424,8 +424,8 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z",
-        "latest_cycle": "2026-12-06T00:00:00Z"
+        "last_checked": "2026-12-08T22:57:10Z",
+        "latest_cycle": "2026-12-08T00:00:00Z"
       },
       "files": [
         {
@@ -2431,6 +2431,698 @@
       ]
     },
     {
+      "id": "cmems_bal",
+      "source": "copernicus",
+      "type": "grib2",
+      "name": "Surface Current Forecasts \u2014 Baltic Sea (Copernicus Marine CMEMS BAL)",
+      "description": "Gridded surface current forecasts (tidal + weather forcing) for the Baltic Sea outside the German/Danish waters covered by BSH's fine grids \u2014 Kattegat, Sweden, Finland, the Baltic states and Poland \u2014 extracted from the Copernicus Marine Service BAL analysis-and-forecast model (~1 nm grid) and re-encoded as compact GRIB2 by signalk-router-data scripts (https://github.com/marcelrv/signalk-router-data). Generated using E.U. Copernicus Marine Service Information (https://doi.org/10.48670/moi-00010); this repackaging is NOT an official Copernicus product and is not endorsed by SMHI or Mercator Ocean International.",
+      "contributor": "Copernicus Marine Service / SMHI (Sweden)",
+      "url": "https://data.marine.copernicus.eu/product/BALTICSEA_ANALYSISFORECAST_PHY_003_006/description",
+      "tags": [
+        "grib2",
+        "regional",
+        "gridded",
+        "forecast",
+        "copernicus",
+        "cmems",
+        "ocean-currents",
+        "daily",
+        "baltic-sea",
+        "europe"
+      ],
+      "region": {
+        "name": "Baltic Sea",
+        "bounding_box": {
+          "min_lat": 53.9,
+          "min_lon": 10.3,
+          "max_lat": 65.9,
+          "max_lon": 30.21
+        },
+        "boundary_geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  10.3,
+                  56.3
+                ],
+                [
+                  12.9,
+                  56.3
+                ],
+                [
+                  12.9,
+                  59.2
+                ],
+                [
+                  10.3,
+                  59.2
+                ],
+                [
+                  10.3,
+                  56.3
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  14.5,
+                  54.8
+                ],
+                [
+                  17.0,
+                  54.8
+                ],
+                [
+                  17.0,
+                  57.0
+                ],
+                [
+                  14.5,
+                  57.0
+                ],
+                [
+                  14.5,
+                  54.8
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  14.3,
+                  53.9
+                ],
+                [
+                  21.3,
+                  53.9
+                ],
+                [
+                  21.3,
+                  55.9
+                ],
+                [
+                  14.3,
+                  55.9
+                ],
+                [
+                  14.3,
+                  53.9
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  15.9,
+                  56.0
+                ],
+                [
+                  19.5,
+                  56.0
+                ],
+                [
+                  19.5,
+                  58.9
+                ],
+                [
+                  15.9,
+                  58.9
+                ],
+                [
+                  15.9,
+                  56.0
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  20.4,
+                  55.8
+                ],
+                [
+                  24.6,
+                  55.8
+                ],
+                [
+                  24.6,
+                  59.3
+                ],
+                [
+                  20.4,
+                  59.3
+                ],
+                [
+                  20.4,
+                  55.8
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  17.3,
+                  58.6
+                ],
+                [
+                  22.6,
+                  58.6
+                ],
+                [
+                  22.6,
+                  60.9
+                ],
+                [
+                  17.3,
+                  60.9
+                ],
+                [
+                  17.3,
+                  58.6
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  22.3,
+                  59.0
+                ],
+                [
+                  30.21,
+                  59.0
+                ],
+                [
+                  30.21,
+                  60.9
+                ],
+                [
+                  22.3,
+                  60.9
+                ],
+                [
+                  22.3,
+                  59.0
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  16.8,
+                  60.5
+                ],
+                [
+                  22.4,
+                  60.5
+                ],
+                [
+                  22.4,
+                  62.6
+                ],
+                [
+                  16.8,
+                  62.6
+                ],
+                [
+                  16.8,
+                  60.5
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  16.8,
+                  62.4
+                ],
+                [
+                  24.0,
+                  62.4
+                ],
+                [
+                  24.0,
+                  64.3
+                ],
+                [
+                  16.8,
+                  64.3
+                ],
+                [
+                  16.8,
+                  62.4
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  20.5,
+                  64.1
+                ],
+                [
+                  25.7,
+                  64.1
+                ],
+                [
+                  25.7,
+                  65.9
+                ],
+                [
+                  20.5,
+                  65.9
+                ],
+                [
+                  20.5,
+                  64.1
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "update_check": {
+        "method": "expiry",
+        "max_age_hours": 12,
+        "last_checked": "2026-12-08T22:57:10Z"
+      },
+      "files": [
+        {
+          "region_id": "bal_kattegat",
+          "name": "Kattegat & Swedish West Coast",
+          "description": "Surface current forecasts for the Kattegat and the Swedish west coast \u2014 Gothenburg, Bohusl\u00e4n, L\u00e6s\u00f8, Anholt and Frederikshavn.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  10.3,
+                  56.3
+                ],
+                [
+                  12.9,
+                  56.3
+                ],
+                [
+                  12.9,
+                  59.2
+                ],
+                [
+                  10.3,
+                  59.2
+                ],
+                [
+                  10.3,
+                  56.3
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_kattegat_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_hano_bornholm",
+          "name": "Han\u00f6 Bay, Bornholm & Southern Sweden",
+          "description": "Surface current forecasts for Bornholm, Han\u00f6 Bay, the south-east coast of Sweden (Sk\u00e5ne, Blekinge) and southern \u00d6land.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  14.5,
+                  54.8
+                ],
+                [
+                  17.0,
+                  54.8
+                ],
+                [
+                  17.0,
+                  57.0
+                ],
+                [
+                  14.5,
+                  57.0
+                ],
+                [
+                  14.5,
+                  54.8
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_hano_bornholm_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_poland_lithuania",
+          "name": "Polish, Kaliningrad & Lithuanian Coast",
+          "description": "Surface current forecasts for the southern Baltic coast east of \u015awinouj\u015bcie \u2014 Poland, the Gulf of Gda\u0144sk, Kaliningrad and Lithuania.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  14.3,
+                  53.9
+                ],
+                [
+                  21.3,
+                  53.9
+                ],
+                [
+                  21.3,
+                  55.9
+                ],
+                [
+                  14.3,
+                  55.9
+                ],
+                [
+                  14.3,
+                  53.9
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_poland_lithuania_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_kalmar_gotland",
+          "name": "Kalmar Sound, \u00d6land & Gotland",
+          "description": "Surface current forecasts for Kalmar Sound, \u00d6land, Gotland and the Swedish east coast up to Oxel\u00f6sund.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  15.9,
+                  56.0
+                ],
+                [
+                  19.5,
+                  56.0
+                ],
+                [
+                  19.5,
+                  58.9
+                ],
+                [
+                  15.9,
+                  58.9
+                ],
+                [
+                  15.9,
+                  56.0
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_kalmar_gotland_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_riga_estonia",
+          "name": "Gulf of Riga, Latvia & West Estonia",
+          "description": "Surface current forecasts for the Gulf of Riga, the Latvian coast and the West Estonian archipelago (Saaremaa, Hiiumaa).",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  20.4,
+                  55.8
+                ],
+                [
+                  24.6,
+                  55.8
+                ],
+                [
+                  24.6,
+                  59.3
+                ],
+                [
+                  20.4,
+                  59.3
+                ],
+                [
+                  20.4,
+                  55.8
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_riga_estonia_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_stockholm_aland",
+          "name": "Stockholm Archipelago, \u00c5land & Archipelago Sea",
+          "description": "Surface current forecasts for the Stockholm archipelago, the \u00c5land Islands and the Finnish Archipelago Sea (Turku).",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  17.3,
+                  58.6
+                ],
+                [
+                  22.6,
+                  58.6
+                ],
+                [
+                  22.6,
+                  60.9
+                ],
+                [
+                  17.3,
+                  60.9
+                ],
+                [
+                  17.3,
+                  58.6
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_stockholm_aland_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_gulf_of_finland",
+          "name": "Gulf of Finland",
+          "description": "Surface current forecasts for the Gulf of Finland \u2014 Hanko, Helsinki, Tallinn, Kotka and St. Petersburg.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  22.3,
+                  59.0
+                ],
+                [
+                  30.21,
+                  59.0
+                ],
+                [
+                  30.21,
+                  60.9
+                ],
+                [
+                  22.3,
+                  60.9
+                ],
+                [
+                  22.3,
+                  59.0
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_gulf_of_finland_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_bothnian_sea",
+          "name": "Bothnian Sea (south)",
+          "description": "Surface current forecasts for the southern Bothnian Sea \u2014 G\u00e4vle, Hudiksvall, Rauma and Pori.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  16.8,
+                  60.5
+                ],
+                [
+                  22.4,
+                  60.5
+                ],
+                [
+                  22.4,
+                  62.6
+                ],
+                [
+                  16.8,
+                  62.6
+                ],
+                [
+                  16.8,
+                  60.5
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_bothnian_sea_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_high_coast_kvarken",
+          "name": "High Coast & Kvarken",
+          "description": "Surface current forecasts for the northern Bothnian Sea and the Kvarken \u2014 Sundsvall, the Swedish High Coast, Ume\u00e5, Vaasa and Kokkola.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  16.8,
+                  62.4
+                ],
+                [
+                  24.0,
+                  62.4
+                ],
+                [
+                  24.0,
+                  64.3
+                ],
+                [
+                  16.8,
+                  64.3
+                ],
+                [
+                  16.8,
+                  62.4
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_high_coast_kvarken_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        },
+        {
+          "region_id": "bal_bothnian_bay",
+          "name": "Bothnian Bay",
+          "description": "Surface current forecasts for the Bothnian Bay \u2014 Skellefte\u00e5, Lule\u00e5, Kemi and Oulu.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  20.5,
+                  64.1
+                ],
+                [
+                  25.7,
+                  64.1
+                ],
+                [
+                  25.7,
+                  65.9
+                ],
+                [
+                  20.5,
+                  65.9
+                ],
+                [
+                  20.5,
+                  64.1
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bal-currents-latest/bal_bothnian_bay_currents.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "09",
+            "21"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cmems_ibi",
       "source": "copernicus",
       "type": "grib2",
@@ -2562,7 +3254,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -3004,7 +3696,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -3733,7 +4425,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -4469,7 +5161,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -4994,7 +5686,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -5553,7 +6245,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-06T15:22:59Z"
+        "last_checked": "2026-12-08T22:57:10Z"
       },
       "files": [
         {
@@ -6255,7 +6947,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:00Z"
+        "last_checked": "2026-12-08T22:57:11Z"
       },
       "files": [
         {
@@ -6358,7 +7050,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-06T15:23:00Z"
+        "last_checked": "2026-12-08T22:57:11Z"
       },
       "files": [
         {
@@ -6502,7 +7194,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6565,7 +7257,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6628,7 +7320,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6691,7 +7383,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6754,7 +7446,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6817,7 +7509,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6880,7 +7572,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -6943,7 +7635,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7006,7 +7698,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7069,7 +7761,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7132,7 +7824,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7195,7 +7887,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7258,7 +7950,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7321,7 +8013,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7384,7 +8076,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7447,7 +8139,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7510,7 +8202,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7573,7 +8265,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7636,7 +8328,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7699,7 +8391,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7762,7 +8454,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7825,7 +8517,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7888,7 +8580,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -7951,7 +8643,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8014,7 +8706,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8080,7 +8772,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8143,7 +8835,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8206,7 +8898,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8273,7 +8965,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8336,7 +9028,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8402,7 +9094,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8465,7 +9157,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8528,7 +9220,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8591,7 +9283,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8654,7 +9346,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8717,7 +9409,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8780,7 +9472,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8843,7 +9535,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8906,7 +9598,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -8969,7 +9661,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9032,7 +9724,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9095,7 +9787,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9158,7 +9850,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9221,7 +9913,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9284,7 +9976,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9347,7 +10039,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9413,7 +10105,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9479,7 +10171,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9544,7 +10236,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9609,7 +10301,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9674,7 +10366,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9739,7 +10431,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9804,7 +10496,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9869,7 +10561,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9932,7 +10624,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -9995,7 +10687,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10058,7 +10750,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10121,7 +10813,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10184,7 +10876,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10247,7 +10939,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10310,7 +11002,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10373,7 +11065,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10436,7 +11128,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10499,7 +11191,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10562,7 +11254,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10625,7 +11317,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10688,7 +11380,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10751,7 +11443,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10814,7 +11506,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10877,7 +11569,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -10940,7 +11632,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11003,7 +11695,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11066,7 +11758,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11129,7 +11821,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11192,7 +11884,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11255,7 +11947,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11318,7 +12010,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11381,7 +12073,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11444,7 +12136,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11507,7 +12199,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
@@ -11570,7 +12262,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-06T15:23:35Z"
+        "last_checked": "2026-12-08T22:57:45Z"
       },
       "files": [
         {
