@@ -181,6 +181,7 @@ def main():
         r = REGIONS.get(rid)
         if r is None:
             print(f"Unknown region id: {rid}", file=sys.stderr)
+            failed.append(rid)
             continue
 
         print(f"\n=== {rid} ({r['name']}) ===", file=sys.stderr)
