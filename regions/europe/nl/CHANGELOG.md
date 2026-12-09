@@ -1,5 +1,14 @@
 # Netherlands routing database — changelog
 
+## 0.4.1 — 2026-12-09
+
+- Amsterdam/Vecht area: the WV IJburg harbour line now reaches the marina basin. New lines through Derde Diem to the IJmeer, across the Loosdrechtse Plassen to all 20 buoys, and into the Wijde Blik through Zuwebrug. The Heulsloot bridge canals at Vuntus are one-way in opposite directions.
+- Hand corrections around Amsterdam, the Vecht, Noord-Holland, the Delta and the Biesbosch.
+- Bridges: the Brugje van St Jan (Biesbosch, Spijkerboor) is now in the data, with an estimated clearance of 5.0 m. It is missing from the chart and is the first community correction.
+- Community corrections: new `override_provenance` table, with the reason, evidence, contributor and reviewer behind each corrected POI, and a "community corrections" row in `data_sources`. A corrected POI's `info` carries `sources` and `refs` naming the correction.
+- Harbour POIs: unnamed placeholder harbours (`P1`, `P10`, …) are no longer published (42 removed).
+- Validation: all 76 reference routes pass, none worse than 0.4.0.
+
 ## 0.4.0 — 2026-11-16
 
 Requires signalk-routeiq 0.1.0 or higher: the file uses database format version 4 (the POI model), which older plugin versions cannot read correctly. Routes, depths and notices are unchanged from 0.3.1 except for the clearances below.
