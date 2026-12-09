@@ -1,20 +1,20 @@
 {
   "catalog_schema_version": "1.1.0",
   "version": 2,
-  "generated": "2026-11-16T21:14:23Z",
+  "generated": "2026-12-09T22:21:25Z",
   "region_count": 1,
   "regions": [
     {
       "id": "europe_nl_nl-routing",
       "filename": "europe_nl_nl-routing.sqlite.gz",
       "inner_filename": "nl-routing.sqlite",
-      "sha256": "44d76a90b2cce4b465c783be3e50d6de57a413685c8129793c40754d0b6048ca",
-      "size_bytes": 7049835,
+      "sha256": "b5e7cc069d5bc880cbe76f6298b9968a23e9fd0702eda49197a77371d6ee6e34",
+      "size_bytes": 7167244,
       "compression": "gzip",
       "country": "NL-NAV",
       "name": "Netherlands waterways (inland and coastal)",
       "description": "Navigable route network for the Netherlands: inland waterways, IJsselmeer, Wadden Sea, Delta and coastal approaches, based on Rijkswaterstaat IENC / ENC data, NWB vaarwegen, VNDS and BRTN. Waterway centre lines with depth limits, bridges and locks with clearances, tidal regimes, and connections to harbours and marinas. Not for navigation: verify against official charts and notices.",
-      "last_update": "2026-11-16T21:12:48Z",
+      "last_update": "2026-12-09T22:20:40Z",
       "schema_version": 4,
       "tags": [
         "ienc",
@@ -32,13 +32,13 @@
       },
       "boundary_geometry": null,
       "stats": {
-        "nodes": 52960,
-        "edges": 108104,
-        "pois": 13296,
-        "coastal_nodes": 52960,
+        "nodes": 53990,
+        "edges": 110318,
+        "pois": 13256,
+        "coastal_nodes": 53990,
         "inland_nodes": 0
       },
-      "deployed": "2026-11-16T21:13:25Z",
+      "deployed": "2026-12-09T22:21:25Z",
       "download_url": "https://github.com/marcelrv/signalk-router-data/releases/download/routing-databases-latest/europe_nl_nl-routing.sqlite.gz"
     }
   ]
