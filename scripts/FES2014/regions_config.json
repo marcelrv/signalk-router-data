@@ -11,6 +11,7 @@
           "lat": 51.4422,
           "lon": 3.5681,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 1.95
         },
         {
@@ -19,6 +20,7 @@
           "lat": 51.9775,
           "lon": 4.1200,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 1.10
         },
         {
@@ -27,6 +29,7 @@
           "lat": 52.9600,
           "lon": 4.7500,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 0.85
         },
         {
@@ -35,6 +38,7 @@
           "lat": 53.1750,
           "lon": 5.4090,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 1.05
         },
         {
@@ -95,6 +99,7 @@
           "lat": 51.1197,
           "lon": 1.3283,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 3.40
         },
         {
@@ -137,6 +142,7 @@
           "lat": 49.6508,
           "lon": -1.6367,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 3.20
         },
         {
@@ -145,6 +151,7 @@
           "lat": 51.1197,
           "lon": 1.3283,
           "prediction_method": "harmonic_constituents_heights",
+          "chart_datum": "LAT",
           "mean_sea_level": 3.40
         },
         {
