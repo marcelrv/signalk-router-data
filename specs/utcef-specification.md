@@ -41,7 +41,7 @@ Every UTCEF file is structured as a single JSON object containing two main keys:
 ```json
 {
   "metadata": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "dataset_version": "2026.07.03",
     ...
   },
@@ -60,7 +60,7 @@ Every UTCEF file is structured as a single JSON object containing two main keys:
 
 | Key | Type | Required | Description |
 | :--- | :--- | :---: | :--- |
-| `schema_version` | String | **Yes** | Standard SemVer for structural tracking (e.g., `"1.0.0"`). |
+| `schema_version` | String | **Yes** | Standard SemVer for structural tracking (e.g., `"1.1.0"`). |
 | `dataset_version` | String | **Yes** | Database content release tag. |
 | `last_updated` | String | **Yes** | ISO 8601 UTC timestamp of creation/revision. |
 | `title` | String | **Yes** | Descriptive name for user interfaces. |
@@ -70,6 +70,7 @@ Every UTCEF file is structured as a single JSON object containing two main keys:
 | `copyright` | String | **Yes** | Legal copyright/attribution statement. |
 | `license` | String | **Yes** | Data-sharing terms (e.g., `"CC-BY-4.0"`, `"Proprietary"`). |
 | `catalog` | Object | No | Optional, non-normative hints for catalog builders (ignored by prediction engines): `source` (provider code, e.g. `"noaa"`), `contributor`, `url` and `tags` for the generated catalog entry. Used by `scripts/tide-current/sources/utcef_regions.py`; absent → the collector's historical FES2014 defaults apply. |
+| `grid` | Object | No | Optional, non-normative regular-grid descriptor (`1.1.0+`): `{ "lon0", "lat0", "dlon", "dlat", "nx", "ny" }`, declaring that all `harmonic_constituents_currents` features lie on the regular geographic lattice `lon = lon0 + i * dlon`, `lat = lat0 + j * dlat` for integer `0 <= i < nx`, `0 <= j < ny` (gaps allowed for land/masked cells; `dlon > 0`, `dlat > 0`, integer `nx >= 1`, `ny >= 1`). Consuming engines MAY ignore it; S-111/S-104 writers and engines MAY use it for direct regular-grid output (data coding format 2) or faster spatial lookups. |
 
 ### 4.2 Feature Identity & Properties Block (`dataset.features[i]`)
 
@@ -161,7 +162,20 @@ Used to fully replace standard legacy XTide height files with a single geographi
 
 #### Properties Block Additions:
 *   **`data_unit_height`** (String, Required): Typically `"meters"` or `"feet"`.
-*   **`chart_datum`** (String, Optional): The vertical reference datum that `mean_sea_level` and all predicted heights $h(t)$ are expressed above (e.g., `"LAT"`, `"MLLW"`, `"CD"`, `"MSL"`). **Defaults to `"LAT"`** (Lowest Astronomical Tide) when omitted.
+*   **`chart_datum`** (String, **Required in `1.1.0+`**; Optional in `1.0.x`, defaulting to `"LAT"`): The vertical reference datum that `mean_sea_level` and all predicted heights $h(t)$ are expressed above. MUST be one of the fixed vocabulary values below, which map one-to-one to the IHO S-100 vertical datum list:
+
+| `chart_datum` | S-100 vertical datum name | S-100 code | Meaning |
+| :--- | :--- | :---: | :--- |
+| `LAT` | `lowestAstronomicalTide` | `23` | Lowest Astronomical Tide |
+| `MLLW` | `meanLowerLowWater` | `12` | Mean Lower Low Water (US charts) |
+| `MLW` | `meanLowWater` | `5` | Mean Low Water |
+| `MLWS` | `meanLowWaterSprings` | `1` | Mean Low Water Springs |
+| `MLLWS` | `meanLowerLowWaterSprings` | `2` | Mean Lower Low Water Springs |
+| `MSL` | `meanSeaLevel` | `3` | Mean Sea Level |
+| `LOCAL_CD` | `localDatum` | `24` | Local chart datum not listed above (e.g. Canadian Chart Datum, Great Lakes Low Water Datum); describe in `chart_datum_note` |
+
+    *   **Compatibility rule:** Consuming engines reading a `1.0.x` file where `chart_datum` is omitted SHOULD default it to `"LAT"`. For `1.1.0+` files, writers MUST always set `chart_datum` explicitly and engines MUST NOT silently default a missing or unknown value.
+*   **`chart_datum_note`** (String, Optional, `1.1.0+`): Human-readable description of a local datum definition (recommended when `chart_datum` is `"LOCAL_CD"`).
 *   **`harmonic_constituents`** (Object, Required): Map keyed by constituent name; each value carries the elevation `amplitude` and **Greenwich** phase lag `phase_g` of that constituent.
 
 #### Mathematical Formulation:
@@ -170,7 +184,7 @@ To calculate the water height $h(t)$ above the Chart Datum at epoch $t$ (evaluat
 $$h(t) = H_{0} + \sum_{i} f_i A_i \cos\big(V_0(i) + u_i + \omega_i t - g_i\big)$$
 
 Where:
-*   $H_{0}$ = Mean Sea Level (MSL) height offset above the Chart Datum identified by `chart_datum` (defaults to LAT when the property is absent).
+*   $H_{0}$ = Mean Sea Level (MSL) height offset above the Chart Datum identified by `chart_datum` (defaults to `LAT` when absent in `1.0.x`; required in `1.1.0+`).
 *   $A_i$ = Elevation amplitude of constituent $i$.
 *   $g_i$ = **Greenwich phase lag** of constituent $i$ in degrees.
 *   $f_i, \big(V_0(i) + u_i\big), \omega_i$ = Nodal correction factor, Greenwich equilibrium argument, and angular frequency of constituent $i$, per the IHO constituent catalog (§5.0).
@@ -184,7 +198,7 @@ Below is a structurally complete `.utcef` implementation demonstrating how all t
 ```json
 {
   "metadata": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "dataset_version": "2026.07.03",
     "title": "UTCEF Validation Dataset - Southern North Sea Delta",
     "description": "Unified database illustrating three distinct tidal prediction methodologies in a single file schema.",
@@ -299,6 +313,7 @@ Below is a structurally complete `.utcef` implementation demonstrating how all t
           "prediction_method": "harmonic_constituents_heights",
           "data_unit_height": "meters",
           "chart_datum": "LAT",
+          "chart_datum_note": "NLLAT2018",
           "mean_sea_level": 1.95,
           "harmonic_constituents": {
             "M2": {
@@ -320,3 +335,12 @@ Below is a structurally complete `.utcef` implementation demonstrating how all t
   }
 }
 ```
+
+---
+
+## 7. Changelog
+
+*   **`1.1.0`**:
+    *   Defined a fixed S-100 vertical datum vocabulary for `chart_datum` on `harmonic_constituents_heights` features (`LAT`, `MLLW`, `MLW`, `MLWS`, `MLLWS`, `MSL`, `LOCAL_CD`), made `chart_datum` required for `1.1.0+` files (retaining the `"LAT"` default only for `1.0.x` compatibility), and added optional `chart_datum_note`.
+    *   Added optional, non-normative `metadata.grid` (`lon0`, `lat0`, `dlon`, `dlat`, `nx`, `ny`) for regular model-grid datasets.
+*   **`1.0.0`**: Initial specification.
