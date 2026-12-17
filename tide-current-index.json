@@ -1,8 +1,8 @@
 {
   "catalog_schema_version": "1.1.0",
   "version": 1,
-  "generated": "2026-12-17T10:12:11Z",
-  "source_count": 101,
+  "generated": "2026-12-17T21:29:31Z",
+  "source_count": 102,
   "sources": [
     {
       "id": "bsh_currents",
@@ -424,7 +424,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z",
+        "last_checked": "2026-12-17T21:29:31Z",
         "latest_cycle": "2026-12-17T00:00:00Z"
       },
       "files": [
@@ -2758,7 +2758,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -3570,7 +3570,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -4266,7 +4266,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -4845,7 +4845,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -5146,7 +5146,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -5602,7 +5602,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -6288,7 +6288,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -7049,7 +7049,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -7862,7 +7862,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -8636,7 +8636,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -9283,7 +9283,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -9765,7 +9765,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -9812,6 +9812,122 @@
           ]
         }
       ]
+    },
+    {
+      "id": "noaa_stofs_waterlevel",
+      "source": "noaa",
+      "type": "grib2-waterlevel",
+      "quantity": "water_level",
+      "units": "m",
+      "currents_source_id": "noaa_stofs",
+      "name": "Water Level Forecasts \u2014 Pacific Islands (NOAA STOFS-2D-Global)",
+      "description": "Gridded water level (sea surface height) forecasts, published with the surface currents source 'noaa_stofs' on the same grids and extracted by signalk-router-data scripts (https://github.com/marcelrv/signalk-router-data). Source: NOAA/NOS/OCS STOFS-2D-Global, public domain. Not an official NOAA product.",
+      "contributor": "NOAA/NOS Office of Coast Survey (STOFS-2D-Global via NODD)",
+      "url": "https://registry.opendata.aws/noaa-gestofs/",
+      "tags": [
+        "grib2",
+        "regional",
+        "gridded",
+        "forecast",
+        "noaa",
+        "stofs",
+        "pacific",
+        "new-caledonia",
+        "water-level"
+      ],
+      "region": {
+        "name": "Pacific Islands",
+        "bounding_box": {
+          "min_lat": -23.2,
+          "min_lon": 163.4,
+          "max_lat": -18.8,
+          "max_lon": 168.6
+        },
+        "boundary_geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  163.4,
+                  -23.2
+                ],
+                [
+                  168.6,
+                  -23.2
+                ],
+                [
+                  168.6,
+                  -18.8
+                ],
+                [
+                  163.4,
+                  -18.8
+                ],
+                [
+                  163.4,
+                  -23.2
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "update_check": {
+        "method": "expiry",
+        "max_age_hours": 12,
+        "last_checked": "2026-12-17T21:29:31Z"
+      },
+      "files": [
+        {
+          "region_id": "stofs_new_caledonia",
+          "name": "New Caledonia (STOFS-2D-Global) (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  163.4,
+                  -23.2
+                ],
+                [
+                  168.6,
+                  -23.2
+                ],
+                [
+                  168.6,
+                  -18.8
+                ],
+                [
+                  163.4,
+                  -18.8
+                ],
+                [
+                  163.4,
+                  -23.2
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/stofs-currents-latest/stofs_new_caledonia_wl_msl.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "05",
+            "11",
+            "17",
+            "23"
+          ],
+          "currents_region_id": "stofs_new_caledonia",
+          "vertical_datum": "msl",
+          "datum_method": "provider_field"
+        }
+      ],
+      "vertical_datum": "msl",
+      "datum_method": "provider_field"
     },
     {
       "id": "norkyst",
@@ -9946,7 +10062,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -10248,7 +10364,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -10821,7 +10937,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -11866,7 +11982,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -12615,7 +12731,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -12718,7 +12834,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -12898,7 +13014,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13050,7 +13166,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13113,7 +13229,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13176,7 +13292,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13239,7 +13355,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13302,7 +13418,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13365,7 +13481,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13428,7 +13544,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13491,7 +13607,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13554,7 +13670,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13617,7 +13733,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13680,7 +13796,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13743,7 +13859,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13806,7 +13922,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13869,7 +13985,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13932,7 +14048,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -13995,7 +14111,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14058,7 +14174,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14121,7 +14237,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14184,7 +14300,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14247,7 +14363,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14310,7 +14426,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14373,7 +14489,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14436,7 +14552,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14499,7 +14615,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14562,7 +14678,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14628,7 +14744,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14691,7 +14807,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14754,7 +14870,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14821,7 +14937,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14884,7 +15000,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -14950,7 +15066,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15013,7 +15129,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15076,7 +15192,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15139,7 +15255,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15202,7 +15318,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15265,7 +15381,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15328,7 +15444,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15391,7 +15507,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15454,7 +15570,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15517,7 +15633,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15580,7 +15696,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15643,7 +15759,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15706,7 +15822,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15769,7 +15885,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15832,7 +15948,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15895,7 +16011,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -15961,7 +16077,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16027,7 +16143,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16092,7 +16208,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16157,7 +16273,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16222,7 +16338,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16287,7 +16403,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16352,7 +16468,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16417,7 +16533,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16480,7 +16596,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16543,7 +16659,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16606,7 +16722,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16669,7 +16785,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16732,7 +16848,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16795,7 +16911,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16858,7 +16974,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16921,7 +17037,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -16984,7 +17100,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17047,7 +17163,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17110,7 +17226,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17173,7 +17289,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17236,7 +17352,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17299,7 +17415,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17362,7 +17478,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17425,7 +17541,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17488,7 +17604,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17551,7 +17667,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17614,7 +17730,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17677,7 +17793,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17740,7 +17856,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17803,7 +17919,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17866,7 +17982,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17929,7 +18045,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -17992,7 +18108,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -18055,7 +18171,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
@@ -18118,7 +18234,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-17T10:12:11Z"
+        "last_checked": "2026-12-17T21:29:31Z"
       },
       "files": [
         {
