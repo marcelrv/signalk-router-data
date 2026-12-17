@@ -21,6 +21,17 @@ import sys
 from datetime import date, timedelta, timezone
 from typing import Optional, Tuple
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from catalog_waterlevel import emit  # noqa: E402
+
+# Gate for the water-level source (`bsh_currents_waterlevel`, files from
+# generate_bsh_waterlevel.py on our own release; the currents stay on the BSH FTP).
+PUBLISH_WATERLEVEL_TO_CATALOG = True
+WATERLEVEL_ATTRIBUTION = (
+    "Data provided by Bundesamt fuer Seeschifffahrt und Hydrographie (BSH), CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/); cut to the currents grids, hourly, "
+    "re-encoded. Not an official BSH product.")
+
 BSH_BASE = "ftp://ftp.bsh.de/Stroemungsvorhersagen/grib2"
 
 BASIN_NORDSEE = "Nordsee"
@@ -402,7 +413,11 @@ def main():
         "files": files,
     }
 
-    json.dump(source, sys.stdout, indent=2)
+    json.dump(emit(source, WATERLEVEL_REGIONS, WATERLEVEL_RELEASE_BASE,
+                   PUBLISH_WATERLEVEL_TO_CATALOG, WATERLEVEL_ATTRIBUTION,
+                   name="Water Level Forecasts — North Sea and Baltic Sea (BSH HBM)",
+                   region_name="North Sea, Baltic Sea", drop_latest_cycle=True),
+              sys.stdout, indent=2)
     print()
 
 
