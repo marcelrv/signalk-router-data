@@ -1,8 +1,8 @@
 {
   "catalog_schema_version": "1.1.0",
   "version": 1,
-  "generated": "2026-12-16T17:46:53Z",
-  "source_count": 100,
+  "generated": "2026-12-17T10:12:11Z",
+  "source_count": 101,
   "sources": [
     {
       "id": "bsh_currents",
@@ -424,8 +424,8 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z",
-        "latest_cycle": "2026-12-16T00:00:00Z"
+        "last_checked": "2026-12-17T10:12:11Z",
+        "latest_cycle": "2026-12-17T00:00:00Z"
       },
       "files": [
         {
@@ -2431,6 +2431,869 @@
       ]
     },
     {
+      "id": "bsh_currents_waterlevel",
+      "source": "bsh",
+      "type": "grib2-waterlevel",
+      "quantity": "water_level",
+      "units": "m",
+      "currents_source_id": "bsh_currents",
+      "name": "Water Level Forecasts \u2014 North Sea and Baltic Sea (BSH HBM)",
+      "description": "Gridded water level (sea surface height) forecasts, published with the surface currents source 'bsh_currents' on the same grids and extracted by signalk-router-data scripts (https://github.com/marcelrv/signalk-router-data). Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference. Each file states its vertical datum. Data provided by Bundesamt fuer Seeschifffahrt und Hydrographie (BSH), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut to the currents grids, hourly, re-encoded. Not an official BSH product.",
+      "contributor": "BSH (Bundesamt f\u00fcr Seeschifffahrt und Hydrographie)",
+      "url": "https://www.bsh.de/EN/DATA/Predictions/Currents/Surface_currents_for_sailors/surface_currents_for_sailors_node.html",
+      "tags": [
+        "grib2",
+        "regional",
+        "gridded",
+        "forecast",
+        "bsh",
+        "north-sea",
+        "baltic-sea",
+        "twice-daily",
+        "water-level",
+        "model-datum"
+      ],
+      "region": {
+        "name": "North Sea, Baltic Sea",
+        "bounding_box": {
+          "min_lat": 48.6,
+          "min_lon": -3.92,
+          "max_lat": 65.85,
+          "max_lon": 30.25
+        },
+        "boundary_geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  -3.92,
+                  48.6
+                ],
+                [
+                  8.92,
+                  48.6
+                ],
+                [
+                  8.92,
+                  60.65
+                ],
+                [
+                  -3.92,
+                  60.65
+                ],
+                [
+                  -3.92,
+                  48.6
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  6.167,
+                  53.225
+                ],
+                [
+                  9.5,
+                  53.225
+                ],
+                [
+                  9.5,
+                  56.45
+                ],
+                [
+                  6.167,
+                  56.45
+                ],
+                [
+                  6.167,
+                  53.225
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  7.75,
+                  53.225
+                ],
+                [
+                  9.0,
+                  53.225
+                ],
+                [
+                  9.0,
+                  54.25
+                ],
+                [
+                  7.75,
+                  54.25
+                ],
+                [
+                  7.75,
+                  53.225
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  7.75,
+                  54.242
+                ],
+                [
+                  9.0,
+                  54.242
+                ],
+                [
+                  9.0,
+                  55.25
+                ],
+                [
+                  7.75,
+                  55.25
+                ],
+                [
+                  7.75,
+                  54.242
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  6.167,
+                  53.225
+                ],
+                [
+                  7.75,
+                  53.225
+                ],
+                [
+                  7.75,
+                  54.25
+                ],
+                [
+                  6.167,
+                  54.25
+                ],
+                [
+                  6.167,
+                  53.225
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  8.917,
+                  53.6
+                ],
+                [
+                  30.25,
+                  53.6
+                ],
+                [
+                  30.25,
+                  65.85
+                ],
+                [
+                  8.917,
+                  65.85
+                ],
+                [
+                  8.917,
+                  53.6
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  9.194,
+                  53.225
+                ],
+                [
+                  14.917,
+                  53.225
+                ],
+                [
+                  14.917,
+                  56.45
+                ],
+                [
+                  9.194,
+                  56.45
+                ],
+                [
+                  9.194,
+                  53.225
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  9.833,
+                  54.3
+                ],
+                [
+                  11.333,
+                  54.3
+                ],
+                [
+                  11.333,
+                  54.833
+                ],
+                [
+                  9.833,
+                  54.833
+                ],
+                [
+                  9.833,
+                  54.3
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  10.75,
+                  53.9
+                ],
+                [
+                  12.528,
+                  53.9
+                ],
+                [
+                  12.528,
+                  54.75
+                ],
+                [
+                  10.75,
+                  54.75
+                ],
+                [
+                  10.75,
+                  53.9
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  12.5,
+                  53.225
+                ],
+                [
+                  14.5,
+                  53.225
+                ],
+                [
+                  14.5,
+                  55.0
+                ],
+                [
+                  12.5,
+                  55.0
+                ],
+                [
+                  12.5,
+                  53.225
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  12.167,
+                  56.1
+                ],
+                [
+                  13.097,
+                  56.1
+                ],
+                [
+                  13.097,
+                  56.3
+                ],
+                [
+                  12.167,
+                  56.3
+                ],
+                [
+                  12.167,
+                  56.1
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  9.5,
+                  54.7
+                ],
+                [
+                  11.306,
+                  54.7
+                ],
+                [
+                  11.306,
+                  56.0
+                ],
+                [
+                  9.5,
+                  56.0
+                ],
+                [
+                  9.5,
+                  54.7
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "update_check": {
+        "method": "expiry",
+        "max_age_hours": 24,
+        "last_checked": "2026-12-17T10:12:11Z"
+      },
+      "files": [
+        {
+          "region_id": "north_sea",
+          "name": "North Sea (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  -3.92,
+                  48.6
+                ],
+                [
+                  8.92,
+                  48.6
+                ],
+                [
+                  8.92,
+                  60.65
+                ],
+                [
+                  -3.92,
+                  60.65
+                ],
+                [
+                  -3.92,
+                  48.6
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/north_sea_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "north_sea",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "german_bight",
+          "name": "German Bight (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  6.167,
+                  53.225
+                ],
+                [
+                  9.5,
+                  53.225
+                ],
+                [
+                  9.5,
+                  56.45
+                ],
+                [
+                  6.167,
+                  56.45
+                ],
+                [
+                  6.167,
+                  53.225
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/german_bight_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "german_bight",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "inner_german_bight",
+          "name": "Inner German Bight (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  7.75,
+                  53.225
+                ],
+                [
+                  9.0,
+                  53.225
+                ],
+                [
+                  9.0,
+                  54.25
+                ],
+                [
+                  7.75,
+                  54.25
+                ],
+                [
+                  7.75,
+                  53.225
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/inner_german_bight_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "inner_german_bight",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "north_frisian_islands",
+          "name": "North Frisian Islands (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  7.75,
+                  54.242
+                ],
+                [
+                  9.0,
+                  54.242
+                ],
+                [
+                  9.0,
+                  55.25
+                ],
+                [
+                  7.75,
+                  55.25
+                ],
+                [
+                  7.75,
+                  54.242
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/north_frisian_islands_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "north_frisian_islands",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "east_frisian_islands",
+          "name": "East Frisian Islands (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  6.167,
+                  53.225
+                ],
+                [
+                  7.75,
+                  53.225
+                ],
+                [
+                  7.75,
+                  54.25
+                ],
+                [
+                  6.167,
+                  54.25
+                ],
+                [
+                  6.167,
+                  53.225
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/east_frisian_islands_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "east_frisian_islands",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "baltic_sea",
+          "name": "Baltic Sea (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  8.917,
+                  53.6
+                ],
+                [
+                  30.25,
+                  53.6
+                ],
+                [
+                  30.25,
+                  65.85
+                ],
+                [
+                  8.917,
+                  65.85
+                ],
+                [
+                  8.917,
+                  53.6
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/baltic_sea_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "baltic_sea",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "western_baltic",
+          "name": "Western Baltic Sea (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  9.194,
+                  53.225
+                ],
+                [
+                  14.917,
+                  53.225
+                ],
+                [
+                  14.917,
+                  56.45
+                ],
+                [
+                  9.194,
+                  56.45
+                ],
+                [
+                  9.194,
+                  53.225
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/western_baltic_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "western_baltic",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "kiel_bight",
+          "name": "Kiel Bight (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  9.833,
+                  54.3
+                ],
+                [
+                  11.333,
+                  54.3
+                ],
+                [
+                  11.333,
+                  54.833
+                ],
+                [
+                  9.833,
+                  54.833
+                ],
+                [
+                  9.833,
+                  54.3
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/kiel_bight_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "kiel_bight",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "luebeck_bight",
+          "name": "L\u00fcbeck Bight (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  10.75,
+                  53.9
+                ],
+                [
+                  12.528,
+                  53.9
+                ],
+                [
+                  12.528,
+                  54.75
+                ],
+                [
+                  10.75,
+                  54.75
+                ],
+                [
+                  10.75,
+                  53.9
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/luebeck_bight_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "luebeck_bight",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "ruegen",
+          "name": "Area around R\u00fcgen (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  12.5,
+                  53.225
+                ],
+                [
+                  14.5,
+                  53.225
+                ],
+                [
+                  14.5,
+                  55.0
+                ],
+                [
+                  12.5,
+                  55.0
+                ],
+                [
+                  12.5,
+                  53.225
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/ruegen_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "ruegen",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "the_sound",
+          "name": "The Sound (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  12.167,
+                  56.1
+                ],
+                [
+                  13.097,
+                  56.1
+                ],
+                [
+                  13.097,
+                  56.3
+                ],
+                [
+                  12.167,
+                  56.3
+                ],
+                [
+                  12.167,
+                  56.1
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/the_sound_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "the_sound",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        },
+        {
+          "region_id": "the_belts",
+          "name": "The Belts (water level)",
+          "description": "Water level forecast on the same grid as the surface currents of this region. Model level, NOT chart datum: do not add it to charted depths or use it as a depth reference.",
+          "boundary_geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  9.5,
+                  54.7
+                ],
+                [
+                  11.306,
+                  54.7
+                ],
+                [
+                  11.306,
+                  56.0
+                ],
+                [
+                  9.5,
+                  56.0
+                ],
+                [
+                  9.5,
+                  54.7
+                ]
+              ]
+            ]
+          },
+          "type": "forecast",
+          "url_template": "https://github.com/marcelrv/signalk-router-data/releases/download/bsh-waterlevel-latest/the_belts_wl_native.grb2",
+          "forecast_hours": [
+            0
+          ],
+          "cycle_hours": [
+            "00",
+            "12"
+          ],
+          "currents_region_id": "the_belts",
+          "vertical_datum": "model_native",
+          "datum_method": "raw"
+        }
+      ],
+      "vertical_datum": "model_native",
+      "datum_method": "raw"
+    },
+    {
       "id": "cmems_bal",
       "source": "copernicus",
       "type": "grib2",
@@ -2707,7 +3570,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -3403,7 +4266,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -3982,7 +4845,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -4283,7 +5146,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -4739,7 +5602,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -5425,7 +6288,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -6186,7 +7049,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -6999,7 +7862,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -7773,7 +8636,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -8420,7 +9283,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -8902,7 +9765,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -9083,7 +9946,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -9385,7 +10248,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -9958,7 +10821,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -11003,7 +11866,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -11752,7 +12615,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -11855,7 +12718,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12035,7 +12898,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12187,7 +13050,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12250,7 +13113,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12313,7 +13176,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12376,7 +13239,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12439,7 +13302,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12502,7 +13365,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12565,7 +13428,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12628,7 +13491,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12691,7 +13554,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12754,7 +13617,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12817,7 +13680,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12880,7 +13743,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -12943,7 +13806,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13006,7 +13869,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13069,7 +13932,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13132,7 +13995,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13195,7 +14058,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13258,7 +14121,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13321,7 +14184,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13384,7 +14247,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13447,7 +14310,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13510,7 +14373,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13573,7 +14436,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13636,7 +14499,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13699,7 +14562,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13765,7 +14628,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13828,7 +14691,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13891,7 +14754,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -13958,7 +14821,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14021,7 +14884,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14087,7 +14950,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14150,7 +15013,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14213,7 +15076,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14276,7 +15139,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14339,7 +15202,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14402,7 +15265,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14465,7 +15328,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14528,7 +15391,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14591,7 +15454,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14654,7 +15517,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14717,7 +15580,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14780,7 +15643,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14843,7 +15706,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14906,7 +15769,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -14969,7 +15832,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15032,7 +15895,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15098,7 +15961,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15164,7 +16027,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15229,7 +16092,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15294,7 +16157,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15359,7 +16222,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15424,7 +16287,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15489,7 +16352,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15554,7 +16417,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15617,7 +16480,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15680,7 +16543,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15743,7 +16606,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15806,7 +16669,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15869,7 +16732,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15932,7 +16795,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -15995,7 +16858,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16058,7 +16921,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16121,7 +16984,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16184,7 +17047,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16247,7 +17110,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16310,7 +17173,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16373,7 +17236,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16436,7 +17299,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16499,7 +17362,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16562,7 +17425,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16625,7 +17488,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16688,7 +17551,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16751,7 +17614,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16814,7 +17677,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16877,7 +17740,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -16940,7 +17803,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -17003,7 +17866,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -17066,7 +17929,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -17129,7 +17992,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -17192,7 +18055,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
@@ -17255,7 +18118,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-16T17:46:53Z"
+        "last_checked": "2026-12-17T10:12:11Z"
       },
       "files": [
         {
