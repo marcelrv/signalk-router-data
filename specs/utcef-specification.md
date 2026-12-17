@@ -174,7 +174,7 @@ Used to fully replace standard legacy XTide height files with a single geographi
 | `MSL` | `meanSeaLevel` | `3` | Mean Sea Level |
 | `LOCAL_CD` | `localDatum` | `24` | Local chart datum not listed above (e.g. Canadian Chart Datum, Great Lakes Low Water Datum); describe in `chart_datum_note` |
 
-    *   **Compatibility rule:** Consuming engines reading a `1.0.x` file where `chart_datum` is omitted SHOULD default it to `"LAT"`. For `1.1.0+` files, writers MUST always set `chart_datum` explicitly and engines MUST NOT silently default a missing or unknown value.
+    *   **Compatibility rule:** The fixed vocabulary is normative for `1.1.0+` files: writers MUST always set `chart_datum` explicitly from the table above and engines MUST NOT silently default a missing or unknown value. For `1.0.x` files, an omitted `chart_datum` SHOULD default to `"LAT"`, and legacy free-text values (such as `"CD"`) MAY be preserved as written or treated as `"LOCAL_CD"`.
 *   **`chart_datum_note`** (String, Optional, `1.1.0+`): Human-readable description of a local datum definition (recommended when `chart_datum` is `"LOCAL_CD"`).
 *   **`harmonic_constituents`** (Object, Required): Map keyed by constituent name; each value carries the elevation `amplitude` and **Greenwich** phase lag `phase_g` of that constituent.
 
