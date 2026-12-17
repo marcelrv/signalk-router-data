@@ -240,7 +240,7 @@ A consumer that meets a datum it does not know refuses the file.
 | `raw` | As the model writes it, no change | `model_native` only |
 | `model_mdt` | Model level minus the model's static mean dynamic topography | `msl` |
 | `model_mean` | Model level minus a model mean of at least one year | `msl` |
-| `provider_field` | The provider's own converted field | `mllw` |
+| `provider_field` | The provider's own converted field | `msl`, `mllw` |
 | `official_grid` | An official separation grid was applied | `msl`, `lat`, `mllw`, `chs_cd`, `igld85`, `lwd` |
 | `tide_model_grid` | Gauge-scaled tide-model separation | `lat` |
 
@@ -351,5 +351,8 @@ the file's resolved `vertical_datum`; the grid's `to_datum` equals the entry's `
 entry's `region_id` equals the file's own `region_id` (a file points only at the grid of its own
 region); the
 entry's `to_datum` differs from the file's datum; no two entries of one file have the same
-`to_datum`. A consumer converts only through an advertised separation. Version 1.1.0 defines this
-and publishes no separation source yet.
+`to_datum`. A consumer converts only through an advertised separation, and only while the two
+files' grids are the same (first grid point, increments, `Ni`, `Nj`); a grid that no longer
+matches the water-level file is ignored. The index publishes one
+separation source, `lat_separation`: grids to `lat` for the CMEMS IBI and NWS regions (from
+`model_native`) and the STOFS regions (from `msl`).

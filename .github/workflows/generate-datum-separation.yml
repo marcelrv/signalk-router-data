@@ -1,0 +1,106 @@
+name: Generate LAT Datum Separation Grids
+
+# Static grids that turn the water-level forecasts into levels above LAT
+# (scripts/tide-current/generate_datum_separation.py). The catalog lists
+# them from scripts/tide-current/datum_separation.json with their hashes, so
+# a rebuild is uploaded only when it is byte for byte that list; otherwise
+# the run fails and names the grids that changed (a region's grid or an
+# input moved), and the list is replaced in a commit.
+#
+# Runs after a change of the grids' inputs on main, once a month to notice
+# a changed water-level grid or CMEMS static file, and by hand.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'datums/msl-lat.gz'
+      - 'scripts/tide-current/datum_separation.json'
+      - 'scripts/tide-current/generate_datum_separation.py'
+      - 'scripts/tide-current/msl_lat_surface.py'
+      - '.github/workflows/generate-datum-separation.yml'
+  schedule:
+    - cron: '0 6 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datum-separation
+  cancel-in-progress: false
+
+env:
+  PUBLISH: 'true'
+
+jobs:
+  generate:
+    # Only main's list reaches the index, so only main builds and releases.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          pip install -q numpy xarray netCDF4 eccodes
+
+      - name: Generate separation grids
+        run: |
+          python scripts/tide-current/generate_datum_separation.py \
+            --output-dir ./datum-separation \
+            --check scripts/tide-current/datum_separation.json
+          ls -lh ./datum-separation/
+
+      # The rebuilt list, to replace the committed one when the check fails.
+      - name: Keep the rebuilt list as a workflow artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: datum-separation
+          path: ./datum-separation/
+          retention-days: 7
+          if-no-files-found: warn
+
+      # A grid's name carries its hash, so a name already on the release
+      # holds the same bytes: only new names are uploaded, and a live grid
+      # an index lists is never touched.
+      - name: Upload new grids to GitHub Release
+        if: ${{ env.PUBLISH == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The job-level guard compares case-insensitively; this one is exact.
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Uploads run only on refs/heads/main, not $GITHUB_REF" >&2
+            exit 1
+          fi
+          # Only a release that does not exist yet counts as empty; any
+          # other failure stops the run rather than re-upload live names.
+          if ! gh release view datum-separation --repo "${{ github.repository }}" \
+                 --json assets -q '.assets[].name' > /tmp/released.txt 2> /tmp/release.err; then
+            if grep -qi "release not found" /tmp/release.err; then
+              : > /tmp/released.txt
+            else
+              cat /tmp/release.err >&2
+              exit 1
+            fi
+          fi
+          new=()
+          for f in ./datum-separation/*.grb2; do
+            grep -qxF "$(basename "$f")" /tmp/released.txt || new+=("$f")
+          done
+          echo "${#new[@]} new grid(s) to upload"
+          if [ "${#new[@]}" -gt 0 ]; then
+            python3 scripts/release_upload.py datum-separation "${new[@]}" \
+              --repo "${{ github.repository }}" \
+              --title "Datum Separation Grids (water level to LAT)" \
+              --notes "Static GRIB2 grids that turn the water-level forecasts into levels above Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid of its water-level file. Listed with their hashes in tide-current-index.json (type grib2-datum-separation). LAT below mean sea level: datums/msl-lat.gz (see scripts/EOT20/README.md for sources and licences). Not for navigation."
+          fi

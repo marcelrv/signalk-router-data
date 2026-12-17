@@ -1,0 +1,295 @@
+{
+ "to_datum": "lat",
+ "surface_attribution": "Chart datum below MSL: Shom BathyElli and R\u00e9f\u00e9rences Altim\u00e9triques Maritimes (Licence Ouverte Etalab 2.0); SDFI DKLAT, DKMSL and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, https://doi.org/10.17882/79489 (CC BY 4.0); TICON-3, Hart-Davis et al. 2022, https://doi.org/10.1594/PANGAEA.951610 (CC BY 4.0)",
+ "grids": [
+  {
+   "region_id": "ibi_biscay",
+   "currents_source_id": "cmems_ibi",
+   "bounds": {
+    "min_lat": 43.026986,
+    "max_lat": 46.99933,
+    "min_lon": -4.49906,
+    "max_lon": -1.026732
+   },
+   "filename": "ibi_biscay_sep_native_lat_27a10c81d38a.grb2",
+   "sha256": "27a10c81d38a17e5584aad3e0db9ee7921c8620fa7955ae38b05082bd30e8259",
+   "size_bytes": 24085,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-10/native/IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-3D_static_202411/IBI-MFC_005_001_mdt.nc"
+  },
+  {
+   "region_id": "ibi_galicia",
+   "currents_source_id": "cmems_ibi",
+   "bounds": {
+    "min_lat": 41.52694,
+    "max_lat": 43.693673,
+    "min_lon": -9.499214,
+    "max_lon": -8.026946
+   },
+   "filename": "ibi_galicia_sep_native_lat_aafd41fbaf3e.grb2",
+   "sha256": "aafd41fbaf3ebfa905ac41dd1bde379ba7c1b52047b45402bbe1cc5dc90348ad",
+   "size_bytes": 3383,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-10/native/IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-3D_static_202411/IBI-MFC_005_001_mdt.nc"
+  },
+  {
+   "region_id": "ibi_gulf_of_cadiz",
+   "currents_source_id": "cmems_ibi",
+   "bounds": {
+    "min_lat": 35.776763,
+    "max_lat": 37.276809,
+    "min_lon": -7.582488,
+    "max_lon": -5.304641
+   },
+   "filename": "ibi_gulf_of_cadiz_sep_native_lat_fdc7207cfedc.grb2",
+   "sha256": "fdc7207cfedc0f3a3a254b637a111f6e5817d13f6c9a75546e4dfb6d8ad8ac85",
+   "size_bytes": 4659,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-10/native/IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-3D_static_202411/IBI-MFC_005_001_mdt.nc"
+  },
+  {
+   "region_id": "ibi_portugal",
+   "currents_source_id": "cmems_ibi",
+   "bounds": {
+    "min_lat": 36.915687,
+    "max_lat": 41.693611,
+    "min_lon": -9.58255,
+    "max_lon": -6.721351
+   },
+   "filename": "ibi_portugal_sep_native_lat_1b7ab4c51d1d.grb2",
+   "sha256": "1b7ab4c51d1d9a962f3560ec3bffe18e1ba89b1dea8c05e862259a5f078fd413",
+   "size_bytes": 9093,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-10/native/IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-3D_static_202411/IBI-MFC_005_001_mdt.nc"
+  },
+  {
+   "region_id": "nws_dover_strait",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 49.5,
+    "max_lat": 51.297298,
+    "min_lon": -1.0,
+    "max_lon": 2.0
+   },
+   "filename": "nws_dover_strait_sep_native_lat_56e80fb1b058.grb2",
+   "sha256": "56e80fb1b058e3b712802f139d39691efa61d4f8fdbc010073ae2b5ca5fd5469",
+   "size_bytes": 13721,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_ireland_north",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 53.202702,
+    "max_lat": 55.5,
+    "min_lon": -11.18182,
+    "max_lon": -6.30303
+   },
+   "filename": "nws_ireland_north_sep_native_lat_d70a93250701.grb2",
+   "sha256": "d70a9325070165dc13a4ac4b4cdf3d6a5cc806c53ceeb8d33f03cfc0afdb7f3c",
+   "size_bytes": 23808,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_ireland_south",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 51.0,
+    "max_lat": 53.18919,
+    "min_lon": -11.18182,
+    "max_lon": -6.30303
+   },
+   "filename": "nws_ireland_south_sep_native_lat_62e23f816c4b.grb2",
+   "sha256": "62e23f816c4b623fd120cbac5bed309564be6a74c3689644533b469d1820bbf1",
+   "size_bytes": 26279,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_irish_sea",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 51.108109,
+    "max_lat": 55.5,
+    "min_lon": -6.484848,
+    "max_lon": -2.515151
+   },
+   "filename": "nws_irish_sea_sep_native_lat_03b777fdb7fa.grb2",
+   "sha256": "03b777fdb7fa68f0663e6729eff54f4ff0c13514c65eb908788fe532ae23ccea",
+   "size_bytes": 41008,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_orkney_shetland",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 58.31081,
+    "max_lat": 61.0,
+    "min_lon": -4.484848,
+    "max_lon": -0.515151
+   },
+   "filename": "nws_orkney_shetland_sep_native_lat_943fc9e47ebc.grb2",
+   "sha256": "943fc9e47ebcdfd2d4ce7ae9ba481ea96a054cfdad7bd7e72793c1c6ff132126",
+   "size_bytes": 40558,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_scotland_clyde",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 54.905411,
+    "max_lat": 57.18919,
+    "min_lon": -8.0,
+    "max_lon": -4.30303
+   },
+   "filename": "nws_scotland_clyde_sep_native_lat_52f3b3182d90.grb2",
+   "sha256": "52f3b3182d905ca2ef7e46345dd76824de32adf322a64e70fa98664ef66276cc",
+   "size_bytes": 21527,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_scotland_north",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 57.0,
+    "max_lat": 59.5,
+    "min_lon": -8.0,
+    "max_lon": -4.30303
+   },
+   "filename": "nws_scotland_north_sep_native_lat_7a325f5f8d41.grb2",
+   "sha256": "7a325f5f8d41a47fb3bb06920ccdd85eda82a27f1ace780913e8265706ced868",
+   "size_bytes": 28095,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_solent",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 49.5,
+    "max_lat": 51.297298,
+    "min_lon": -3.0,
+    "max_lon": -0.818181
+   },
+   "filename": "nws_solent_sep_native_lat_69285bcbdd8c.grb2",
+   "sha256": "69285bcbdd8cdcf20dbb5cfbaf8cfc22dacf6e24ba8436d1236429bd38e0dd45",
+   "size_bytes": 10819,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_uk_ne_england",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 53.108109,
+    "max_lat": 56.0,
+    "min_lon": -2.181818,
+    "max_lon": 0.272728
+   },
+   "filename": "nws_uk_ne_england_sep_native_lat_aa9bffb40107.grb2",
+   "sha256": "aa9bffb40107c4c1be59981a16451a606947c5f0218822907654d8eaf345a472",
+   "size_bytes": 14638,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_uk_scotland_e",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 55.81081,
+    "max_lat": 59.0,
+    "min_lon": -2.484848,
+    "max_lon": 0.272728
+   },
+   "filename": "nws_uk_scotland_e_sep_native_lat_49f0a373b08b.grb2",
+   "sha256": "49f0a373b08b845928e0a1f885971c433bed113ddca8bedea2fcb968579dacd3",
+   "size_bytes": 33892,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_uk_thames",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 51.0,
+    "max_lat": 53.297298,
+    "min_lon": -2.181818,
+    "max_lon": 2.181819
+   },
+   "filename": "nws_uk_thames_sep_native_lat_92ce07f9b6a8.grb2",
+   "sha256": "92ce07f9b6a8473dbb2eece1b9670e73221658d494ed2535d72febf7de92ef27",
+   "size_bytes": 12177,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "nws_west_channel",
+   "currents_source_id": "cmems_nws",
+   "bounds": {
+    "min_lat": 48.31081,
+    "max_lat": 51.297298,
+    "min_lon": -5.484848,
+    "max_lon": -2.818182
+   },
+   "filename": "nws_west_channel_sep_native_lat_d4eb0da0242d.grb2",
+   "sha256": "d4eb0da0242d27e0ca456a5fa23717c38abd2236eb414687581a8f16076fe04c",
+   "size_bytes": 23973,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-13/native/NWSHELF_ANALYSISFORECAST_PHY_004_013/cmems_mod_nws_phy_anfc_1.5km_static_202511/NWS-MFC_004_013_mdt.nc"
+  },
+  {
+   "region_id": "stofs_new_caledonia",
+   "currents_source_id": "noaa_stofs",
+   "bounds": {
+    "min_lat": -23.2,
+    "max_lat": -18.8,
+    "min_lon": 163.4,
+    "max_lon": 168.6
+   },
+   "filename": "stofs_new_caledonia_sep_msl_lat_6d2e3be98acb.grb2",
+   "sha256": "6d2e3be98acb550194a52f86fdaacc819a1831de70deb2ef99edff6a120c44d0",
+   "size_bytes": 93912,
+   "from_datum": "msl",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": null
+  }
+ ]
+}
