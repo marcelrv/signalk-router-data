@@ -58,8 +58,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_download_stats.py bsh-waterlevel-latest
 
+      # Runs even when nothing was generated: the uploader then only repairs
+      # a swap left half done by an interrupted earlier run.
       - name: Upload GRIB2 files to GitHub Release
-        if: ${{ hashFiles('bsh-wl/*.grb2') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -71,7 +72,7 @@ jobs:
             --notes-file /tmp/bsh_wl_notes.md
 
       - name: Update release notes
-        if: ${{ !cancelled() && hashFiles('bsh-wl/*.grb2') != '' }}
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

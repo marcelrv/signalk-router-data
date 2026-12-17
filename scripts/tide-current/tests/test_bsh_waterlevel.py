@@ -471,12 +471,11 @@ def test_release_notes():
     import bsh_waterlevel_release_notes as notes
     out = notes.notes()
     rows = [l for l in out.splitlines() if l.startswith("| ")]
-    assert len(rows) == 1 + len(bsh_currents.REGIONS)
-    assert len({l.count("|") for l in rows}) == 1
-    assert out.count("_wl_native.grb2](") == 12
-    assert out.count("no HBM water-level grid for the Elbe") == 4
+    assert len(rows) == 1 + 12 and len({l.count("|") for l in rows}) == 1
+    assert out.count("_wl_native.grb2](") == 12 and "elbe_" not in out
     assert f"{bsh_currents.WATERLEVEL_RELEASE_BASE}/north_sea_wl_native.grb2" in out
-    assert "NOT chart datum" in out and "CC BY 4.0" in out and "not an official BSH" in out
+    assert "not chart datum" in out and "CC BY 4.0" in out and "Not an official BSH" in out
+    assert len(out.splitlines()) < 25  # short on purpose
     assert notes.FORECAST_HOURS == gen.DEFAULT_FORECAST_HOURS
 
 
