@@ -162,7 +162,7 @@ Used to fully replace standard legacy XTide height files with a single geographi
 
 #### Properties Block Additions:
 *   **`data_unit_height`** (String, Required): Typically `"meters"` or `"feet"`.
-*   **`chart_datum`** (String, **Required in `1.1.0+`**; Optional in `1.0.x`, defaulting to `"LAT"`): The vertical reference datum that `mean_sea_level` and all predicted heights $h(t)$ are expressed above. MUST be one of the fixed vocabulary values below, which map one-to-one to the IHO S-100 vertical datum list:
+*   **`chart_datum`** (String, **Required in `1.1.0+`**; Optional in `1.0.x`, defaulting to `"LAT"`): The vertical reference datum that `mean_sea_level` and all predicted heights $h(t)$ are expressed above. In `1.1.0+` files, it MUST be one of the fixed vocabulary values below, which map one-to-one to the IHO S-100 vertical datum list:
 
 | `chart_datum` | S-100 vertical datum name | S-100 code | Meaning |
 | :--- | :--- | :---: | :--- |
