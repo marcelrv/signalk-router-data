@@ -187,7 +187,8 @@ a consumer that predates this type must not download these files as currents. It
 ### 9.1 Fields
 
 On top of the usual source fields (section 3; `update_check` is the same as the currents
-source's):
+source's, except that `latest_cycle` may be left out when the water-level files come from
+another run or publisher than the currents, e.g. BSH):
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|

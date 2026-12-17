@@ -237,9 +237,8 @@ def test_publish_off_emits_nothing(name, monkeypatch, capsys):
 def test_collector_flags():
     for name in WL_COLLECTORS:
         assert importlib.import_module(name).PUBLISH_WATERLEVEL_TO_CATALOG is True
-    # BSH has no water level and no flag
-    src = open(os.path.join(SOURCES_DIR, "bsh_currents.py"), encoding="utf-8").read()
-    assert "PUBLISH_WATERLEVEL_TO_CATALOG" not in src
+    import bsh_currents
+    assert bsh_currents.PUBLISH_WATERLEVEL_TO_CATALOG is True
 
 
 def test_region_with_waterlevel_false_is_omitted(monkeypatch, capsys):
@@ -471,12 +470,64 @@ def test_release_notes_cell_bad_config_never_raises(capsys):
 def test_bsh_currents_source_golden_hash(monkeypatch, capsys):
     """bsh_currents links straight to the BSH FTP (no generator of ours), so its
     source is pinned too: the BSH water-level work must not change it. The FTP
-    probe is stubbed with a fixed cycle; main() prints one source, not a list."""
-    import bsh_currents
-    monkeypatch.setattr(bsh_currents, "find_latest_cycle", lambda: ("2026-12-16T00:00:00Z", "00"))
-    bsh_currents.main()
-    cur = json.loads(capsys.readouterr().out)
+    probe is stubbed with a fixed cycle."""
+    cur = run_bsh(monkeypatch, capsys)[0]
     golden = json.load(open(GOLDEN, encoding="utf-8"))
     assert currents_digest(cur) == golden["bsh_currents"], (
         "The currents source bsh_currents changed. If on purpose, update "
         "tests/currents_sources.sha256.json.")
+
+
+# --- BSH: currents on the BSH FTP, water level on our release ------------------------
+
+def run_bsh(monkeypatch, capsys):
+    import bsh_currents
+    monkeypatch.setattr(bsh_currents, "find_latest_cycle", lambda: ("2026-12-16T00:00:00Z", "00"))
+    bsh_currents.main()
+    return json.loads(capsys.readouterr().out)
+
+
+def test_bsh_emits_one_waterlevel_file_per_region(monkeypatch, capsys):
+    import bsh_currents
+    out = run_bsh(monkeypatch, capsys)
+    assert [s["type"] for s in out] == ["grib2", "grib2-waterlevel"]
+    cur, wl = out
+    assert len(cur["files"]) == 48  # nowcast, +24h, +48h per region
+    rids = [f["region_id"] for f in wl["files"]]
+    assert len(rids) == len(set(rids)) == 12
+    assert not any(r.startswith("elbe") for r in rids)
+    for f in wl["files"]:
+        assert f["url_template"] == f"{bsh_currents.WATERLEVEL_RELEASE_BASE}/{f['region_id']}_wl_native.grb2"
+        assert f["type"] == "forecast" and f["cycle_hours"] == ["00", "12"]
+        assert "variant" not in f
+    assert wl["name"] == "Water Level Forecasts — North Sea and Baltic Sea (BSH HBM)"
+    assert wl["region"]["name"] == "North Sea, Baltic Sea"
+    assert "latest_cycle" not in wl["update_check"] and "latest_cycle" in cur["update_check"]
+    assert "twice-daily" in wl["tags"] and "CC BY 4.0" in wl["description"]
+    assert gi.validate_source(wl, "bsh") == [] and gi.validate_source(cur, "bsh") == []
+    assert gi.check_cross_source(out)[1] == []
+
+
+def test_bsh_flag_off_emits_only_currents(monkeypatch, capsys):
+    import bsh_currents
+    monkeypatch.setattr(bsh_currents, "PUBLISH_WATERLEVEL_TO_CATALOG", False)
+    assert [s["type"] for s in run_bsh(monkeypatch, capsys)] == ["grib2"]
+
+
+def test_builder_one_file_per_region_and_overrides():
+    cur = toy_currents()
+    cur["update_check"]["latest_cycle"] = "2026-12-16T03:00:00Z"
+    extra = copy.deepcopy(cur["files"][0])
+    extra.update({"variant": "+24h", "forecast_hours": [24]})
+    cur["files"].insert(1, extra)
+    regions = {"a": {"vertical_datum": "model_native"}, "b": {"vertical_datum": "model_native"}}
+    plain = cw.waterlevel_source(cur, regions, "https://r", "")
+    assert [f["region_id"] for f in plain["files"]] == ["a", "b"]
+    assert plain["files"][0]["forecast_hours"] == [0]  # from the first entry
+    assert plain["name"] == "Water Level Forecasts — Toy Sea (Prov)"
+    assert plain["update_check"]["latest_cycle"] == "2026-12-16T03:00:00Z"
+    o = cw.waterlevel_source(cur, regions, "https://r", "", name="N", region_name="R",
+                             drop_latest_cycle=True)
+    assert (o["name"], o["region"]["name"]) == ("N", "R")
+    assert "latest_cycle" not in o["update_check"]
+    assert cur["update_check"]["latest_cycle"] == "2026-12-16T03:00:00Z"  # input untouched

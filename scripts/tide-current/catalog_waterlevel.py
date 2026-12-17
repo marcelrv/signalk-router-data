@@ -74,23 +74,34 @@ def _bbox(polygons: list) -> dict:
 
 
 def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
-                      attribution: str) -> dict | None:
+                      attribution: str, *, name: str | None = None,
+                      region_name: str | None = None,
+                      drop_latest_cycle: bool = False) -> dict | None:
     """Water-level source for `currents_source`, or None if no region has water level.
 
     `regions` maps region_id -> region config (needs `vertical_datum`; optional
     `datum_method`, and `waterlevel: False` to opt a region out). Only regions
     present in `currents_source["files"]` are emitted, so a water-level file is
-    never advertised without its currents file on the same grid. `attribution`
-    is the licence/credit text of the data provider, added to the description.
+    never advertised without its currents file on the same grid; a region with
+    several currents files (`variant`s, as BSH's per-day files) gets one
+    water-level file, from its first currents entry. `attribution` is the
+    licence/credit text of the data provider, added to the description.
+
+    Optional overrides, for a source whose currents are not ours (BSH): `name`
+    and `region_name` replace the derived title and region name, and
+    `drop_latest_cycle` leaves out `update_check.latest_cycle` (the currents'
+    cycle, not that of the water-level release).
     """
     base = release_base.rstrip("/")
     files = []
     resolved = []
+    seen = set()
     for cf in currents_source["files"]:
         rid = cf["region_id"]
         cfg = regions.get(rid)
-        if cfg is None or cfg.get("waterlevel", True) is False:
+        if cfg is None or cfg.get("waterlevel", True) is False or rid in seen:
             continue
+        seen.add(rid)
         datum, method = _datum_of(rid, cfg)
         resolved.append((datum, method))
         files.append({
@@ -133,27 +144,30 @@ def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
         "quantity": "water_level",
         "units": "m",
         "currents_source_id": currents_source["id"],
-        "name": _title(currents_source["name"]),
+        "name": name or _title(currents_source["name"]),
         "description": " ".join(parts),
         "contributor": currents_source["contributor"],
         "url": currents_source["url"],
         "tags": tags,
         "region": {
-            "name": currents_source["region"].get("name", ""),
+            "name": region_name or currents_source["region"].get("name", ""),
             "bounding_box": _bbox(polygons),
             "boundary_geometry": {"type": "MultiPolygon", "coordinates": polygons},
         },
         "update_check": copy.deepcopy(currents_source["update_check"]),
         "files": files,
     }
+    if drop_latest_cycle:
+        source["update_check"].pop("latest_cycle", None)
     if len(set(resolved)) == 1:
         source["vertical_datum"], source["datum_method"] = resolved[0]
     return source
 
 
 def emit(currents_source: dict, regions: dict, release_base: str,
-         publish_waterlevel: bool, attribution: str) -> list:
+         publish_waterlevel: bool, attribution: str, **overrides) -> list:
     """What a collector prints: [currents_source] or [currents_source, waterlevel_source].
+    `overrides` are passed to waterlevel_source.
 
     If the water-level source cannot be built, the currents source is still
     emitted, with a stub water-level source that generate_index rejects and
@@ -162,7 +176,8 @@ def emit(currents_source: dict, regions: dict, release_base: str,
     out = [currents_source]
     if publish_waterlevel:
         try:
-            wl = waterlevel_source(currents_source, regions, release_base, attribution)
+            wl = waterlevel_source(currents_source, regions, release_base, attribution,
+                                   **overrides)
         except Exception as e:  # noqa: BLE001
             msg = f"{type(e).__name__}: {e}"
             print(f"{currents_source['id']}: water-level source not built: {msg}", file=sys.stderr)
