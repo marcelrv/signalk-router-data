@@ -11,7 +11,7 @@
 Open catalog of GRIB2 ocean current forecasts, predicted tidal stream tables (UTCEF & XTide harmonics), and pre-compiled nautical routing graphs. Built for the [SignalK Tidal Currents](https://github.com/marcelrv/signalk-tidal-currents) and [SignalK RouteIQ](https://github.com/marcelrv/signalk-routeiq) plugins — and the standard **GRIB2 current forecasts** and **XTide harmonics** can also be imported directly into **OpenCPN, qtVlm, XyGrib, LuckGrib, and Expedition/Adrena**.
 
 **Two kinds of tidal/current data, worth knowing apart before picking a source:**
-- **Predicted currents (astronomical, no weather)** — static harmonic tide tables, computed from the sun and moon alone. Small files, never need refreshing, but blind to wind, storm surge, and river flow.
+- **Astronomical currents (no weather)** — static harmonic tide tables, computed from the sun and moon alone. Small files, never need refreshing, but blind to wind, storm surge, and river flow.
 - **Forecast currents (tide + weather)** — gridded ocean-model output that combines tides with wind, weather, and (where relevant) river discharge. Refreshed regularly — daily for most sources, up to 4x/day for a few — from real forecast models.
 
 Both kinds appear on the [interactive coverage explorer](https://marcelrv.github.io/signalk-router-data/) and in the static [coverage map](#tidal-streams--currents) below.
