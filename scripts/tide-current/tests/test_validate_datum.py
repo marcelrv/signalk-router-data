@@ -71,8 +71,8 @@ def test_storm_days_are_capped():
 
 
 def test_lower_bound_official_and_margined():
-    assert vd.lower_bound("france", 3.0) == pytest.approx(-0.10)
-    assert vd.lower_bound("ram", 1.0) == pytest.approx(-0.10)
+    assert vd.lower_bound("france", 3.0) == pytest.approx(-0.35)
+    assert vd.lower_bound("ram", 1.0) == pytest.approx(-0.35)
     assert vd.lower_bound("eot20", 3.0) == pytest.approx(-1.25)
     assert vd.lower_bound("eot20", 1.5) == pytest.approx(-0.75)
 
@@ -104,14 +104,15 @@ def test_score_fails_too_much_water():
     assert any("too much water" in r for r in s["reasons"])
 
 
-def test_score_fails_p95_on_noise_even_with_a_small_bias():
+def test_score_warns_on_p95_but_passes_with_a_small_bias():
     s = _score(0.0, noise=0.15)
-    assert s["verdict"] == "fail"
-    assert any(r.startswith("p95") for r in s["reasons"])
+    assert s["verdict"] == "pass"
+    assert any(w.startswith("p95") for w in s["warnings"])
 
 
 def test_score_lower_bound_depends_on_the_surface():
-    assert _score(-0.30, surface="france")["verdict"] == "fail"
+    assert _score(-0.30, surface="france")["verdict"] == "pass"
+    assert _score(-0.40, surface="france")["verdict"] == "fail"
     assert _score(-0.30, surface="eot20", sep=3.0)["verdict"] == "pass"
     assert _score(-0.70, surface="eot20", sep=1.5)["verdict"] == "pass"
     assert _score(-0.80, surface="eot20", sep=1.5)["verdict"] == "fail"

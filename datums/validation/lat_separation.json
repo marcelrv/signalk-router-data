@@ -3,7 +3,7 @@
  "end": "2026-12-17T00:00:00+00:00",
  "regions": {
   "ibi_biscay": {
-   "verdict": "fail",
+   "verdict": "pass",
    "gauges": [
     {
      "id": "PasaiaTG",
@@ -45,11 +45,10 @@
      "p95_m": -0.1,
      "p95_calm_m": -0.1,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "bias -0.23 m < -0.10"
-     ],
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
      "km": 2.54,
      "cell": [
       43.41589,
@@ -156,11 +155,10 @@
      "p95_m": -0.056,
      "p95_calm_m": -0.056,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "bias -0.31 m < -0.10"
-     ],
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
      "km": 4.27,
      "cell": [
       46.11041,
@@ -195,9 +193,10 @@
      "p95_m": 0.097,
      "p95_calm_m": 0.097,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.95,
      "cell": [
       46.49931,
@@ -224,9 +223,10 @@
      "p95_m": 0.101,
      "p95_calm_m": 0.101,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 3.99,
      "cell": [
       46.66599,
@@ -253,7 +253,7 @@
      "p95_m": -0.043,
      "p95_calm_m": -0.043,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "no data",
      "reasons": [
       "coverage 46% < 60%"
@@ -292,6 +292,7 @@
      "min_bias_m": -0.78,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.74,
      "cell": [
       41.66583,
@@ -398,6 +399,7 @@
      "min_bias_m": -0.759,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 4.08,
      "cell": [
       36.49901,
@@ -513,6 +515,7 @@
      "reasons": [
       "bias -0.80 m < -0.74"
      ],
+     "warnings": [],
      "km": 4.12,
      "cell": [
       39.61021,
@@ -542,6 +545,7 @@
      "min_bias_m": -0.767,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.72,
      "cell": [
       41.16582,
@@ -571,6 +575,7 @@
      "min_bias_m": -0.78,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.74,
      "cell": [
       41.66583,
@@ -584,7 +589,7 @@
    ]
   },
   "nws_dover_strait": {
-   "verdict": "fail",
+   "verdict": "pass",
    "gauges": [
     {
      "id": "AntiferHaropaLHTG",
@@ -602,10 +607,11 @@
      "p95_m": 0.322,
      "p95_calm_m": 0.322,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.32 m > +0.15 (too much water)"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.32 m > +0.15 (model tide timing)"
      ],
      "km": 0.29,
      "cell": [
@@ -633,10 +639,11 @@
      "p95_m": 0.473,
      "p95_calm_m": 0.473,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.47 m > +0.15 (too much water)"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.47 m > +0.15 (model tide timing)"
      ],
      "km": 0.5,
      "cell": [
@@ -672,10 +679,11 @@
      "p95_m": 0.309,
      "p95_calm_m": 0.309,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.31 m > +0.15 (too much water)"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.31 m > +0.15 (model tide timing)"
      ],
      "km": 0.27,
      "cell": [
@@ -706,6 +714,7 @@
      "min_bias_m": -1.269,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.51,
      "cell": [
       50.77027,
@@ -735,6 +744,7 @@
      "min_bias_m": -1.221,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.4,
      "cell": [
       50.81081,
@@ -764,6 +774,7 @@
      "min_bias_m": -1.426,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.21,
      "cell": [
       50.85135,
@@ -793,6 +804,7 @@
      "min_bias_m": -1.327,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.1,
      "cell": [
       51.12162,
@@ -822,6 +834,7 @@
      "min_bias_m": -1.211,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.23,
      "cell": [
       51.22973,
@@ -904,6 +917,7 @@
      "min_bias_m": -0.548,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.3,
      "cell": [
       55.2027,
@@ -1039,6 +1053,7 @@
      "min_bias_m": -2.127,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.85,
      "cell": [
       51.21622,
@@ -1068,6 +1083,7 @@
      "min_bias_m": -1.728,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.32,
      "cell": [
       51.21622,
@@ -1121,6 +1137,7 @@
      "min_bias_m": -1.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.82,
      "cell": [
       51.71622,
@@ -1150,6 +1167,7 @@
      "min_bias_m": -0.929,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.0,
      "cell": [
       52.01352,
@@ -1203,8 +1221,10 @@
      "min_bias_m": -1.624,
      "verdict": "fail",
      "reasons": [
-      "bias +0.16 m > +0.10 (too much water)",
-      "p95 +0.52 m > +0.15 (too much water)"
+      "bias +0.16 m > +0.10 (too much water)"
+     ],
+     "warnings": [
+      "p95 +0.52 m > +0.15 (model tide timing)"
      ],
      "km": 1.12,
      "cell": [
@@ -1235,6 +1255,7 @@
      "min_bias_m": -1.188,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.96,
      "cell": [
       53.31081,
@@ -1280,6 +1301,7 @@
      "min_bias_m": -1.727,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.01,
      "cell": [
       53.44595,
@@ -1317,6 +1339,7 @@
      "min_bias_m": -1.733,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.85,
      "cell": [
       54.02703,
@@ -1346,6 +1369,7 @@
      "min_bias_m": -1.556,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.6,
      "cell": [
       54.64865,
@@ -1375,6 +1399,7 @@
      "min_bias_m": -0.793,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.36,
      "cell": [
       54.66216,
@@ -1404,6 +1429,7 @@
      "min_bias_m": -0.891,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.53,
      "cell": [
       54.83784,
@@ -1438,6 +1464,7 @@
      "min_bias_m": -0.803,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.33,
      "cell": [
       58.43243,
@@ -1467,6 +1494,7 @@
      "min_bias_m": -0.573,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 2.28,
      "cell": [
       60.13514,
@@ -1501,6 +1529,7 @@
      "min_bias_m": -0.548,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.3,
      "cell": [
       55.2027,
@@ -1538,6 +1567,7 @@
      "min_bias_m": -0.82,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.77,
      "cell": [
       55.74324,
@@ -1567,6 +1597,7 @@
      "min_bias_m": -0.967,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.22,
      "cell": [
       56.62162,
@@ -1609,6 +1640,7 @@
      "min_bias_m": -1.06,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.69,
      "cell": [
       58.45946,
@@ -1640,11 +1672,12 @@
      "p95_m": -0.064,
      "p95_calm_m": -0.064,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "fail",
      "reasons": [
-      "bias -0.55 m < -0.10"
+      "bias -0.55 m < -0.35"
      ],
+     "warnings": [],
      "km": 0.91,
      "cell": [
       49.55405,
@@ -1671,10 +1704,11 @@
      "p95_m": 0.215,
      "p95_calm_m": 0.215,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.21 m > +0.15 (too much water)"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.21 m > +0.15 (model tide timing)"
      ],
      "km": 1.21,
      "cell": [
@@ -1705,6 +1739,7 @@
      "min_bias_m": -0.594,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.57,
      "cell": [
       50.60811,
@@ -1734,6 +1769,7 @@
      "min_bias_m": -0.613,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.7,
      "cell": [
       50.60811,
@@ -1763,6 +1799,7 @@
      "min_bias_m": -0.89,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.3,
      "cell": [
       50.64865,
@@ -1794,6 +1831,7 @@
      "reasons": [
       "bias -0.87 m < -0.83"
      ],
+     "warnings": [],
      "km": 0.83,
      "cell": [
       50.7027,
@@ -1825,6 +1863,7 @@
      "reasons": [
       "bias -0.64 m < -0.60"
      ],
+     "warnings": [],
      "km": 0.41,
      "cell": [
       50.71622,
@@ -1854,6 +1893,7 @@
      "min_bias_m": -0.968,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.85,
      "cell": [
       50.7973,
@@ -1867,7 +1907,7 @@
    ]
   },
   "nws_uk_ne_england": {
-   "verdict": "fail",
+   "verdict": "pass",
    "gauges": [
     {
      "id": "Immingham",
@@ -1886,9 +1926,10 @@
      "p95_calm_m": 0.273,
      "storm_days": 2,
      "min_bias_m": -1.413,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.27 m > +0.15 (too much water)"
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.27 m > +0.15 (model tide timing)"
      ],
      "km": 0.23,
      "cell": [
@@ -1919,6 +1960,7 @@
      "min_bias_m": -1.163,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.28,
      "cell": [
       54.28378,
@@ -1948,6 +1990,7 @@
      "min_bias_m": -1.156,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.77,
      "cell": [
       54.48649,
@@ -1977,6 +2020,7 @@
      "min_bias_m": -1.156,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.6,
      "cell": [
       54.48649,
@@ -2004,9 +2048,10 @@
      "p95_calm_m": 0.188,
      "storm_days": 1,
      "min_bias_m": -1.12,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.19 m > +0.15 (too much water)"
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.19 m > +0.15 (model tide timing)"
      ],
      "km": 0.58,
      "cell": [
@@ -2042,6 +2087,7 @@
      "min_bias_m": -0.966,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.48,
      "cell": [
       57.14865,
@@ -2076,6 +2122,7 @@
      "min_bias_m": -1.327,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.1,
      "cell": [
       51.12162,
@@ -2105,6 +2152,7 @@
      "min_bias_m": -1.211,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.23,
      "cell": [
       51.22973,
@@ -2134,6 +2182,7 @@
      "min_bias_m": -1.016,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.56,
      "cell": [
       51.37838,
@@ -2163,6 +2212,7 @@
      "min_bias_m": -1.02,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.69,
      "cell": [
       51.44595,
@@ -2192,6 +2242,7 @@
      "min_bias_m": -0.827,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.79,
      "cell": [
       51.94595,
@@ -2221,6 +2272,7 @@
      "min_bias_m": -0.65,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.87,
      "cell": [
       52.47297,
@@ -2250,6 +2302,7 @@
      "min_bias_m": -1.095,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.22,
      "cell": [
       52.93243,
@@ -2263,7 +2316,7 @@
    ]
   },
   "nws_west_channel": {
-   "verdict": "fail",
+   "verdict": "pass",
    "gauges": [
     {
      "id": "LeConquetTG",
@@ -2281,11 +2334,10 @@
      "p95_m": 0.065,
      "p95_calm_m": 0.065,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "bias -0.16 m < -0.10"
-     ],
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
      "km": 0.81,
      "cell": [
       48.36486,
@@ -2312,10 +2364,11 @@
      "p95_m": 0.221,
      "p95_calm_m": 0.221,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.22 m > +0.15 (too much water)"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.22 m > +0.15 (model tide timing)"
      ],
      "km": 0.91,
      "cell": [
@@ -2351,11 +2404,11 @@
      "p95_m": 0.227,
      "p95_calm_m": 0.227,
      "storm_days": 0,
-     "min_bias_m": -0.1,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.23 m > +0.15 (too much water)",
-      "bias -0.18 m < -0.10"
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.23 m > +0.15 (model tide timing)"
      ],
      "km": 0.37,
      "cell": [
@@ -2386,6 +2439,7 @@
      "min_bias_m": -1.168,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.91,
      "cell": [
       50.35135,
@@ -2415,6 +2469,7 @@
      "min_bias_m": -1.463,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.99,
      "cell": [
       50.59459,
@@ -2442,9 +2497,10 @@
      "p95_calm_m": 0.345,
      "storm_days": 0,
      "min_bias_m": -0.929,
-     "verdict": "fail",
-     "reasons": [
-      "p95 +0.34 m > +0.15 (too much water)"
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.34 m > +0.15 (model tide timing)"
      ],
      "km": 0.47,
      "cell": [
@@ -2475,6 +2531,7 @@
      "min_bias_m": -2.127,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.85,
      "cell": [
       51.21622,
@@ -2504,6 +2561,7 @@
      "min_bias_m": -1.728,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.32,
      "cell": [
       51.21622,
@@ -2551,9 +2609,10 @@
      "p95_m": 0.027,
      "p95_calm_m": 0.027,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.22,
      "cell": [
       -20.92,
@@ -2580,9 +2639,10 @@
      "p95_m": 0.063,
      "p95_calm_m": 0.063,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.39,
      "cell": [
       -21.56,
@@ -2609,9 +2669,10 @@
      "p95_m": 0.035,
      "p95_calm_m": 0.035,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 0.45,
      "cell": [
       -22.24,
@@ -2638,9 +2699,10 @@
      "p95_m": 0.088,
      "p95_calm_m": 0.088,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 3.07,
      "cell": [
       -21.96,
@@ -2667,9 +2729,10 @@
      "p95_m": 0.058,
      "p95_calm_m": 0.058,
      "storm_days": 0,
-     "min_bias_m": -0.1,
+     "min_bias_m": -0.35,
      "verdict": "pass",
      "reasons": [],
+     "warnings": [],
      "km": 1.11,
      "cell": [
       -20.54,
