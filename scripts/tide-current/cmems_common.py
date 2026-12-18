@@ -95,14 +95,33 @@ def _field(ds, name, i, flip_lat, flip_lon):
     return a
 
 
-def arrays_from_dataset(ds, rid, wl_var=None):
+HOUR = np.timedelta64(1, "h")
+
+
+def centre_hourly_means(times, dataset_id):
+    """Time stamps of an hourly-mean dataset (`..._PT1H-m`) moved to the middle
+    of their hour. The native files stamp a mean at HH:30, the ARCO stores that
+    copernicusmarine.subset reads at HH:00 (IBI and MED, checked 2026-12-18;
+    issue #59), which made the forecast 30 minutes early. Instantaneous
+    datasets (`..._PT1H-i`) and an axis that is not on whole hours (already
+    HH:30) are returned unchanged, so a fix upstream cannot shift twice."""
+    times = np.asarray(times)
+    if (dataset_id and dataset_id.endswith("_PT1H-m") and times.size
+            and np.all((times - times.astype("datetime64[h]")) == np.timedelta64(0, "ns"))):
+        return times + np.timedelta64(30, "m")
+    return times
+
+
+def arrays_from_dataset(ds, rid, wl_var=None, dataset_id=None):
     """Turn the downloaded dataset into ascending-order arrays ready for the
     GRIB2 writer: grid (lat0/lon0/increments/ni/nj), hours, base date/time
     and per-hour u, v, valid, plus the ascending `lat`/`lon` axes and the
     `times` (datetime64) for comparing a second dataset. `wl`/`wl_valid` are
     the `wl_var` fields and their masks, or None when wl_var is None or the
-    dataset does not have it. Returns None for an empty time axis."""
-    times = ds["time"].values
+    dataset does not have it. Returns None for an empty time axis.
+    `dataset_id` moves the stamps of an hourly-mean dataset to the middle of
+    the hour (centre_hourly_means), so bt can be HH30."""
+    times = centre_hourly_means(ds["time"].values, dataset_id)
     if len(times) == 0:
         return None
     lat, lon, flip_lat, flip_lon = _ascending_axes(ds)
@@ -115,7 +134,8 @@ def arrays_from_dataset(ds, rid, wl_var=None):
 
     ref_time = times[0]
     bd = int(np.datetime_as_string(ref_time, unit="D").replace("-", ""))
-    bt = int(np.datetime_as_string(ref_time, unit="h")[-2:]) * 100
+    hhmm = np.datetime_as_string(ref_time, unit="m")[-5:]  # "HH:MM"
+    bt = int(hhmm[:2]) * 100 + int(hhmm[3:])
 
     has_wl = wl_var is not None and wl_var in ds
     out = {"lat0": float(lat[0]), "lon0": float(lon[0]), "inc_lat": inc_lat, "inc_lon": inc_lon,
@@ -130,7 +150,7 @@ def arrays_from_dataset(ds, rid, wl_var=None):
         out["u"].append(u)
         out["v"].append(v)
         out["valid"].append(np.isfinite(u) & np.isfinite(v))
-        out["hours"].append(round((times[i] - ref_time) / np.timedelta64(1, "h")))
+        out["hours"].append(round((times[i] - ref_time) / HOUR))
         if has_wl:
             # The water level is optional: an unreadable field only drops
             # water level, never the currents (process_region writes those
@@ -148,7 +168,7 @@ def arrays_from_dataset(ds, rid, wl_var=None):
     return out
 
 
-def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None):
+def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None, dataset_id=None):
     """Fill arr["wl"], arr["wl_valid"] and arr["wl_hours"] from a second
     dataset (the water level of NWS, MED and BAL is its own request). On any
     problem they are all None and the reason is printed; the currents in arr
@@ -162,7 +182,8 @@ def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None):
     time ranges can differ), with hours counted from the currents' reference
     time. If fewer than cfg["min_wl_step_fraction"] (default 0.9) of the
     currents steps have water level, it is dropped rather than shipping a
-    short forecast."""
+    short forecast. `dataset_id` is the water-level dataset's, for
+    centre_hourly_means (MED's ssh dataset is an hourly mean too)."""
     min_fraction = (cfg or {}).get("min_wl_step_fraction", DEFAULT_MIN_WL_STEP_FRACTION)
     arr["wl"] = arr["wl_valid"] = arr["wl_hours"] = None
 
@@ -187,7 +208,7 @@ def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None):
         return drop(f"{wl_var} grid differs from the currents grid "
                     f"(max |dlat| {dlat:.2e}, max |dlon| {dlon:.2e} deg, tolerance {atol:.1e})")
 
-    wl_times = wl_ds["time"].values
+    wl_times = centre_hourly_means(wl_ds["time"].values, dataset_id)
     # np.unique: a duplicated time must not count twice towards the fraction.
     _, first = np.unique(wl_times, return_index=True)
     common = first[np.isin(wl_times[first], arr["times"])]
@@ -206,7 +227,7 @@ def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None):
             return drop(f"{wl_var} unreadable at step {i} ({type(e).__name__}: {e})")
         wl.append(z)
         wl_valid.append(np.isfinite(z))
-        wl_hours.append(round((wl_times[i] - ref_time) / np.timedelta64(1, "h")))
+        wl_hours.append(round((wl_times[i] - ref_time) / HOUR))
     arr["wl"], arr["wl_valid"], arr["wl_hours"] = wl, wl_valid, wl_hours
     return arr
 
@@ -226,7 +247,7 @@ def waterlevel_from_request(rid, r, arr, out_dir, wl_var, request, prepare=None)
         try:
             if prepare is not None:
                 ds = prepare(ds)
-            attach_waterlevel(arr, ds, rid, wl_var, cfg=r)
+            attach_waterlevel(arr, ds, rid, wl_var, cfg=r, dataset_id=request.get("dataset_id"))
         finally:
             ds.close()
         return write_waterlevel(rid, r, arr, out_dir) is not None

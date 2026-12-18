@@ -103,7 +103,7 @@ def download(rid, r, out_dir, forecast_hours, waterlevel=True):
 def arrays_from_dataset(ds, rid):
     """cmems_common.arrays_from_dataset with IBI's `zos` as the water level
     (in the same request, on the same grid and hours)."""
-    return cmems_common.arrays_from_dataset(ds, rid, wl_var="zos")
+    return cmems_common.arrays_from_dataset(ds, rid, wl_var="zos", dataset_id=DATASET_ID)
 
 
 def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=True):

@@ -92,7 +92,7 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
                         start=now, end=end, nc_path=nc_path)
     ds = xr.open_dataset(nc_path)
     try:
-        arr = cmems_common.arrays_from_dataset(ds, rid)
+        arr = cmems_common.arrays_from_dataset(ds, rid, dataset_id=DATASET_ID)
     finally:
         ds.close()
         os.remove(nc_path)
