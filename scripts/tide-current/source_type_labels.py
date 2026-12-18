@@ -36,7 +36,7 @@ TYPE_STYLES = {
         "color": "#3b8fd4", "alpha": 0.15, "draw_order": 0,
     },
     "utcef": {
-        "label": "Predicted currents (astronomical, no weather)",
+        "label": "Astronomical currents (no weather)",
         "color": "#f59e0b", "alpha": 0.10, "draw_order": 0,
     },
     "station": {

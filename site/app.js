@@ -10,8 +10,8 @@ const TYPE_META = {
   routing:  { label: 'Routing DB',        short: 'Routing',  category: 'Navigable routing graph', order: 0 },
   grib2:    { label: 'Forecast (GRIB2)',  short: 'GRIB2',    category: 'Forecast currents (tide + weather)', order: 1 },
   'grib2-waterlevel': { label: 'Water level (GRIB2)', short: 'Water level', category: 'Forecast water level (model datum)', order: 1.5 },
-  utcef:    { label: 'Predicted (UTCEF)', short: 'UTCEF',    category: 'Predicted currents (astronomical)', order: 2 },
-  harmonic: { label: 'Harmonic',          short: 'Harmonic', category: 'Predicted stations (astronomical)', order: 3 },
+  utcef:    { label: 'Astronomical (UTCEF)', short: 'UTCEF',    category: 'Astronomical currents (tide tables)', order: 2 },
+  harmonic: { label: 'Harmonic',             short: 'Harmonic', category: 'Astronomical stations (tide tables)', order: 3 },
 };
 
 // Water-level items are their own selection: "All" never includes them, they
@@ -294,7 +294,7 @@ function syncCatalogUI() {
   const strong = document.createElement('strong');
   const span = document.createElement('span');
   if (isTidal) {
-    strong.textContent = 'Forecast vs. Predicted: ';
+    strong.textContent = 'Forecast vs. Astronomical: ';
     span.textContent = 'GRIB2 forecasts combine tides + weather and refresh daily; UTCEF & Harmonic are static astronomical tide tables.';
   } else {
     strong.textContent = 'Routing Databases: ';
@@ -321,7 +321,7 @@ function renderLegend() {
   const entries = state.activeCatalog === 'tidal'
     ? [
         ['grib2', 'Forecast (GRIB2)'],
-        ['utcef', 'Predicted (UTCEF)'],
+        ['utcef', 'Astronomical (UTCEF)'],
       ]
     : [['routing', 'Routing DB']];
   if (state.activeCatalog === 'tidal' && state.activeTypes.has(WATERLEVEL_TYPE)) {
