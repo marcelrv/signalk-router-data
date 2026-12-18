@@ -30,6 +30,8 @@ CATALOG_SCHEMA_VERSION = "1.1.0"
 
 WATERLEVEL_TYPE = "grib2-waterlevel"
 SEPARATION_TYPE = "grib2-datum-separation"
+# Hex digits of the sha256 in a separation file name (spec section 10, R2).
+SEP_HASH_CHARS = 12
 
 TOP_LEVEL_SCHEMA = {
     "catalog_schema_version": CATALOG_SCHEMA_VERSION,
@@ -259,6 +261,16 @@ def _validate_separation(src: dict) -> list[str]:
                 method not in METHODS_FOR_DATUM[frm] + METHODS_FOR_DATUM[to]:
             errors.append(f"  {where}: datum_method {method!r} is not allowed between "
                           f"{frm!r} and {to!r}")
+        # R2: the name says what the grid converts, so a downloaded grid that
+        # lost its catalog entry still does.
+        rid, name, url = entry.get("region_id"), entry.get("filename"), entry.get("url")
+        if _is_str(rid) and _is_str(name) and _known_datum(frm) and _known_datum(to) \
+                and isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+            want = f"{rid}_sep_{DATUM_TAGS[frm]}_{DATUM_TAGS[to]}_{sha[:SEP_HASH_CHARS]}.grb2"
+            if name != want:
+                errors.append(f"  {where}: filename {name!r} must be {want!r}")
+        if _is_str(name) and _is_str(url) and url.rsplit("/", 1)[-1] != name:
+            errors.append(f"  {where}: url must end in /{name}")
         key = (str(entry.get("region_id")), str(frm), str(to))
         if key in seen:
             errors.append(f"  {where}: duplicate grid for region {key[0]!r} {frm!r} -> {to!r}")
