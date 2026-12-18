@@ -39,8 +39,9 @@ Gate per gauge (#28 E with the lower bound split by surface, 2026-12-18):
     floor also leaves room for a chart datum a little below LAT and a model
     mean level a little low; decided 2026-12-18 after the first run).
   p95 (outside storm days) > P95_MAX is a warning, not a failure: on
-  macro-tidal coasts it comes from the model's tide running a few minutes
-  early at mid-tide, which no separation grid can fix (2026-12-18).
+  macro-tidal coasts it mostly reflects the model's tide timing, which no
+  separation grid can fix (2026-12-18). The report does not assign a cause;
+  see the lag and amp columns.
 Region: pass when every evaluated gauge passes and at least
 min(MIN_GAUGES, gauges listed) were evaluated.
 
@@ -48,7 +49,7 @@ Usage:
     python validate_datum.py [--regions r1,r2] [--end YYYY-MM-DD] [--days 30]
         [--out DIR] [--cache DIR] [--gauges gauges.json]
 
-Requires: numpy, eccodes, numcodecs (CMEMS),
+Requires: numpy, xarray, eccodes, numcodecs (CMEMS),
 h5py + scipy (STOFS), netCDF4 (In Situ gauges).
 """
 
@@ -187,11 +188,21 @@ def score(tm, vm, to, vo, window_hours, surface_name, sep_surface):
     if out["bias_m"] > BIAS_MAX:
         reasons.append(f"bias {out['bias_m']:+.2f} m > +{BIAS_MAX:.2f} (too much water)")
     if not (p95_calm <= P95_MAX):
-        warnings.append(f"p95 {p95_calm:+.2f} m > +{P95_MAX:.2f} (model tide timing)")
+        warnings.append(f"p95 {p95_calm:+.2f} m > +{P95_MAX:.2f}")
     if out["bias_m"] < out["min_bias_m"]:
         reasons.append(f"bias {out['bias_m']:+.2f} m < {out['min_bias_m']:+.2f}")
     out.update(verdict="fail" if reasons else "pass", reasons=reasons, warnings=warnings)
     return out
+
+
+def datum_mismatch(gauge, datums):
+    """Reason when the observations name a datum other than the gauge's
+    configured one (an upstream datum change), else None."""
+    want = (gauge.get("datum") or "").strip().lower()
+    seen = {d.strip().lower() for d in datums if d}
+    if not want or not seen or seen == {want}:
+        return None
+    return f"observations on {sorted(datums)}, gauges.json says '{gauge['datum']}'"
 
 
 def region_verdict(results, listed):
@@ -348,7 +359,7 @@ class Cmems:
         ct, cj, ci = za["chunks"]
         jl = np.nonzero(np.abs(self.lat - lat) <= half_deg)[0]
         il = np.nonzero(np.abs(self.lon - lon) <= half_deg)[0]
-        tl = np.nonzero((self.time >= start.timestamp()) & (self.time <= end.timestamp()))[0]
+        tl = np.nonzero((self.time >= start.timestamp()) & (self.time < end.timestamp()))[0]
         if jl.size == 0 or il.size == 0 or tl.size == 0:
             return None
         j0, j1, i0, i1, t0, t1 = jl[0], jl[-1] + 1, il[0], il[-1] + 1, tl[0], tl[-1] + 1
@@ -435,6 +446,15 @@ class Stofs:
         return g.load_mesh(urls["vel"], hdr, rid, r["bounds"],
                            os.path.join(self.cache_dir, "stofs_mesh") if self.cache_dir else None)
 
+    def _first_mesh(self, runs):
+        """Mesh of the latest run that has one (the mesh is the same in all)."""
+        for run in reversed(runs):
+            try:
+                return self._mesh(run)
+            except Exception as e:
+                print(f"    STOFS mesh {run:%Y%m%d%H}: {type(e).__name__}: {e}", file=sys.stderr)
+        raise RuntimeError("no STOFS run in the window has a mesh")
+
     def series(self, gauge, sep, start, end):
         g = self.g
         lats, lons, values = sep
@@ -444,11 +464,11 @@ class Stofs:
             return None
         runs = []
         run = start.replace(hour=start.hour // 6 * 6, minute=0, second=0, microsecond=0)
-        while run <= end:
+        while run < end:
             runs.append(run)
             run += timedelta(hours=6)
         if self.mesh is None:
-            self.mesh = self._mesh(runs[-1])
+            self.mesh = self._first_mesh(runs)
         mesh = self.mesh
         res = abs(lats[1] - lats[0])
         # Nearest separation node whose cell the mesh covers (same rule as the
@@ -489,7 +509,11 @@ class Stofs:
                 z = g.gather(chunks, ranges, nodes_s).astype(np.float64)
                 ts.append((run + timedelta(hours=lead)).timestamp())
                 vs.append(np.nan if (z <= g.DRY + 1).any() else float(z @ w))
-        return {"t": np.array(ts), "v": np.array(vs), "sep": float(values[jj, ii]),
+        ts, vs = np.array(ts), np.array(vs)
+        # Later leads of the last runs reach past the window: [start, end).
+        sel = (ts >= start.timestamp()) & (ts < end.timestamp())
+        ts, vs = ts[sel], vs[sel]
+        return {"t": ts, "v": vs, "sep": float(values[jj, ii]),
                 "lat": float(lats[jj]), "lon": float(lons[ii]), "km": float(d[jj, ii])}
 
 
@@ -553,6 +577,12 @@ def validate_region(grid, gauges, surface, start, end, cache_dir):
                 rows.append(row)
                 continue
             to, vo, datums = gauge_obs.observations(gauge, start, end, cache_dir)
+            changed = datum_mismatch(gauge, datums)
+            if changed:
+                row.update(verdict="fail", reasons=[changed], obs_datums=sorted(datums))
+                rows.append(row)
+                print(f"  {rid} {gauge['id']}: fail, {changed}", file=sys.stderr)
+                continue
             name = msl_lat_surface.source_names(surface, ms["lat"], ms["lon"])[0]
             sep_surface = float(msl_lat_surface.separation(surface, np.array([ms["lat"]]), np.array([ms["lon"]]))[0])
             row.update(score(ms["t"], ms["v"] + ms["sep"], to, vo, hours, name, sep_surface))
@@ -590,6 +620,10 @@ def main():
         all_gauges = json.load(f)["regions"]
     _, surface = msl_lat_surface.read(a.surface)
     wanted = set(a.regions.split(",")) if a.regions else None
+    if wanted:
+        known = {g["region_id"] for g in datum_separation.load()["grids"]} & set(all_gauges)
+        if wanted - known:
+            p.error(f"unknown region(s) or no gauges: {', '.join(sorted(wanted - known))}")
     os.makedirs(a.out, exist_ok=True)
 
     summary, md = {}, [f"## Gauge check of the LAT separation grids ({start:%Y-%m-%d} to {end:%Y-%m-%d})", ""]

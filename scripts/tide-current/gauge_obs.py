@@ -54,6 +54,8 @@ GROSS_RANGES = 3.0
 GROSS_M = 1.5
 # Faster gauges are averaged to this step first.
 BIN_S = 600
+# The In Situ indexes change daily; the files they list do not.
+INDEX_MAX_AGE_S = 6 * 3600
 
 
 def _get(url, timeout=120):
@@ -62,16 +64,22 @@ def _get(url, timeout=120):
         return resp.read()
 
 
-def _cached(url, cache_dir, name):
+def _cached(url, cache_dir, name, max_age_s=None):
+    """url's body, cached as cache_dir/name. max_age_s: refetch a cached copy
+    older than this (for files the publisher updates, such as indexes)."""
+    import time
     path = os.path.join(cache_dir, name) if cache_dir else None
-    if path and os.path.exists(path):
+    if path and os.path.exists(path) and (
+            max_age_s is None or time.time() - os.path.getmtime(path) < max_age_s):
         with open(path, "rb") as f:
             return f.read()
     data = _get(url)
     if path:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with open(tmp, "wb") as f:
             f.write(data)
+        os.replace(tmp, path)
     return data
 
 
@@ -108,7 +116,7 @@ def despike(t, v, limit=SPIKE_M, window_s=SPIKE_WINDOW_S):
 def insitu_index(product, kind, cache_dir=None):
     """Rows of index_<kind>.txt (kind: latest or monthly) as dicts."""
     url = f"{INSITU_BASE}/{INSITU_PRODUCTS[product]}/index_{kind}.txt"
-    raw = _cached(url, cache_dir, f"insitu/{product}_index_{kind}.txt").decode()
+    raw = _cached(url, cache_dir, f"insitu/{product}_index_{kind}.txt", INDEX_MAX_AGE_S).decode()
     cols = None
     rows = []
     for line in raw.splitlines():
@@ -162,7 +170,7 @@ def cmems_insitu(gauge, start, end, cache_dir=None):
               for r in insitu_index(product, "latest", cache_dir) if f"/{platform}_" in r["file_name"]}
     monthly = None
     files, day = [], start.replace(hour=0, minute=0, second=0, microsecond=0)
-    while day <= end:
+    while day < end:
         name = f"{platform}_{day:%Y%m%d}.nc"
         if name in latest:
             files.append(latest[name])
@@ -191,7 +199,7 @@ def cmems_insitu(gauge, start, end, cache_dir=None):
     t, v = t[order], v[order]
     t, idx = np.unique(t, return_index=True)
     v = v[idx]
-    sel = (t >= start.timestamp()) & (t <= end.timestamp())
+    sel = (t >= start.timestamp()) & (t < end.timestamp())
     return t[sel], v[sel], datums
 
 
@@ -222,7 +230,8 @@ def shom_refmar(gauge, start, end, cache_dir=None):
     url = f"{SHOM_API}/observation/json/{int(gauge['station'])}?{q}"
     name = f"shom/{int(gauge['station'])}_{start:%Y%m%d%H}_{end:%Y%m%d%H}.json"
     t, v = parse_shom(json.loads(_cached(url, cache_dir, name)))
-    return t, v, {"zero_hydrographique"}
+    sel = (t >= start.timestamp()) & (t < end.timestamp())
+    return t[sel], v[sel], {"zero_hydrographique"}
 
 
 READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar}

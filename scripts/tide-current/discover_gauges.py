@@ -124,6 +124,14 @@ def main():
                         g[k] = prev[k]
                     elif k == "reason":
                         g.pop("reason", None)
+        # Keep gauges this month's lists do not show (no file that month, or
+        # dropped from Shom's list) with their hand edits; a gauge that
+        # vanished upstream is for a person to remove.
+        found = {g["id"] for g in gauges}
+        for (orid, gid), prev in old.items():
+            if orid == rid and gid not in found:
+                gauges.append(prev)
+                print(f"{rid:24s} kept {gid} (not in month {a.month})", file=sys.stderr)
         regions[rid] = gauges
         n_use = sum(g["use"] for g in gauges)
         print(f"{rid:24s} {n_use:3d} used of {len(gauges)}", file=sys.stderr)

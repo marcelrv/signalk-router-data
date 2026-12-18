@@ -243,7 +243,7 @@ def test_cmems_box_assembles_chunks_and_treats_missing_as_nan(monkeypatch):
     c = vd.Cmems("cmems_nws")
     from datetime import datetime, timezone
     start = datetime.fromtimestamp(time[2], timezone.utc)
-    end = datetime.fromtimestamp(time[8], timezone.utc)
+    end = datetime.fromtimestamp(time[9], timezone.utc)  # exclusive
     t, la, lo, v = c.box(50.25, -4.8, start, end, half_deg=1.0)
     assert list(t) == list(time[2:9])
     want = zos[2:9].astype(float) * 0.001
@@ -292,3 +292,26 @@ def test_centre_means():
     assert vd.centre_means(t, "cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m").tolist() == [1800, 5400]
     assert vd.centre_means(t + 1800, "x_PT1H-m").tolist() == [1800, 5400]
     assert vd.centre_means(t, "cmems_mod_nws_phy-ssh_anfc_1.5km-2D_PT1H-i").tolist() == [0, 3600]
+
+
+def test_datum_mismatch_flags_an_upstream_change_only():
+    g = {"datum": "Admiralty Chart Datum"}
+    assert vd.datum_mismatch(g, {"Admiralty Chart Datum"}) is None
+    assert vd.datum_mismatch(g, {"admiralty chart datum "}) is None
+    assert vd.datum_mismatch(g, set()) is None
+    assert "Ordnance" in vd.datum_mismatch(g, {"Ordnance Datum Newlyn"})
+    assert vd.datum_mismatch(g, {"Admiralty Chart Datum", "Ordnance Datum Newlyn"})
+
+
+def test_cached_refetches_only_after_max_age(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(gauge_obs, "_get", lambda url, timeout=120: calls.append(url) or b"new")
+    path = tmp_path / "insitu" / "x.txt"
+    path.parent.mkdir()
+    path.write_bytes(b"old")
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt") == b"old"
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt", max_age_s=3600) == b"old"
+    os.utime(path, (0, 0))
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt", max_age_s=3600) == b"new"
+    assert path.read_bytes() == b"new" and calls == ["u"]
+    assert not [p for p in path.parent.iterdir() if p.suffix == ".tmp"]

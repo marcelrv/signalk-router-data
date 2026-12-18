@@ -14,4 +14,4 @@
 #
 # validate_datum.py (gauge check of the LAT separation grids, run by hand)
 # and discover_gauges.py additionally require:
-#   numpy eccodes numcodecs netCDF4, and for STOFS regions h5py scipy fsspec aiohttp
+#   numpy xarray eccodes numcodecs netCDF4, and for STOFS regions h5py scipy fsspec aiohttp
