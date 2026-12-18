@@ -69,8 +69,7 @@ SOURCES = {
             "[Copernicus Marine Service IBI analysis-and-forecast model]"
             "(https://data.marine.copernicus.eu/product/IBI_ANALYSISFORECAST_PHY_005_001/description) "
             "(dataset `cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m`) — surface u/v only, "
-            "subset at native resolution and re-encoded as compact GRIB2. "
-            "Values are hourly means, time-stamped at the middle of each hour (HH:30)."
+            "subset at native resolution and re-encoded as compact GRIB2."
         ),
         "updated": "daily ~15:30 UTC",
         "footer": _cmems_attribution("10.48670/moi-00027", "Mercator Ocean International", 3),
@@ -83,8 +82,7 @@ SOURCES = {
             "[Copernicus Marine Service MED analysis-and-forecast model]"
             "(https://data.marine.copernicus.eu/product/MEDSEA_ANALYSISFORECAST_PHY_006_013/description) "
             "(dataset `cmems_mod_med_phy-cur_anfc_4.2km-2D_PT1H-m`) — surface u/v only, "
-            "subset at native resolution and re-encoded as compact GRIB2. "
-            "Values are hourly means, time-stamped at the middle of each hour (HH:30)."
+            "subset at native resolution and re-encoded as compact GRIB2."
         ),
         "updated": "daily ~17:30 UTC",
         "footer": _cmems_attribution("10.48670/mds-00359", "CMCC or Mercator Ocean International", 7),
