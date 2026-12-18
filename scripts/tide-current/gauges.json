@@ -203,7 +203,8 @@
     "institution": "Hydrographic and oceanographic service of the French navy",
     "datum": "chart datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "inner harbour/estuary the model does not resolve: lag 70 min, dRMSE 0.68 m (check 2026-12-17)"
    },
    {
     "id": "LesSablesDOlonneTG",
@@ -396,7 +397,8 @@
     "institution": "Hydrographic Institute of the Navy",
     "datum": "chart datum 2025",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "readings not usable: amplitude 14x the model's, bias -4 m (check 2026-12-17)"
    },
    {
     "id": "BonanzaTG",
@@ -549,7 +551,8 @@
     "institution": "Hydrographic and oceanographic service of the French navy",
     "datum": "chart datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "drying estuary of the Canche, 3.8 km from the nearest model cell; amplitude 2.6x (check 2026-12-17)"
    },
    {
     "id": "BoulogneSurMerTG",
@@ -909,7 +912,8 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "upper Severn estuary, not resolved by the 1.5 km model: dRMSE 0.62 m (check 2026-12-17)"
    },
    {
     "id": "Newport",
@@ -921,7 +925,8 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "Usk river mouth, upper Severn, not resolved by the 1.5 km model: dRMSE 0.44 m (check 2026-12-17)"
    },
    {
     "id": "SecondSevernCrossingTG",
@@ -933,7 +938,8 @@
     "institution": "South West Coastal Monitoring",
     "datum": "Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "upper Severn estuary, not resolved by the 1.5 km model: dRMSE 0.60 m (check 2026-12-17)"
    },
    {
     "id": "Milford",
@@ -982,7 +988,8 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "drying estuary (Mawddach): amplitude ratio 0.58, dRMSE 1.7 m (check 2026-12-17)"
    },
    {
     "id": "ArklowHarbour",

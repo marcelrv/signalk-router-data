@@ -46,6 +46,12 @@ SHOM_SOURCE = 1
 # despike(): a sample further than this from the median of its window is dropped.
 SPIKE_M = 0.3
 SPIKE_WINDOW_S = 3 * 3600
+# drop_stuck(): this long a run of identical readings is a stuck sensor.
+STUCK_S = 3 * 3600
+# drop_gross(): readings further than GROSS_RANGES x the half range (p5..p95)
+# plus GROSS_M from the median are out of range (a radar losing its echo).
+GROSS_RANGES = 3.0
+GROSS_M = 1.5
 # Faster gauges are averaged to this step first.
 BIN_S = 600
 
@@ -222,6 +228,36 @@ def shom_refmar(gauge, start, end, cache_dir=None):
 READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar}
 
 
+def drop_stuck(t, v, min_s=STUCK_S):
+    """Drop runs of identical readings lasting min_s or longer (a stuck or
+    saturated sensor; Shom Mare read 5.68 m for two days in Nov 2026)."""
+    t = np.asarray(t, dtype=np.float64)
+    v = np.asarray(v, dtype=np.float64)
+    if t.size < 2:
+        return t, v
+    starts = np.r_[0, np.nonzero(np.diff(v) != 0)[0] + 1]
+    ends = np.r_[starts[1:], t.size]
+    keep = np.ones(t.size, dtype=bool)
+    for a, b in zip(starts, ends):
+        if b - a >= 2 and t[b - 1] - t[a] >= min_s:
+            keep[a:b] = False
+    return t[keep], v[keep]
+
+
+def drop_gross(t, v, ranges=GROSS_RANGES, extra_m=GROSS_M):
+    """Drop readings far outside the gauge's own range: more than
+    ranges x half its p5..p95 range plus extra_m from its median. Shom Mare
+    read 5.68 m for a day in Nov 2026 against a 1 m tide; a surge of
+    a metre or two stays in."""
+    t = np.asarray(t, dtype=np.float64)
+    v = np.asarray(v, dtype=np.float64)
+    if t.size < 24:
+        return t, v
+    p5, med, p95 = np.percentile(v, [5, 50, 95])
+    keep = np.abs(v - med) <= ranges * (p95 - p5) / 2 + extra_m
+    return t[keep], v[keep]
+
+
 def bin_mean(t, v, step_s=BIN_S):
     """Mean of the samples in each step_s bin, stamped at the bin centre.
     Used when a gauge reports faster than step_s (Shom 1 min)."""
@@ -238,6 +274,8 @@ def observations(gauge, start, end, cache_dir=None):
     """(t, v) on the gauge's chart datum, despiked, plus the datum names seen."""
     t, v, datums = READERS[gauge["source"]](gauge, start, end, cache_dir)
     keep = np.isfinite(v)
-    t, v = bin_mean(t[keep], v[keep])
+    t, v = drop_stuck(t[keep], v[keep])
+    t, v = drop_gross(t, v)
+    t, v = bin_mean(t, v)
     t, v = despike(t, v)
     return t, v + float(gauge.get("to_chart_datum_m", 0.0)), datums

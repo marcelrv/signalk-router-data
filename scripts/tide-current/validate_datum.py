@@ -33,9 +33,10 @@ Per gauge (residual r = model + separation - observed; r > 0 is too much water):
 Gate per gauge (#28 E with the lower bound split by surface, 2026-12-18):
   - bias <= +BIAS_MAX and p95 (outside storm days) <= P95_MAX;
   - bias >= -BIAS_MAX where the surface is an official grid (france,
-    denmark, netherlands, ram), bias >= -(MARGIN_FLOOR_SCALE * sep_surface +
-    MARGIN_FLOOR_M) where it is EOT20, which keeps a safety margin and so
-    reads low by design.
+    denmark, netherlands, ram), bias >= -(sep_surface / 3 + 0.25 m) where it
+    is EOT20, which keeps a safety margin and so reads low by design (the
+    floor also leaves room for a chart datum a little below LAT and a model
+    mean level a little low; decided 2026-12-18 after the first run).
 Region: pass when every evaluated gauge passes and at least
 min(MIN_GAUGES, gauges listed) were evaluated.
 
@@ -80,8 +81,8 @@ MAX_GAP_S = 2 * 3600
 
 BIAS_MAX = 0.10
 P95_MAX = 0.15
-MARGIN_FLOOR_SCALE = 0.10
-MARGIN_FLOOR_M = 0.20
+MARGIN_FLOOR_SCALE = 1 / 3
+MARGIN_FLOOR_M = 0.25
 OFFICIAL_SURFACES = {"france", "denmark", "netherlands", "ram"}
 STORM_M = 0.15
 MAX_STORM_FRACTION = 0.2

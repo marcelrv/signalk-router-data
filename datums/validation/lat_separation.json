@@ -1,0 +1,2694 @@
+{
+ "start": "2026-11-17T00:00:00+00:00",
+ "end": "2026-12-17T00:00:00+00:00",
+ "regions": {
+  "ibi_biscay": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "PasaiaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "BilbaoTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "CiboureTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "SocoaTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 2.41,
+     "bias_m": -0.229,
+     "median_m": -0.223,
+     "rmse_m": 0.245,
+     "drmse_m": 0.087,
+     "amp_ratio": 1.019,
+     "lag_min": 0,
+     "p95_m": -0.1,
+     "p95_calm_m": -0.1,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.23 m < -0.10"
+     ],
+     "km": 2.54,
+     "cell": [
+      43.41589,
+      -1.69342
+     ],
+     "separation_m": 2.721,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "VillefranqueTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "SantanderTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "BayonnePontBlancTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "BayonneQuaiDeLessepsTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "UrtTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "AngletConvergentTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "ArcachonEyracTG",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "RoyanTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "PontSeudreTG",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "LaCotiniereTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'chart datum (provisional)' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "LaRochelleTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 3.699,
+     "bias_m": -0.313,
+     "median_m": -0.307,
+     "rmse_m": 0.352,
+     "drmse_m": 0.161,
+     "amp_ratio": 0.999,
+     "lag_min": 0,
+     "p95_m": -0.056,
+     "p95_calm_m": -0.056,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.31 m < -0.10"
+     ],
+     "km": 4.27,
+     "cell": [
+      46.11041,
+      -1.22118
+     ],
+     "separation_m": 3.996,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "EXSH0162",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "inner harbour/estuary the model does not resolve: lag 70 min, dRMSE 0.68 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "LesSablesDOlonneTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 3.29,
+     "bias_m": -0.077,
+     "median_m": -0.064,
+     "rmse_m": 0.143,
+     "drmse_m": 0.121,
+     "amp_ratio": 1.002,
+     "lag_min": 0,
+     "p95_m": 0.097,
+     "p95_calm_m": 0.097,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.95,
+     "cell": [
+      46.49931,
+      -1.83231
+     ],
+     "separation_m": 3.602,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "SaintGillesCroixDeVieTG",
+     "source": "cmems_insitu",
+     "n": 528,
+     "coverage": 0.733,
+     "surface": "france",
+     "sep_surface_m": 3.215,
+     "bias_m": -0.078,
+     "median_m": -0.072,
+     "rmse_m": 0.146,
+     "drmse_m": 0.123,
+     "amp_ratio": 1.007,
+     "lag_min": 10,
+     "p95_m": 0.101,
+     "p95_calm_m": 0.101,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 3.99,
+     "cell": [
+      46.66599,
+      -1.97121
+     ],
+     "separation_m": 3.53,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "FromentineTG",
+     "source": "cmems_insitu",
+     "n": 331,
+     "coverage": 0.46,
+     "surface": "france",
+     "sep_surface_m": 3.132,
+     "bias_m": -0.232,
+     "median_m": -0.234,
+     "rmse_m": 0.257,
+     "drmse_m": 0.111,
+     "amp_ratio": 0.975,
+     "lag_min": 10,
+     "p95_m": -0.043,
+     "p95_calm_m": -0.043,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 46% < 60%"
+     ],
+     "km": 4.16,
+     "cell": [
+      46.88822,
+      -2.19343
+     ],
+     "separation_m": 3.448,
+     "obs_datums": [
+      "chart datum"
+     ]
+    }
+   ]
+  },
+  "ibi_galicia": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "VianaDoCasteloTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 1.59,
+     "bias_m": -0.697,
+     "median_m": -0.695,
+     "rmse_m": 0.7,
+     "drmse_m": 0.071,
+     "amp_ratio": 1.007,
+     "lag_min": 0,
+     "p95_m": -0.576,
+     "p95_calm_m": -0.576,
+     "storm_days": 0,
+     "min_bias_m": -0.78,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.74,
+     "cell": [
+      41.66583,
+      -8.86031
+     ],
+     "separation_m": 1.935,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "VigoTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "MarinTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "VillagarciaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "LangosteiraTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "CorunaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "FerrolTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Ferrol2TG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "ibi_gulf_of_cadiz": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "TarifaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "AlgecirasTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "CadizPuntalesTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 1.526,
+     "bias_m": -0.454,
+     "median_m": -0.46,
+     "rmse_m": 0.462,
+     "drmse_m": 0.083,
+     "amp_ratio": 0.946,
+     "lag_min": 0,
+     "p95_m": -0.314,
+     "p95_calm_m": -0.314,
+     "storm_days": 0,
+     "min_bias_m": -0.759,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 4.08,
+     "cell": [
+      36.49901,
+      -6.30467
+     ],
+     "separation_m": 1.842,
+     "obs_datums": [
+      "chart datum 2025"
+     ]
+    },
+    {
+     "id": "RotaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "readings not usable: amplitude 14x the model's, bias -4 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "BonanzaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "HuelvaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "ibi_portugal": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "LagosTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "HuelvaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "SinesTG",
+     "source": "cmems_insitu",
+     "n": 306,
+     "coverage": 0.425,
+     "surface": "eot20",
+     "sep_surface_m": 1.534,
+     "bias_m": -0.789,
+     "median_m": -0.793,
+     "rmse_m": 0.794,
+     "drmse_m": 0.081,
+     "amp_ratio": 0.999,
+     "lag_min": 0,
+     "p95_m": -0.645,
+     "p95_calm_m": -0.645,
+     "storm_days": 0,
+     "min_bias_m": -0.761,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 42% < 60%"
+     ],
+     "km": 0.61,
+     "cell": [
+      37.9435,
+      -8.88808
+     ],
+     "separation_m": 1.872,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "CascaisTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "NazareTG",
+     "source": "cmems_insitu",
+     "n": 457,
+     "coverage": 0.635,
+     "surface": "eot20",
+     "sep_surface_m": 1.47,
+     "bias_m": -0.797,
+     "median_m": -0.795,
+     "rmse_m": 0.8,
+     "drmse_m": 0.074,
+     "amp_ratio": 0.997,
+     "lag_min": 0,
+     "p95_m": -0.673,
+     "p95_calm_m": -0.673,
+     "storm_days": 0,
+     "min_bias_m": -0.74,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.80 m < -0.74"
+     ],
+     "km": 4.12,
+     "cell": [
+      39.61021,
+      -9.11031
+     ],
+     "separation_m": 1.814,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "LeixoesTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 1.55,
+     "bias_m": -0.751,
+     "median_m": -0.751,
+     "rmse_m": 0.754,
+     "drmse_m": 0.071,
+     "amp_ratio": 0.995,
+     "lag_min": 0,
+     "p95_m": -0.635,
+     "p95_calm_m": -0.635,
+     "storm_days": 0,
+     "min_bias_m": -0.767,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.72,
+     "cell": [
+      41.16582,
+      -8.72141
+     ],
+     "separation_m": 1.889,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "VianaDoCasteloTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 1.59,
+     "bias_m": -0.697,
+     "median_m": -0.695,
+     "rmse_m": 0.7,
+     "drmse_m": 0.071,
+     "amp_ratio": 1.007,
+     "lag_min": 0,
+     "p95_m": -0.576,
+     "p95_calm_m": -0.576,
+     "storm_days": 0,
+     "min_bias_m": -0.78,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.74,
+     "cell": [
+      41.66583,
+      -8.86031
+     ],
+     "separation_m": 1.935,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_dover_strait": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "AntiferHaropaLHTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 4.79,
+     "bias_m": -0.042,
+     "median_m": -0.047,
+     "rmse_m": 0.191,
+     "drmse_m": 0.186,
+     "amp_ratio": 1.012,
+     "lag_min": 10,
+     "p95_m": 0.322,
+     "p95_calm_m": 0.322,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.32 m > +0.15 (too much water)"
+     ],
+     "km": 0.29,
+     "cell": [
+      49.64865,
+      0.15152
+     ],
+     "separation_m": 5.2,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "DieppeTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 5.012,
+     "bias_m": 0.019,
+     "median_m": 0.006,
+     "rmse_m": 0.221,
+     "drmse_m": 0.22,
+     "amp_ratio": 1.038,
+     "lag_min": 10,
+     "p95_m": 0.473,
+     "p95_calm_m": 0.473,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.47 m > +0.15 (too much water)"
+     ],
+     "km": 0.5,
+     "cell": [
+      49.93243,
+      1.09091
+     ],
+     "separation_m": 5.434,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "EtaplesVigicruesTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "drying estuary of the Canche, 3.8 km from the nearest model cell; amplitude 2.6x (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "BoulogneSurMerTG",
+     "source": "cmems_insitu",
+     "n": 707,
+     "coverage": 0.982,
+     "surface": "france",
+     "sep_surface_m": 4.904,
+     "bias_m": -0.075,
+     "median_m": -0.082,
+     "rmse_m": 0.215,
+     "drmse_m": 0.202,
+     "amp_ratio": 1.03,
+     "lag_min": 10,
+     "p95_m": 0.309,
+     "p95_calm_m": 0.309,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.31 m > +0.15 (too much water)"
+     ],
+     "km": 0.27,
+     "cell": [
+      50.72973,
+      1.57576
+     ],
+     "separation_m": 5.332,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "Newhaven",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 3.058,
+     "bias_m": -0.58,
+     "median_m": -0.583,
+     "rmse_m": 0.597,
+     "drmse_m": 0.14,
+     "amp_ratio": 1.031,
+     "lag_min": 0,
+     "p95_m": -0.319,
+     "p95_calm_m": -0.318,
+     "storm_days": 1,
+     "min_bias_m": -1.269,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.51,
+     "cell": [
+      50.77027,
+      0.06061
+     ],
+     "separation_m": 3.508,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "BrightonTG",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "eot20",
+     "sep_surface_m": 2.913,
+     "bias_m": -0.651,
+     "median_m": -0.652,
+     "rmse_m": 0.667,
+     "drmse_m": 0.144,
+     "amp_ratio": 1.035,
+     "lag_min": 0,
+     "p95_m": -0.394,
+     "p95_calm_m": -0.394,
+     "storm_days": 0,
+     "min_bias_m": -1.221,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.4,
+     "cell": [
+      50.81081,
+      -0.12121
+     ],
+     "separation_m": 3.358,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "HastingsPierTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 3.528,
+     "bias_m": -0.4,
+     "median_m": -0.39,
+     "rmse_m": 0.438,
+     "drmse_m": 0.178,
+     "amp_ratio": 1.051,
+     "lag_min": 0,
+     "p95_m": -0.107,
+     "p95_calm_m": -0.107,
+     "storm_days": 1,
+     "min_bias_m": -1.426,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.21,
+     "cell": [
+      50.85135,
+      0.57576
+     ],
+     "separation_m": 3.985,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "Dover",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 3.23,
+     "bias_m": -0.671,
+     "median_m": -0.701,
+     "rmse_m": 0.705,
+     "drmse_m": 0.215,
+     "amp_ratio": 1.089,
+     "lag_min": 0,
+     "p95_m": -0.292,
+     "p95_calm_m": -0.292,
+     "storm_days": 2,
+     "min_bias_m": -1.327,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.1,
+     "cell": [
+      51.12162,
+      1.30303
+     ],
+     "separation_m": 3.692,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "DealPierTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 2.884,
+     "bias_m": -0.552,
+     "median_m": -0.559,
+     "rmse_m": 0.579,
+     "drmse_m": 0.173,
+     "amp_ratio": 1.06,
+     "lag_min": 10,
+     "p95_m": -0.266,
+     "p95_calm_m": -0.266,
+     "storm_days": 0,
+     "min_bias_m": -1.211,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.23,
+     "cell": [
+      51.22973,
+      1.42424
+     ],
+     "separation_m": 3.353,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_ireland_north": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "RossaveelPier",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "GalwayPort",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Ballyglass",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Sligo",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Killybegs",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Aranmore",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Portrush",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 0.893,
+     "bias_m": -0.34,
+     "median_m": -0.342,
+     "rmse_m": 0.348,
+     "drmse_m": 0.072,
+     "amp_ratio": 1.072,
+     "lag_min": 0,
+     "p95_m": -0.221,
+     "p95_calm_m": -0.221,
+     "storm_days": 0,
+     "min_bias_m": -0.548,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.3,
+     "cell": [
+      55.2027,
+      -6.66667
+     ],
+     "separation_m": 1.361,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "MalinHead",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "nws_ireland_south": {
+   "verdict": "no data",
+   "gauges": [
+    {
+     "id": "UnionHallHarbor",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Castletownbere",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Ballycotton",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "RingaskiddyNMCI",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Dingle",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Dunmore",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Rosslare",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Fenit",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Wexford",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "KilrushLough",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Inishmore",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "nws_irish_sea": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "Hinkley",
+     "source": "cmems_insitu",
+     "n": 680,
+     "coverage": 0.944,
+     "surface": "eot20",
+     "sep_surface_m": 5.63,
+     "bias_m": -0.317,
+     "median_m": -0.316,
+     "rmse_m": 0.373,
+     "drmse_m": 0.196,
+     "amp_ratio": 0.997,
+     "lag_min": 0,
+     "p95_m": 0.004,
+     "p95_calm_m": 0.002,
+     "storm_days": 1,
+     "min_bias_m": -2.127,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.85,
+     "cell": [
+      51.21622,
+      -3.12121
+     ],
+     "separation_m": 6.06,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Ilfracombe",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 4.434,
+     "bias_m": -0.51,
+     "median_m": -0.516,
+     "rmse_m": 0.549,
+     "drmse_m": 0.203,
+     "amp_ratio": 0.98,
+     "lag_min": 10,
+     "p95_m": -0.136,
+     "p95_calm_m": -0.145,
+     "storm_days": 1,
+     "min_bias_m": -1.728,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.32,
+     "cell": [
+      51.21622,
+      -4.12121
+     ],
+     "separation_m": 4.888,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Portbury",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "upper Severn estuary, not resolved by the 1.5 km model: dRMSE 0.62 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "Newport",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Usk river mouth, upper Severn, not resolved by the 1.5 km model: dRMSE 0.44 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "SecondSevernCrossingTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "upper Severn estuary, not resolved by the 1.5 km model: dRMSE 0.60 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "Milford",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 3.3,
+     "bias_m": -0.644,
+     "median_m": -0.645,
+     "rmse_m": 0.665,
+     "drmse_m": 0.167,
+     "amp_ratio": 0.972,
+     "lag_min": 10,
+     "p95_m": -0.324,
+     "p95_calm_m": -0.333,
+     "storm_days": 1,
+     "min_bias_m": -1.35,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.82,
+     "cell": [
+      51.71622,
+      -5.09091
+     ],
+     "separation_m": 3.772,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Fishguard",
+     "source": "cmems_insitu",
+     "n": 623,
+     "coverage": 0.865,
+     "surface": "eot20",
+     "sep_surface_m": 2.037,
+     "bias_m": -0.643,
+     "median_m": -0.646,
+     "rmse_m": 0.656,
+     "drmse_m": 0.127,
+     "amp_ratio": 0.997,
+     "lag_min": 10,
+     "p95_m": -0.447,
+     "p95_calm_m": -0.447,
+     "storm_days": 0,
+     "min_bias_m": -0.929,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.0,
+     "cell": [
+      52.01352,
+      -4.9697
+     ],
+     "separation_m": 2.487,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Wexford",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Barmouth",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "drying estuary (Mawddach): amplitude ratio 0.58, dRMSE 1.7 m (check 2026-12-17)"
+     ]
+    },
+    {
+     "id": "ArklowHarbour",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Llandudno",
+     "source": "cmems_insitu",
+     "n": 687,
+     "coverage": 0.954,
+     "surface": "eot20",
+     "sep_surface_m": 4.121,
+     "bias_m": 0.163,
+     "median_m": 0.158,
+     "rmse_m": 0.248,
+     "drmse_m": 0.187,
+     "amp_ratio": 1.043,
+     "lag_min": 0,
+     "p95_m": 0.513,
+     "p95_calm_m": 0.515,
+     "storm_days": 1,
+     "min_bias_m": -1.624,
+     "verdict": "fail",
+     "reasons": [
+      "bias +0.16 m > +0.10 (too much water)",
+      "p95 +0.52 m > +0.15 (too much water)"
+     ],
+     "km": 1.12,
+     "cell": [
+      53.32433,
+      -3.81818
+     ],
+     "separation_m": 4.587,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Holyhead",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 2.815,
+     "bias_m": -0.491,
+     "median_m": -0.494,
+     "rmse_m": 0.506,
+     "drmse_m": 0.124,
+     "amp_ratio": 1.011,
+     "lag_min": 10,
+     "p95_m": -0.247,
+     "p95_calm_m": -0.246,
+     "storm_days": 1,
+     "min_bias_m": -1.188,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.96,
+     "cell": [
+      53.31081,
+      -4.60606
+     ],
+     "separation_m": 3.28,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "DublinPort",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Howth2",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Liverpool",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 4.43,
+     "bias_m": -0.823,
+     "median_m": -0.857,
+     "rmse_m": 0.863,
+     "drmse_m": 0.26,
+     "amp_ratio": 1.034,
+     "lag_min": 10,
+     "p95_m": -0.282,
+     "p95_calm_m": -0.278,
+     "storm_days": 1,
+     "min_bias_m": -1.727,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.01,
+     "cell": [
+      53.44595,
+      -3.0303
+     ],
+     "separation_m": 4.88,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "PortOriel",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Heysham",
+     "source": "cmems_insitu",
+     "n": 684,
+     "coverage": 0.95,
+     "surface": "eot20",
+     "sep_surface_m": 4.45,
+     "bias_m": -0.736,
+     "median_m": -0.657,
+     "rmse_m": 0.903,
+     "drmse_m": 0.523,
+     "amp_ratio": 1.03,
+     "lag_min": -20,
+     "p95_m": -0.001,
+     "p95_calm_m": -0.001,
+     "storm_days": 1,
+     "min_bias_m": -1.733,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.85,
+     "cell": [
+      54.02703,
+      -2.90909
+     ],
+     "separation_m": 4.894,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Workington",
+     "source": "cmems_insitu",
+     "n": 684,
+     "coverage": 0.95,
+     "surface": "eot20",
+     "sep_surface_m": 3.918,
+     "bias_m": -0.507,
+     "median_m": -0.508,
+     "rmse_m": 0.538,
+     "drmse_m": 0.179,
+     "amp_ratio": 1.028,
+     "lag_min": 0,
+     "p95_m": -0.201,
+     "p95_calm_m": -0.201,
+     "storm_days": 2,
+     "min_bias_m": -1.556,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.6,
+     "cell": [
+      54.64865,
+      -3.57576
+     ],
+     "separation_m": 4.358,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Bangor",
+     "source": "cmems_insitu",
+     "n": 697,
+     "coverage": 0.968,
+     "surface": "eot20",
+     "sep_surface_m": 1.63,
+     "bias_m": -0.388,
+     "median_m": -0.404,
+     "rmse_m": 0.412,
+     "drmse_m": 0.138,
+     "amp_ratio": 1.002,
+     "lag_min": 20,
+     "p95_m": -0.113,
+     "p95_calm_m": -0.111,
+     "storm_days": 1,
+     "min_bias_m": -0.793,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.36,
+     "cell": [
+      54.66216,
+      -5.66667
+     ],
+     "separation_m": 2.101,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Portpatrick",
+     "source": "cmems_insitu",
+     "n": 684,
+     "coverage": 0.95,
+     "surface": "eot20",
+     "sep_surface_m": 1.923,
+     "bias_m": -0.227,
+     "median_m": -0.241,
+     "rmse_m": 0.262,
+     "drmse_m": 0.131,
+     "amp_ratio": 0.968,
+     "lag_min": 10,
+     "p95_m": 0.027,
+     "p95_calm_m": 0.029,
+     "storm_days": 1,
+     "min_bias_m": -0.891,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.53,
+     "cell": [
+      54.83784,
+      -5.12121
+     ],
+     "separation_m": 2.384,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_orkney_shetland": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "Wick",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 1.658,
+     "bias_m": -0.36,
+     "median_m": -0.395,
+     "rmse_m": 0.422,
+     "drmse_m": 0.221,
+     "amp_ratio": 1.182,
+     "lag_min": 20,
+     "p95_m": 0.033,
+     "p95_calm_m": 0.033,
+     "storm_days": 1,
+     "min_bias_m": -0.803,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.33,
+     "cell": [
+      58.43243,
+      -3.06061
+     ],
+     "separation_m": 2.172,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Lerwick",
+     "source": "cmems_insitu",
+     "n": 665,
+     "coverage": 0.924,
+     "surface": "eot20",
+     "sep_surface_m": 0.97,
+     "bias_m": -0.27,
+     "median_m": -0.27,
+     "rmse_m": 0.282,
+     "drmse_m": 0.082,
+     "amp_ratio": 1.09,
+     "lag_min": 10,
+     "p95_m": -0.14,
+     "p95_calm_m": -0.14,
+     "storm_days": 0,
+     "min_bias_m": -0.573,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 2.28,
+     "cell": [
+      60.13514,
+      -1.15152
+     ],
+     "separation_m": 1.525,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_scotland_clyde": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "Portrush",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 0.893,
+     "bias_m": -0.34,
+     "median_m": -0.341,
+     "rmse_m": 0.347,
+     "drmse_m": 0.072,
+     "amp_ratio": 1.072,
+     "lag_min": 0,
+     "p95_m": -0.22,
+     "p95_calm_m": -0.22,
+     "storm_days": 0,
+     "min_bias_m": -0.548,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.3,
+     "cell": [
+      55.2027,
+      -6.66667
+     ],
+     "separation_m": 1.362,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "MalinHead",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Millport",
+     "source": "cmems_insitu",
+     "n": 684,
+     "coverage": 0.95,
+     "surface": "eot20",
+     "sep_surface_m": 1.709,
+     "bias_m": -0.28,
+     "median_m": -0.319,
+     "rmse_m": 0.331,
+     "drmse_m": 0.177,
+     "amp_ratio": 0.938,
+     "lag_min": 20,
+     "p95_m": 0.054,
+     "p95_calm_m": 0.055,
+     "storm_days": 1,
+     "min_bias_m": -0.82,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.77,
+     "cell": [
+      55.74324,
+      -4.90909
+     ],
+     "separation_m": 2.177,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Tobermory",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.15,
+     "bias_m": -0.544,
+     "median_m": -0.543,
+     "rmse_m": 0.557,
+     "drmse_m": 0.119,
+     "amp_ratio": 1.022,
+     "lag_min": 10,
+     "p95_m": -0.328,
+     "p95_calm_m": -0.328,
+     "storm_days": 0,
+     "min_bias_m": -0.967,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.22,
+     "cell": [
+      56.62162,
+      -6.06061
+     ],
+     "separation_m": 2.614,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_scotland_north": {
+   "verdict": "too few gauges (1 of 2)",
+   "gauges": [
+    {
+     "id": "Ullapool",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Kinlochbervie",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.43,
+     "bias_m": -0.405,
+     "median_m": -0.42,
+     "rmse_m": 0.424,
+     "drmse_m": 0.125,
+     "amp_ratio": 1.059,
+     "lag_min": 10,
+     "p95_m": -0.162,
+     "p95_calm_m": -0.162,
+     "storm_days": 0,
+     "min_bias_m": -1.06,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.69,
+     "cell": [
+      58.45946,
+      -5.06061
+     ],
+     "separation_m": 2.919,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_solent": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "DieletteTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 5.007,
+     "bias_m": -0.546,
+     "median_m": -0.525,
+     "rmse_m": 0.611,
+     "drmse_m": 0.274,
+     "amp_ratio": 0.983,
+     "lag_min": 10,
+     "p95_m": -0.064,
+     "p95_calm_m": -0.064,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.55 m < -0.10"
+     ],
+     "km": 0.91,
+     "cell": [
+      49.55405,
+      -1.84848
+     ],
+     "separation_m": 5.446,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "CherbourgTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 3.784,
+     "bias_m": -0.09,
+     "median_m": -0.086,
+     "rmse_m": 0.179,
+     "drmse_m": 0.155,
+     "amp_ratio": 0.998,
+     "lag_min": 10,
+     "p95_m": 0.215,
+     "p95_calm_m": 0.215,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.21 m > +0.15 (too much water)"
+     ],
+     "km": 1.21,
+     "cell": [
+      49.66216,
+      -1.63636
+     ],
+     "separation_m": 4.209,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "Weymouth",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 1.032,
+     "bias_m": -0.103,
+     "median_m": -0.109,
+     "rmse_m": 0.143,
+     "drmse_m": 0.099,
+     "amp_ratio": 0.948,
+     "lag_min": 10,
+     "p95_m": 0.074,
+     "p95_calm_m": 0.074,
+     "storm_days": 0,
+     "min_bias_m": -0.594,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.57,
+     "cell": [
+      50.60811,
+      -2.42424
+     ],
+     "separation_m": 1.488,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "SwanagePierTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 1.089,
+     "bias_m": -0.5,
+     "median_m": -0.497,
+     "rmse_m": 0.507,
+     "drmse_m": 0.084,
+     "amp_ratio": 0.955,
+     "lag_min": 10,
+     "p95_m": -0.365,
+     "p95_calm_m": -0.365,
+     "storm_days": 0,
+     "min_bias_m": -0.613,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.7,
+     "cell": [
+      50.60811,
+      -1.93939
+     ],
+     "separation_m": 1.528,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "SandownPierTG",
+     "source": "cmems_insitu",
+     "n": 686,
+     "coverage": 0.953,
+     "surface": "eot20",
+     "sep_surface_m": 1.92,
+     "bias_m": -0.785,
+     "median_m": -0.777,
+     "rmse_m": 0.81,
+     "drmse_m": 0.2,
+     "amp_ratio": 1.035,
+     "lag_min": 0,
+     "p95_m": -0.617,
+     "p95_calm_m": -0.619,
+     "storm_days": 1,
+     "min_bias_m": -0.89,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.3,
+     "cell": [
+      50.64865,
+      -1.15152
+     ],
+     "separation_m": 2.348,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "WestBayHarbourTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 1.754,
+     "bias_m": -0.867,
+     "median_m": -0.865,
+     "rmse_m": 0.875,
+     "drmse_m": 0.125,
+     "amp_ratio": 0.998,
+     "lag_min": 10,
+     "p95_m": -0.671,
+     "p95_calm_m": -0.671,
+     "storm_days": 0,
+     "min_bias_m": -0.835,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.87 m < -0.83"
+     ],
+     "km": 0.83,
+     "cell": [
+      50.7027,
+      -2.75758
+     ],
+     "separation_m": 2.201,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "Bournemouth",
+     "source": "cmems_insitu",
+     "n": 625,
+     "coverage": 0.868,
+     "surface": "eot20",
+     "sep_surface_m": 1.06,
+     "bias_m": -0.643,
+     "median_m": -0.647,
+     "rmse_m": 0.648,
+     "drmse_m": 0.075,
+     "amp_ratio": 0.958,
+     "lag_min": 0,
+     "p95_m": -0.519,
+     "p95_calm_m": -0.519,
+     "storm_days": 0,
+     "min_bias_m": -0.603,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.64 m < -0.60"
+     ],
+     "km": 0.41,
+     "cell": [
+      50.71622,
+      -1.87879
+     ],
+     "separation_m": 1.49,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Portsmouth",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 2.153,
+     "bias_m": -0.763,
+     "median_m": -0.751,
+     "rmse_m": 0.776,
+     "drmse_m": 0.137,
+     "amp_ratio": 1.056,
+     "lag_min": 0,
+     "p95_m": -0.541,
+     "p95_calm_m": -0.541,
+     "storm_days": 0,
+     "min_bias_m": -0.968,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.85,
+     "cell": [
+      50.7973,
+      -1.12121
+     ],
+     "separation_m": 2.582,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_uk_ne_england": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "Immingham",
+     "source": "cmems_insitu",
+     "n": 679,
+     "coverage": 0.943,
+     "surface": "eot20",
+     "sep_surface_m": 3.49,
+     "bias_m": -0.495,
+     "median_m": -0.622,
+     "rmse_m": 0.641,
+     "drmse_m": 0.408,
+     "amp_ratio": 1.103,
+     "lag_min": 20,
+     "p95_m": 0.274,
+     "p95_calm_m": 0.273,
+     "storm_days": 2,
+     "min_bias_m": -1.413,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.27 m > +0.15 (too much water)"
+     ],
+     "km": 0.23,
+     "cell": [
+      53.63514,
+      -0.18182
+     ],
+     "separation_m": 3.956,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "ScarboroughTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 2.74,
+     "bias_m": -0.88,
+     "median_m": -0.895,
+     "rmse_m": 0.913,
+     "drmse_m": 0.242,
+     "amp_ratio": 1.092,
+     "lag_min": 20,
+     "p95_m": -0.438,
+     "p95_calm_m": -0.438,
+     "storm_days": 0,
+     "min_bias_m": -1.163,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.28,
+     "cell": [
+      54.28378,
+      -0.39394
+     ],
+     "separation_m": 3.207,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "Whitby",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.718,
+     "bias_m": -0.7,
+     "median_m": -0.731,
+     "rmse_m": 0.735,
+     "drmse_m": 0.225,
+     "amp_ratio": 1.091,
+     "lag_min": 10,
+     "p95_m": -0.277,
+     "p95_calm_m": -0.279,
+     "storm_days": 2,
+     "min_bias_m": -1.156,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.77,
+     "cell": [
+      54.48649,
+      -0.60606
+     ],
+     "separation_m": 3.19,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "WhitbyHarbourTG",
+     "source": "cmems_insitu",
+     "n": 717,
+     "coverage": 0.996,
+     "surface": "eot20",
+     "sep_surface_m": 2.718,
+     "bias_m": -0.55,
+     "median_m": -0.575,
+     "rmse_m": 0.602,
+     "drmse_m": 0.245,
+     "amp_ratio": 1.112,
+     "lag_min": 20,
+     "p95_m": -0.111,
+     "p95_calm_m": -0.111,
+     "storm_days": 1,
+     "min_bias_m": -1.156,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.6,
+     "cell": [
+      54.48649,
+      -0.60606
+     ],
+     "separation_m": 3.19,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "NorthShields",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.61,
+     "bias_m": -0.259,
+     "median_m": -0.294,
+     "rmse_m": 0.349,
+     "drmse_m": 0.234,
+     "amp_ratio": 1.087,
+     "lag_min": 20,
+     "p95_m": 0.188,
+     "p95_calm_m": 0.188,
+     "storm_days": 1,
+     "min_bias_m": -1.12,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.19 m > +0.15 (too much water)"
+     ],
+     "km": 0.58,
+     "cell": [
+      55.0,
+      -1.42424
+     ],
+     "separation_m": 3.085,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_uk_scotland_e": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "Aberdeen",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.148,
+     "bias_m": -0.361,
+     "median_m": -0.375,
+     "rmse_m": 0.421,
+     "drmse_m": 0.216,
+     "amp_ratio": 1.109,
+     "lag_min": 20,
+     "p95_m": 0.013,
+     "p95_calm_m": 0.013,
+     "storm_days": 1,
+     "min_bias_m": -0.966,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.48,
+     "cell": [
+      57.14865,
+      -2.09091
+     ],
+     "separation_m": 2.633,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_uk_thames": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "Dover",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 3.23,
+     "bias_m": -0.671,
+     "median_m": -0.701,
+     "rmse_m": 0.704,
+     "drmse_m": 0.215,
+     "amp_ratio": 1.089,
+     "lag_min": 0,
+     "p95_m": -0.292,
+     "p95_calm_m": -0.292,
+     "storm_days": 2,
+     "min_bias_m": -1.327,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.1,
+     "cell": [
+      51.12162,
+      1.30303
+     ],
+     "separation_m": 3.692,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "DealPierTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 2.884,
+     "bias_m": -0.552,
+     "median_m": -0.559,
+     "rmse_m": 0.578,
+     "drmse_m": 0.173,
+     "amp_ratio": 1.06,
+     "lag_min": 10,
+     "p95_m": -0.266,
+     "p95_calm_m": -0.266,
+     "storm_days": 0,
+     "min_bias_m": -1.211,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.23,
+     "cell": [
+      51.22973,
+      1.42424
+     ],
+     "separation_m": 3.353,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "HerneBayTG",
+     "source": "cmems_insitu",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "eot20",
+     "sep_surface_m": 2.299,
+     "bias_m": -0.526,
+     "median_m": -0.528,
+     "rmse_m": 0.546,
+     "drmse_m": 0.148,
+     "amp_ratio": 1.016,
+     "lag_min": 0,
+     "p95_m": -0.285,
+     "p95_calm_m": -0.285,
+     "storm_days": 0,
+     "min_bias_m": -1.016,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.56,
+     "cell": [
+      51.37838,
+      1.12121
+     ],
+     "separation_m": 2.757,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "Sheerness",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.31,
+     "bias_m": -0.74,
+     "median_m": -0.708,
+     "rmse_m": 0.777,
+     "drmse_m": 0.239,
+     "amp_ratio": 0.986,
+     "lag_min": 10,
+     "p95_m": -0.383,
+     "p95_calm_m": -0.382,
+     "storm_days": 1,
+     "min_bias_m": -1.02,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.69,
+     "cell": [
+      51.44595,
+      0.75758
+     ],
+     "separation_m": 2.757,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Harwich",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 1.73,
+     "bias_m": -0.39,
+     "median_m": -0.392,
+     "rmse_m": 0.416,
+     "drmse_m": 0.145,
+     "amp_ratio": 1.027,
+     "lag_min": 10,
+     "p95_m": -0.146,
+     "p95_calm_m": -0.145,
+     "storm_days": 1,
+     "min_bias_m": -0.827,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.79,
+     "cell": [
+      51.94595,
+      1.30303
+     ],
+     "separation_m": 2.182,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Lowestoft",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 1.201,
+     "bias_m": -0.488,
+     "median_m": -0.5,
+     "rmse_m": 0.5,
+     "drmse_m": 0.109,
+     "amp_ratio": 1.067,
+     "lag_min": 10,
+     "p95_m": -0.302,
+     "p95_calm_m": -0.302,
+     "storm_days": 0,
+     "min_bias_m": -0.65,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.87,
+     "cell": [
+      52.47297,
+      1.75758
+     ],
+     "separation_m": 1.653,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Cromer",
+     "source": "cmems_insitu",
+     "n": 701,
+     "coverage": 0.974,
+     "surface": "eot20",
+     "sep_surface_m": 2.534,
+     "bias_m": -0.446,
+     "median_m": -0.479,
+     "rmse_m": 0.482,
+     "drmse_m": 0.184,
+     "amp_ratio": 1.085,
+     "lag_min": 10,
+     "p95_m": -0.139,
+     "p95_calm_m": -0.139,
+     "storm_days": 0,
+     "min_bias_m": -1.095,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.22,
+     "cell": [
+      52.93243,
+      1.30303
+     ],
+     "separation_m": 2.981,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "nws_west_channel": {
+   "verdict": "fail",
+   "gauges": [
+    {
+     "id": "LeConquetTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 3.841,
+     "bias_m": -0.16,
+     "median_m": -0.168,
+     "rmse_m": 0.199,
+     "drmse_m": 0.118,
+     "amp_ratio": 1.012,
+     "lag_min": 0,
+     "p95_m": 0.065,
+     "p95_calm_m": 0.065,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "bias -0.16 m < -0.10"
+     ],
+     "km": 0.81,
+     "cell": [
+      48.36486,
+      -4.78788
+     ],
+     "separation_m": 4.295,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "BrestTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 4.1,
+     "bias_m": -0.075,
+     "median_m": -0.075,
+     "rmse_m": 0.17,
+     "drmse_m": 0.153,
+     "amp_ratio": 0.999,
+     "lag_min": 10,
+     "p95_m": 0.221,
+     "p95_calm_m": 0.221,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.22 m > +0.15 (too much water)"
+     ],
+     "km": 0.91,
+     "cell": [
+      48.37838,
+      -4.48485
+     ],
+     "separation_m": 4.547,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "MorlaixVigicruesTG",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "RoscoffTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 5.124,
+     "bias_m": -0.183,
+     "median_m": -0.182,
+     "rmse_m": 0.276,
+     "drmse_m": 0.207,
+     "amp_ratio": 0.999,
+     "lag_min": 10,
+     "p95_m": 0.227,
+     "p95_calm_m": 0.227,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.23 m > +0.15 (too much water)",
+      "bias -0.18 m < -0.10"
+     ],
+     "km": 0.37,
+     "cell": [
+      48.71622,
+      -3.9697
+     ],
+     "separation_m": 5.571,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "Plymouth",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 2.754,
+     "bias_m": -0.695,
+     "median_m": -0.699,
+     "rmse_m": 0.722,
+     "drmse_m": 0.195,
+     "amp_ratio": 1.013,
+     "lag_min": 20,
+     "p95_m": -0.35,
+     "p95_calm_m": -0.363,
+     "storm_days": 1,
+     "min_bias_m": -1.168,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.91,
+     "cell": [
+      50.35135,
+      -4.18182
+     ],
+     "separation_m": 3.194,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "PortIsaacTG",
+     "source": "cmems_insitu",
+     "n": 637,
+     "coverage": 0.885,
+     "surface": "eot20",
+     "sep_surface_m": 3.64,
+     "bias_m": -0.454,
+     "median_m": -0.466,
+     "rmse_m": 0.482,
+     "drmse_m": 0.163,
+     "amp_ratio": 0.975,
+     "lag_min": 10,
+     "p95_m": -0.154,
+     "p95_calm_m": -0.154,
+     "storm_days": 0,
+     "min_bias_m": -1.463,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.99,
+     "cell": [
+      50.59459,
+      -4.84848
+     ],
+     "separation_m": 4.09,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "ExmouthTG",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "eot20",
+     "sep_surface_m": 2.037,
+     "bias_m": -0.02,
+     "median_m": 0.033,
+     "rmse_m": 0.285,
+     "drmse_m": 0.284,
+     "amp_ratio": 1.09,
+     "lag_min": 30,
+     "p95_m": 0.345,
+     "p95_calm_m": 0.345,
+     "storm_days": 0,
+     "min_bias_m": -0.929,
+     "verdict": "fail",
+     "reasons": [
+      "p95 +0.34 m > +0.15 (too much water)"
+     ],
+     "km": 0.47,
+     "cell": [
+      50.62162,
+      -3.42424
+     ],
+     "separation_m": 2.477,
+     "obs_datums": [
+      "Chart Datum"
+     ]
+    },
+    {
+     "id": "Hinkley",
+     "source": "cmems_insitu",
+     "n": 680,
+     "coverage": 0.944,
+     "surface": "eot20",
+     "sep_surface_m": 5.63,
+     "bias_m": -0.318,
+     "median_m": -0.317,
+     "rmse_m": 0.374,
+     "drmse_m": 0.196,
+     "amp_ratio": 0.997,
+     "lag_min": 0,
+     "p95_m": 0.003,
+     "p95_calm_m": 0.001,
+     "storm_days": 1,
+     "min_bias_m": -2.127,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.85,
+     "cell": [
+      51.21622,
+      -3.12121
+     ],
+     "separation_m": 6.059,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    },
+    {
+     "id": "Ilfracombe",
+     "source": "cmems_insitu",
+     "n": 702,
+     "coverage": 0.975,
+     "surface": "eot20",
+     "sep_surface_m": 4.434,
+     "bias_m": -0.509,
+     "median_m": -0.515,
+     "rmse_m": 0.548,
+     "drmse_m": 0.203,
+     "amp_ratio": 0.98,
+     "lag_min": 10,
+     "p95_m": -0.134,
+     "p95_calm_m": -0.143,
+     "storm_days": 1,
+     "min_bias_m": -1.728,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.32,
+     "cell": [
+      51.21622,
+      -4.12121
+     ],
+     "separation_m": 4.889,
+     "obs_datums": [
+      "Admiralty Chart Datum"
+     ]
+    }
+   ]
+  },
+  "stofs_new_caledonia": {
+   "verdict": "pass",
+   "gauges": [
+    {
+     "id": "CHALEIX_NOUMEA",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "state OLD"
+     ]
+    },
+    {
+     "id": "HIENGHENE",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "state ASYNC"
+     ]
+    },
+    {
+     "id": "LIFOU",
+     "source": "shom_refmar",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "ram",
+     "sep_surface_m": 0.96,
+     "bias_m": -0.054,
+     "median_m": -0.054,
+     "rmse_m": 0.071,
+     "drmse_m": 0.047,
+     "amp_ratio": 0.949,
+     "lag_min": -10,
+     "p95_m": 0.027,
+     "p95_calm_m": 0.027,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.22,
+     "cell": [
+      -20.92,
+      167.28
+     ],
+     "separation_m": 0.96,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "MARE",
+     "source": "shom_refmar",
+     "n": 709,
+     "coverage": 0.985,
+     "surface": "ram",
+     "sep_surface_m": 0.95,
+     "bias_m": -0.018,
+     "median_m": -0.023,
+     "rmse_m": 0.046,
+     "drmse_m": 0.043,
+     "amp_ratio": 0.967,
+     "lag_min": 0,
+     "p95_m": 0.063,
+     "p95_calm_m": 0.063,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.39,
+     "cell": [
+      -21.56,
+      167.88
+     ],
+     "separation_m": 0.95,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "NOUMEA_NUMBO",
+     "source": "shom_refmar",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "ram",
+     "sep_surface_m": 0.971,
+     "bias_m": -0.042,
+     "median_m": -0.043,
+     "rmse_m": 0.063,
+     "drmse_m": 0.047,
+     "amp_ratio": 0.914,
+     "lag_min": 0,
+     "p95_m": 0.035,
+     "p95_calm_m": 0.035,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 0.45,
+     "cell": [
+      -22.24,
+      166.42
+     ],
+     "separation_m": 0.971,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "OUINNE",
+     "source": "shom_refmar",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "ram",
+     "sep_surface_m": 0.912,
+     "bias_m": 0.018,
+     "median_m": 0.021,
+     "rmse_m": 0.051,
+     "drmse_m": 0.047,
+     "amp_ratio": 0.955,
+     "lag_min": 10,
+     "p95_m": 0.088,
+     "p95_calm_m": 0.088,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 3.07,
+     "cell": [
+      -21.96,
+      166.7
+     ],
+     "separation_m": 0.912,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "OUVEA",
+     "source": "shom_refmar",
+     "n": 721,
+     "coverage": 1.001,
+     "surface": "ram",
+     "sep_surface_m": 1.047,
+     "bias_m": -0.022,
+     "median_m": -0.018,
+     "rmse_m": 0.055,
+     "drmse_m": 0.051,
+     "amp_ratio": 0.938,
+     "lag_min": 10,
+     "p95_m": 0.058,
+     "p95_calm_m": 0.058,
+     "storm_days": 0,
+     "min_bias_m": -0.1,
+     "verdict": "pass",
+     "reasons": [],
+     "km": 1.11,
+     "cell": [
+      -20.54,
+      166.56
+     ],
+     "separation_m": 1.047,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "THIO",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "state OLD"
+     ]
+    }
+   ]
+  }
+ }
+}

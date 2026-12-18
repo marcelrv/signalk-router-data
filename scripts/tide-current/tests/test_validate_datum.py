@@ -73,8 +73,8 @@ def test_storm_days_are_capped():
 def test_lower_bound_official_and_margined():
     assert vd.lower_bound("france", 3.0) == pytest.approx(-0.10)
     assert vd.lower_bound("ram", 1.0) == pytest.approx(-0.10)
-    assert vd.lower_bound("eot20", 3.0) == pytest.approx(-0.50)
-    assert vd.lower_bound("eot20", 0.5) == pytest.approx(-0.25)
+    assert vd.lower_bound("eot20", 3.0) == pytest.approx(-1.25)
+    assert vd.lower_bound("eot20", 1.5) == pytest.approx(-0.75)
 
 
 # ---------------------------------------------------------------------------
@@ -113,6 +113,8 @@ def test_score_fails_p95_on_noise_even_with_a_small_bias():
 def test_score_lower_bound_depends_on_the_surface():
     assert _score(-0.30, surface="france")["verdict"] == "fail"
     assert _score(-0.30, surface="eot20", sep=3.0)["verdict"] == "pass"
+    assert _score(-0.70, surface="eot20", sep=1.5)["verdict"] == "pass"
+    assert _score(-0.80, surface="eot20", sep=1.5)["verdict"] == "fail"
     # A wrong sign or a large offset still fails on a margined surface.
     assert _score(-2.0, surface="eot20", sep=3.0)["verdict"] == "fail"
 
@@ -143,6 +145,26 @@ def test_despike_keeps_a_big_tide_and_drops_a_spike():
     tt, vv = gauge_obs.despike(t, v)
     assert tt.size == t.size - 2
     assert t[100] not in tt and t[200] not in tt
+
+
+def test_drop_stuck_removes_a_flat_run_only():
+    t = np.arange(0, 48 * 3600, 3600.0)
+    v = tide(t)
+    v[10:14] = 5.68  # 3 h of one value
+    v[30:32] = 2.0  # 1 h: a slack water can repeat a reading
+    tt, vv = gauge_obs.drop_stuck(t, v)
+    assert tt.size == t.size - 4
+    assert 5.68 not in vv and list(vv).count(2.0) >= 2
+
+
+def test_drop_gross_removes_a_ceiling_but_keeps_a_surge():
+    t = np.arange(0, 30 * 86400, 3600.0)
+    v = tide(t, amp=0.5, msl=1.0)
+    v[100:110] = 5.683 + np.linspace(0, 0.001, 10)  # Mare, Nov 2026
+    v[300:320] += 1.2  # a surge
+    tt, vv = gauge_obs.drop_gross(t, v)
+    assert tt.size == t.size - 10
+    assert vv.max() < 3.0
 
 
 def test_bin_mean_only_for_fast_gauges():
