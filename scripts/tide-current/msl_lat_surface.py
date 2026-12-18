@@ -106,3 +106,19 @@ def separation(grids, lat, lon):
             break
         result[todo] = _sample_grid(grid, values, lat[todo], lon[todo])
     return result
+
+
+def source_names(grids, lat, lon):
+    """Name of the grid each position takes its value from (as separation()
+    picks it), None where no grid has a value."""
+    lat = np.atleast_1d(np.asarray(lat, dtype=np.float64))
+    lon = np.atleast_1d(np.asarray(lon, dtype=np.float64))
+    names = np.full(lat.shape, None, dtype=object)
+    for grid, values in grids:
+        todo = names == None  # noqa: E711 (object array)
+        if not todo.any():
+            break
+        found = np.isfinite(_sample_grid(grid, values, lat[todo], lon[todo]))
+        idx = np.nonzero(todo)[0][found]
+        names[idx] = grid["name"]
+    return names

@@ -1,0 +1,317 @@
+# Copyright (C) 2026 Marcel Verpaalen
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Licensed under the GNU General Public License v3.0 or later.
+"""Gauge check of the LAT separation grids (#56): scoring and gate, the gauge
+readers, the ARCO chunk reader and the committed gauge list. Offline."""
+
+import json
+import os
+
+import numpy as np
+import pytest
+
+import datum_separation
+import gauge_obs
+import msl_lat_surface
+import validate_datum as vd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SURFACE = os.path.abspath(os.path.join(HERE, "..", "..", "..", "datums", "msl-lat.gz"))
+GAUGES = os.path.join(HERE, "..", "gauges.json")
+
+HOUR = 3600.0
+M2 = 12.4206 * HOUR
+
+
+def tide(t, amp=2.0, msl=3.0, phase_s=0.0):
+    return msl + amp * np.cos(2 * np.pi * (t - phase_s) / M2)
+
+
+def hours(days=30):
+    return np.arange(0, days * 24) * HOUR
+
+
+# ---------------------------------------------------------------------------
+# match / lag / storms / bounds
+# ---------------------------------------------------------------------------
+
+def test_match_interpolates_and_drops_gaps_and_outside():
+    to = np.array([0, 600, 1200, 9000, 9600]) * 1.0
+    vo = np.array([0, 1, 2, 3, 4]) * 1.0
+    tm = np.array([-600, 300, 1200, 5000, 9300, 20000]) * 1.0
+    vm = np.array([9, 9, 9, 9, 9, np.nan])
+    t, m, o = vd.match(tm, vm, to, vo, max_gap_s=7200)
+    # -600 and 20000 are outside, 5000 falls in a 7800 s gap.
+    assert list(t) == [300, 1200, 9300]
+    assert np.allclose(o, [0.5, 2.0, 3.5])
+
+
+def test_best_lag_finds_a_shift():
+    t = hours(3)
+    to = np.arange(0, 3 * 86400, 600.0)
+    obs = tide(to)
+    model = tide(t, phase_s=-30 * 60)  # model 30 min early
+    assert vd.best_lag(t, model, to, obs) == 30
+    assert vd.best_lag(t, tide(t), to, obs) == 0
+
+
+def test_storm_days_ignore_a_constant_offset_and_catch_a_surge_day():
+    t = hours(10)
+    r = np.full(t.size, -0.4)
+    assert vd.storm_days(t, r) == set()
+    r[24 * 3:24 * 4] += 0.5
+    assert vd.storm_days(t, r) == {3}
+
+
+def test_storm_days_are_capped():
+    t = hours(10)
+    r = np.zeros(t.size)
+    r[:24 * 5] = 1.0  # half the days off by 1 m: at most 20 % are dropped
+    assert len(vd.storm_days(t, r)) == 2
+
+
+def test_lower_bound_official_and_margined():
+    assert vd.lower_bound("france", 3.0) == pytest.approx(-0.35)
+    assert vd.lower_bound("ram", 1.0) == pytest.approx(-0.35)
+    assert vd.lower_bound("eot20", 3.0) == pytest.approx(-1.25)
+    assert vd.lower_bound("eot20", 1.5) == pytest.approx(-0.75)
+
+
+# ---------------------------------------------------------------------------
+# score / region verdict
+# ---------------------------------------------------------------------------
+
+def _score(offset, surface="france", sep=3.0, noise=0.0, days=30, drop=0.0):
+    t = hours(days)
+    rng = np.random.default_rng(1)
+    obs = tide(t)
+    model = obs + offset + noise * rng.standard_normal(t.size)
+    keep = rng.random(t.size) >= drop
+    return vd.score(t, model, t[keep], obs[keep], days * 24, surface, sep)
+
+
+def test_score_pass_on_a_small_offset():
+    s = _score(-0.05, noise=0.03)
+    assert s["verdict"] == "pass", s
+    assert s["bias_m"] == pytest.approx(-0.05, abs=0.01)
+    assert s["lag_min"] == 0
+    assert s["amp_ratio"] == pytest.approx(1.0, abs=0.02)
+
+
+def test_score_fails_too_much_water():
+    s = _score(+0.15)
+    assert s["verdict"] == "fail"
+    assert any("too much water" in r for r in s["reasons"])
+
+
+def test_score_warns_on_p95_but_passes_with_a_small_bias():
+    s = _score(0.0, noise=0.15)
+    assert s["verdict"] == "pass"
+    assert any(w.startswith("p95") for w in s["warnings"])
+
+
+def test_score_lower_bound_depends_on_the_surface():
+    assert _score(-0.30, surface="france")["verdict"] == "pass"
+    assert _score(-0.40, surface="france")["verdict"] == "fail"
+    assert _score(-0.30, surface="eot20", sep=3.0)["verdict"] == "pass"
+    assert _score(-0.70, surface="eot20", sep=1.5)["verdict"] == "pass"
+    assert _score(-0.80, surface="eot20", sep=1.5)["verdict"] == "fail"
+    # A wrong sign or a large offset still fails on a margined surface.
+    assert _score(-2.0, surface="eot20", sep=3.0)["verdict"] == "fail"
+
+
+def test_score_no_data_on_low_coverage():
+    s = _score(0.0, drop=0.7)
+    assert s["verdict"] == "no data"
+
+
+def test_region_verdict():
+    p, f, n = {"verdict": "pass"}, {"verdict": "fail"}, {"verdict": "no data"}
+    assert vd.region_verdict([p, p, p, n], 4) == "pass"
+    assert vd.region_verdict([p, f, p], 3) == "fail"
+    assert vd.region_verdict([p, n, n], 3).startswith("too few")
+    assert vd.region_verdict([p], 1) == "pass"
+    assert vd.region_verdict([n], 1) == "no data"
+
+
+# ---------------------------------------------------------------------------
+# gauge readers
+# ---------------------------------------------------------------------------
+
+def test_despike_keeps_a_big_tide_and_drops_a_spike():
+    t = np.arange(0, 3 * 86400, 600.0)
+    v = tide(t, amp=3.5)
+    v[100] += 0.8
+    v[200] -= 0.5
+    tt, vv = gauge_obs.despike(t, v)
+    assert tt.size == t.size - 2
+    assert t[100] not in tt and t[200] not in tt
+
+
+def test_drop_stuck_removes_a_flat_run_only():
+    t = np.arange(0, 48 * 3600, 3600.0)
+    v = tide(t)
+    v[10:14] = 5.68  # 3 h of one value
+    v[30:32] = 2.0  # 1 h: a slack water can repeat a reading
+    tt, vv = gauge_obs.drop_stuck(t, v)
+    assert tt.size == t.size - 4
+    assert 5.68 not in vv and list(vv).count(2.0) >= 2
+
+
+def test_drop_gross_removes_a_ceiling_but_keeps_a_surge():
+    t = np.arange(0, 30 * 86400, 3600.0)
+    v = tide(t, amp=0.5, msl=1.0)
+    v[100:110] = 5.683 + np.linspace(0, 0.001, 10)  # Mare, Nov 2026
+    v[300:320] += 1.2  # a surge
+    tt, vv = gauge_obs.drop_gross(t, v)
+    assert tt.size == t.size - 10
+    assert vv.max() < 3.0
+
+
+def test_bin_mean_only_for_fast_gauges():
+    t = np.arange(0, 3600, 60.0)
+    tb, vb = gauge_obs.bin_mean(t, np.arange(t.size, dtype=float))
+    assert tb.size == 6 and tb[0] == 300 and vb[0] == pytest.approx(4.5)
+    th = np.arange(0, 10 * 3600, 3600.0)
+    assert gauge_obs.bin_mean(th, th)[0] is th
+
+
+def test_parse_shom():
+    t, v = gauge_obs.parse_shom({"data": [
+        {"idstation": 659, "idsource": 1, "value": 1.4691, "timestamp": "2026/12/15 00:00:00"},
+        {"idstation": 659, "idsource": 1, "value": None, "timestamp": "2026/12/15 01:00:00"}]})
+    assert t[0] == 1797292800.0 and v[0] == pytest.approx(1.4691) and np.isnan(v[1])
+
+
+def test_read_insitu_file_keeps_good_samples(tmp_path):
+    netCDF4 = pytest.importorskip("netCDF4")
+    path = tmp_path / "tg.nc"
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("TIME", 4)
+        ds.createDimension("DEPTH", 1)
+        tv = ds.createVariable("TIME", "f8", ("TIME",))
+        tv.units = "days since 1950-01-01T00:00:00Z"
+        tv[:] = 27737.0 + np.arange(4) / 24  # 2025-12-10
+        s = ds.createVariable("SLEV", "f4", ("TIME", "DEPTH"), fill_value=-99999.0)
+        s.sea_level_datum = "Admiralty Chart Datum"
+        s[:, 0] = [1.0, 2.0, 3.0, 4.0]
+        q = ds.createVariable("SLEV_QC", "i1", ("TIME", "DEPTH"))
+        q[:, 0] = [1, 4, 1, 0]
+    t, v, datum = gauge_obs.read_insitu_file(path.read_bytes())
+    assert datum == "Admiralty Chart Datum"
+    assert list(v) == [1.0, 3.0]
+    assert t[1] - t[0] == pytest.approx(2 * 3600)
+
+
+# ---------------------------------------------------------------------------
+# ARCO chunk reader
+# ---------------------------------------------------------------------------
+
+def test_cmems_box_assembles_chunks_and_treats_missing_as_nan(monkeypatch):
+    numcodecs = pytest.importorskip("numcodecs")
+    blosc = {"id": "blosc", "cname": "lz4", "clevel": 5, "shuffle": 1, "blocksize": 0}
+    nt, nj, ni, ct, cj, ci = 10, 6, 5, 4, 4, 4
+    lat = np.linspace(50, 50.5, nj).astype("<f4")
+    lon = np.linspace(-5, -4.6, ni).astype("<f4")
+    time = (1.8e9 + HOUR * np.arange(nt)).astype("<f8")
+    zos = (np.arange(nt * nj * ni).reshape(nt, nj, ni) % 3000).astype("<i2")
+    meta = {"metadata": {
+        "zos/.zarray": {"chunks": [ct, cj, ci], "shape": [nt, nj, ni], "dtype": "<i2",
+                        "compressor": blosc, "fill_value": -32768, "filters": None, "order": "C"},
+        "zos/.zattrs": {"scale_factor": 0.001, "add_offset": 0.0, "missing_value": -32768},
+        "time/.zattrs": {"units": "seconds since 1970-01-01T00:00:00+00:00"},
+    }}
+    store = {}
+    for name, a in (("latitude", lat), ("longitude", lon), ("time", time)):
+        meta["metadata"][f"{name}/.zarray"] = {"chunks": [a.size], "shape": [a.size], "dtype": a.dtype.str,
+                                               "compressor": blosc, "fill_value": "NaN", "filters": None}
+        store[f"{name}/0"] = numcodecs.get_codec(blosc).encode(a.tobytes())
+    for kt in range(3):
+        for kj in range(2):
+            for ki in range(2):
+                if (kt, kj, ki) == (0, 1, 1):
+                    continue  # all land: the store has no such chunk
+                c = np.full((ct, cj, ci), -32768, dtype="<i2")
+                part = zos[kt * ct:(kt + 1) * ct, kj * cj:(kj + 1) * cj, ki * ci:(ki + 1) * ci]
+                c[:part.shape[0], :part.shape[1], :part.shape[2]] = part
+                store[f"zos/{kt}.{kj}.{ki}"] = numcodecs.get_codec(blosc).encode(c.tobytes())
+    store[".zmetadata"] = json.dumps(meta).encode()
+
+    monkeypatch.setattr(vd, "arco_url", lambda source_id: "mem://")
+    monkeypatch.setattr(vd, "centre_means", lambda times, dataset_id: times)
+    monkeypatch.setattr(vd.Cmems, "_get", lambda self, key: store.get(key))
+    c = vd.Cmems("cmems_nws")
+    from datetime import datetime, timezone
+    start = datetime.fromtimestamp(time[2], timezone.utc)
+    end = datetime.fromtimestamp(time[9], timezone.utc)  # exclusive
+    t, la, lo, v = c.box(50.25, -4.8, start, end, half_deg=1.0)
+    assert list(t) == list(time[2:9])
+    want = zos[2:9].astype(float) * 0.001
+    want[0:2, 4:, 4:] = np.nan  # chunk (0, 1, 1) holds times 0..3
+    assert np.allclose(v, want, equal_nan=True)
+
+
+# ---------------------------------------------------------------------------
+# surface source and the committed gauge list
+# ---------------------------------------------------------------------------
+
+def test_surface_source_names():
+    _, grids = msl_lat_surface.read(SURFACE)
+    names = msl_lat_surface.source_names(grids, [48.38, 50.36, -22.24], [-4.50, -4.14, 166.42])
+    assert list(names) == ["france", "eot20", "ram"]
+
+
+def test_gauge_list_covers_the_separation_grids():
+    with open(GAUGES) as f:
+        regions = json.load(f)["regions"]
+    grids = {g["region_id"] for g in datum_separation.load()["grids"]}
+    assert grids <= set(regions)
+    for rid, gauges in regions.items():
+        ids = [g["id"] for g in gauges]
+        assert len(ids) == len(set(ids)), rid
+        for g in gauges:
+            assert g["source"] in gauge_obs.READERS, (rid, g["id"])
+            if g["use"]:
+                on_cd = (g["datum"].strip().lower() in gauge_obs.CHART_DATUM_NAMES
+                         or g["datum"] == "zero_hydrographique")
+                assert on_cd or g.get("to_chart_datum_m"), (rid, g["id"], g["datum"])
+            else:
+                assert g.get("reason"), (rid, g["id"])
+
+
+def test_cf_seconds():
+    assert vd.cf_seconds([0, 1], "seconds since 1970-01-01T00:00:00+00:00").tolist() == [0, 1]
+    assert vd.cf_seconds([24.0], "hours since 1950-01-01")[0] == -631065600.0
+    assert vd.cf_seconds([1], "days since 1950-01-01 00:00:00")[0] == -631065600.0
+    with pytest.raises(ValueError):
+        vd.cf_seconds([1], "months since 1950-01-01")
+
+
+def test_centre_means():
+    t = np.array([0.0, 3600.0])
+    assert vd.centre_means(t, "cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m").tolist() == [1800, 5400]
+    assert vd.centre_means(t + 1800, "x_PT1H-m").tolist() == [1800, 5400]
+    assert vd.centre_means(t, "cmems_mod_nws_phy-ssh_anfc_1.5km-2D_PT1H-i").tolist() == [0, 3600]
+
+
+def test_datum_mismatch_flags_an_upstream_change_only():
+    g = {"datum": "Admiralty Chart Datum"}
+    assert vd.datum_mismatch(g, {"Admiralty Chart Datum"}) is None
+    assert vd.datum_mismatch(g, {"admiralty chart datum "}) is None
+    assert vd.datum_mismatch(g, set()) is None
+    assert "Ordnance" in vd.datum_mismatch(g, {"Ordnance Datum Newlyn"})
+    assert vd.datum_mismatch(g, {"Admiralty Chart Datum", "Ordnance Datum Newlyn"})
+
+
+def test_cached_refetches_only_after_max_age(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(gauge_obs, "_get", lambda url, timeout=120: calls.append(url) or b"new")
+    path = tmp_path / "insitu" / "x.txt"
+    path.parent.mkdir()
+    path.write_bytes(b"old")
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt") == b"old"
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt", max_age_s=3600) == b"old"
+    os.utime(path, (0, 0))
+    assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt", max_age_s=3600) == b"new"
+    assert path.read_bytes() == b"new" and calls == ["u"]
+    assert not [p for p in path.parent.iterdir() if p.suffix == ".tmp"]
