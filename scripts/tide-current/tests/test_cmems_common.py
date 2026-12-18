@@ -318,3 +318,76 @@ def test_without_clip_outside_cells_fail(tmp_path, capsys):
     arr = _wl_arrays(n_outside=1)
     assert cc.write_waterlevel("t", {"vertical_datum": "model_native"}, arr, str(tmp_path)) is None
     assert "outside the currents mask" in capsys.readouterr().err
+
+
+# Issue #59: hourly means (`..._PT1H-m`) are stamped HH:00 in the ARCO stores
+# but stand for the hour HH:00-HH+1:00, so they are moved to HH:30.
+MEAN_ID = "cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m"
+INSTANT_ID = "cmems_mod_nws_phy-cur_anfc_1.5km-2D_PT1H-i"
+HALF = np.timedelta64(30, "m")
+
+
+def test_hourly_mean_times_move_to_half_past():
+    arr = cc.arrays_from_dataset(_cur(), "t", dataset_id=MEAN_ID)
+    assert arr["times"][0] == T0 + HALF
+    assert arr["bd"] == 20261215 and arr["bt"] == 630
+    assert arr["hours"] == list(range(8))
+
+
+@pytest.mark.parametrize("dataset_id", [INSTANT_ID, None])
+def test_instantaneous_times_unchanged(dataset_id):
+    arr = cc.arrays_from_dataset(_cur(), "t", dataset_id=dataset_id)
+    assert arr["times"][0] == T0 and arr["bt"] == 600
+
+
+def test_half_past_axis_is_not_shifted_twice():
+    ds = _cur().assign_coords(time=_times(8) + HALF)
+    arr = cc.arrays_from_dataset(ds, "t", dataset_id=MEAN_ID)
+    assert arr["times"][0] == T0 + HALF and arr["bt"] == 630
+
+
+def test_hourly_mean_waterlevel_stays_aligned_with_currents():
+    # MED: currents and water level are separate hourly-mean datasets.
+    arr = cc.arrays_from_dataset(_cur(), "t", dataset_id=MEAN_ID)
+    cc.attach_waterlevel(arr, _wl(), "t", "zos", dataset_id=MEAN_ID)
+    assert arr["wl_hours"] == list(range(8))
+    # Shifting only one of the two would leave no common step.
+    arr = cc.arrays_from_dataset(_cur(), "t", dataset_id=MEAN_ID)
+    cc.attach_waterlevel(arr, _wl(), "t", "zos")
+    assert arr["wl"] is None
+
+
+def test_waterlevel_from_request_passes_the_dataset_id(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cc, "subset", lambda *a, **k: None)
+    monkeypatch.setattr(cc.xr, "open_dataset", lambda p: _wl())
+    monkeypatch.setattr(cc, "attach_waterlevel",
+                        lambda arr, ds, rid, var, cfg=None, dataset_id=None: seen.update(id=dataset_id))
+    monkeypatch.setattr(cc, "write_waterlevel", lambda *a: None)
+    cc.waterlevel_from_request("t", {}, {}, str(tmp_path), "zos",
+                               dict(dataset_id=MEAN_ID, variables=["zos"]))
+    assert seen["id"] == MEAN_ID
+
+
+@pytest.mark.parametrize("hour,bt", [(0, 30), (12, 1230)])
+def test_grib_reference_time_keeps_the_minutes(tmp_path, hour, bt):
+    import eccodes
+    from grib2_writer import encode_grib2
+
+    ds = _cur(nt=3).assign_coords(time=np.datetime64("2026-12-15T00:00", "ns")
+                                  + (hour + np.arange(3)) * np.timedelta64(1, "h"))
+    arr = cc.arrays_from_dataset(ds, "t", dataset_id=MEAN_ID)
+    assert arr["bt"] == bt
+    path = str(tmp_path / "c.grb2")
+    encode_grib2(arr["lat0"], arr["lon0"], arr["inc_lat"], arr["inc_lon"], arr["ni"], arr["nj"],
+                 arr["u"], arr["v"], arr["valid"], arr["valid"], arr["hours"], arr["bd"], arr["bt"],
+                 path)
+    got = []
+    with open(path, "rb") as f:
+        while (h := eccodes.codes_grib_new_from_file(f)) is not None:
+            got.append(tuple(eccodes.codes_get(h, k) for k in
+                             ("dataDate", "hour", "minute", "validityTime")))
+            eccodes.codes_release(h)
+    # u and v per step; valid times HH:30 one hour apart.
+    assert [g[:3] for g in got] == [(20261215, hour, 30)] * 6
+    assert [g[3] for g in got[::2]] == [bt + 100 * i for i in range(3)]

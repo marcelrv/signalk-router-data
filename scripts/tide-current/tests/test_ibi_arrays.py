@@ -44,7 +44,8 @@ def test_flips_and_metadata():
     assert arr["lon0"] == pytest.approx(-9.0) and arr["inc_lon"] == pytest.approx(0.1)
     assert (arr["ni"], arr["nj"]) == (NI, NJ)
     assert arr["hours"] == [0, 1, 2]
-    assert (arr["bd"], arr["bt"]) == (20261215, 600)
+    # IBI is an hourly mean: 06:00 in the store is the hour 06:00-07:00 (#59).
+    assert (arr["bd"], arr["bt"]) == (20261215, 630)
     # Latitude was descending, so every field is flipped to south -> north.
     np.testing.assert_array_equal(arr["u"][1], ds["uo"].values[1][::-1])
     np.testing.assert_array_equal(arr["wl"][1], z[1][::-1])
