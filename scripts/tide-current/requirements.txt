@@ -11,3 +11,7 @@
 #
 # generate_ciops_gribs.py (ECCC CIOPS, its own workflow) additionally requires:
 #   numpy netCDF4 eccodes
+#
+# validate_datum.py (gauge check of the LAT separation grids, run by hand)
+# and discover_gauges.py additionally require:
+#   numpy eccodes numcodecs netCDF4, and for STOFS regions h5py scipy fsspec aiohttp
