@@ -8,12 +8,14 @@ This document defines the schema of `tide-current-index.json` — the machine-re
   - New source type `grib2-waterlevel`: forecast water level (sea surface height) on the grid of a
     `grib2` currents source (section 9).
   - New source type `grib2-datum-separation`: static GRIB2 grids that convert between vertical
-    datums (section 10). None are published yet.
+    datums (section 10).
   - New fields on `grib2-waterlevel` sources: `quantity`, `units`, `currents_source_id`,
     `vertical_datum`, `datum_method`; on its files: `currents_region_id`, `vertical_datum`,
     `datum_method`, `datum_conversions`.
   - Vertical datum vocabulary and `datum_method` vocabulary (section 9.2).
   - Tags `water-level` and `model-datum`.
+  - Section 10 clarifications, no field changes: the separation file name rule (R2), and what a
+    `model_native` separation includes.
 - **1.0.0**: first published version.
 
 ## 1. Format Overview
@@ -324,6 +326,11 @@ A water-level file can advertise how to express its level against another datum.
 (for example MSL above LAT is positive, so a level against LAT is the level against MSL plus the
 separation).
 
+**`model_native` separations.** A separation `from_datum: model_native` takes the model's level as
+published all the way to `to_datum`, including the model's own step to mean sea level (for CMEMS,
+minus the static mean dynamic topography: separation = MSL−LAT − MDT). Apply it to the raw level,
+never to a level already reduced to MSL.
+
 A `grib2-datum-separation` source has `quantity: "datum_separation"`, `units: "m"`, and static
 files (section 3.3, "Static File") with these extra fields:
 
@@ -337,6 +344,12 @@ files (section 3.3, "Static File") with these extra fields:
 Each file is one GRIB2 message on the same grid as the water-level file that points to it.
 `from_datum` and `to_datum` differ, and a source has at most one grid per `region_id`, `from_datum`
 and `to_datum`.
+
+**File name (R2).** `filename` is exactly `<region_id>_sep_<from tag>_<to tag>_<hash>.grb2`, with
+the tags of `from_datum` and `to_datum` from section 9.2 and `<hash>` the first 12 hex digits of
+the file's `sha256`, e.g. `ibi_galicia_sep_native_lat_aafd41fbaf3e.grb2`. The last path segment of
+`url` is `filename`. A consumer refuses a grid whose name and `from_datum`/`to_datum` disagree, as
+for R1. `generate_index.py` drops a separation source with a file that breaks R2.
 
 A water-level file points to a grid with `datum_conversions`:
 

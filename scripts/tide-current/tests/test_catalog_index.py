@@ -9,6 +9,7 @@ import copy
 import pytest
 
 import generate_index as gi
+from datum_vocab import DATUM_TAGS
 
 IBI_CURRENTS = {
     "id": "toy", "type": "grib2", "name": "Surface Current Forecasts — Toy (T)",
@@ -44,11 +45,22 @@ def wl_source(files=None, **extra):
     return s
 
 
+def sep_name(rid="r1", frm="msl", to="lat", sha="a" * 64):
+    return f"{rid}_sep_{DATUM_TAGS[frm]}_{DATUM_TAGS[to]}_{sha[:12]}.grb2"
+
+
 def sep_source(**file_extra):
-    f = {"region_id": "r1", "filename": "r1_msl_to_lat.grb2", "url": "https://x/r1_msl_to_lat.grb2",
-         "sha256": "a" * 64, "size_bytes": 1234, "from_datum": "msl", "to_datum": "lat",
-         "datum_method": "official_grid"}
+    """A separation source with one grid. Unless given, `filename` and `url`
+    follow R2 for the grid's final region, datums and hash."""
+    f = {"region_id": "r1", "sha256": "a" * 64, "size_bytes": 1234, "from_datum": "msl",
+         "to_datum": "lat", "datum_method": "official_grid"}
     f.update(file_extra)
+    if "filename" not in f:
+        try:
+            f["filename"] = sep_name(f["region_id"], f["from_datum"], f["to_datum"], f["sha256"])
+        except (KeyError, TypeError):
+            f["filename"] = "r1_sep_msl_lat_aaaaaaaaaaaa.grb2"
+    f.setdefault("url", f"https://x/{f['filename']}")
     return {
         "id": "toy_sep", "type": "grib2-datum-separation", "quantity": "datum_separation",
         "units": "m", "name": "Sep", "description": "d", "source": "s", "url": "https://x",
@@ -219,6 +231,44 @@ def test_good_separation_source():
 ])
 def test_bad_separation(extra, needle):
     assert any(needle in e for e in errors_of(sep_source(**extra))), extra
+
+
+def test_separation_file_name_r2():
+    assert sep_source()["files"][0]["filename"] == "r1_sep_msl_lat_aaaaaaaaaaaa.grb2"
+    assert errors_of(sep_source(from_datum="model_native", datum_method="tide_model_grid")) == []
+    assert errors_of(sep_source(filename="r1_msl_to_lat.grb2")) != []
+
+
+@pytest.mark.parametrize("name", [
+    sep_name(frm="model_native"),                  # wrong from tag
+    sep_name(to="mllw"),                           # wrong to tag
+    sep_name(rid="r2"),                            # wrong region
+    sep_name(sha="b" * 64),                        # hash is not the sha256's
+    sep_name().replace("aaaaaaaaaaaa", "a" * 11),  # hash too short
+    sep_name().replace(".grb2", ".grib2"),
+])
+def test_separation_file_name_mismatch(name):
+    errs = errors_of(sep_source(filename=name, url=f"https://x/{name}"))
+    assert any("filename" in e and "must be" in e for e in errs), errs
+
+
+def test_separation_url_must_end_in_file_name():
+    errs = errors_of(sep_source(url="https://x/other.grb2"))
+    assert any("url must end in" in e for e in errs), errs
+    errs = errors_of(sep_source(url="https://x/sub/" + sep_name() + "?x"))
+    assert any("url must end in" in e for e in errs), errs
+
+
+def test_published_separation_grids_follow_r2():
+    import json
+    import os
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tide-current-index.json")
+    with open(path) as f:
+        index = json.load(f)
+    seps = [s for s in index["sources"] if s.get("type") == "grib2-datum-separation"]
+    assert seps and all(s["files"] for s in seps)
+    for src in seps:
+        assert errors_of(src) == [], src["id"]
 
 
 def test_duplicate_separation_grid():
