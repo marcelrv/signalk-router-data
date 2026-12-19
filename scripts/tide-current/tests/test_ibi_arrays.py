@@ -114,6 +114,16 @@ def test_main_writes_both_files(monkeypatch, tmp_path):
     assert _run(monkeypatch, tmp_path, lambda n: np.sin(np.arange(n))) == 0
     assert (tmp_path / "t_currents.grb2").exists()
     assert (tmp_path / "t_wl_native.grb2").exists()
+    # The reference time is the job time, not the bulletin: 255 on the water
+    # level only (see cmems_common.arrays_from_dataset).
+    import eccodes
+    for name, want in (("t_currents.grb2", {1}), ("t_wl_native.grb2", {255})):
+        with open(tmp_path / name, "rb") as f:
+            sigs = set()
+            while (h := eccodes.codes_grib_new_from_file(f)) is not None:
+                sigs.add(eccodes.codes_get(h, "significanceOfReferenceTime"))
+                eccodes.codes_release(h)
+        assert sigs == want, name
 
 
 def test_main_failed_waterlevel_keeps_currents_and_exits_2(monkeypatch, tmp_path):

@@ -417,6 +417,22 @@ def test_release_notes_water_level_column(monkeypatch, capsys):
         out = capsys.readouterr().out
         assert "Water level" in out and "model level (not chart datum)" in out
         assert wl_file in out
+        # Only the CMEMS water level marks its reference time as missing.
+        assert ("significance 255" in out) == (key == "ibi")
+    for key in ("bal", "med", "nws"):
+        monkeypatch.setattr(sys, "argv", ["x", key])
+        crn.main()
+        assert "significance 255" in capsys.readouterr().out, key
+
+
+def test_cmems_release_notes_flag_off_has_no_reference_note(monkeypatch, capsys):
+    import cmems_ibi
+    import currents_release_notes as crn
+    monkeypatch.setattr(cmems_ibi, "PUBLISH_WATERLEVEL_TO_CATALOG", False)
+    monkeypatch.setattr(sys, "argv", ["x", "ibi"])
+    crn.main()
+    out = capsys.readouterr().out
+    assert "significance 255" not in out and "Water level" not in out
 
 
 def test_ofs_release_notes_water_level_column(capsys):

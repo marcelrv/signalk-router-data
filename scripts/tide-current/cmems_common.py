@@ -30,7 +30,7 @@ import traceback
 import numpy as np
 import xarray as xr
 
-from grib2_writer import check_uniform, retry
+from grib2_writer import REF_TIME_SIGNIFICANCE_MISSING, check_uniform, retry
 # write_waterlevel and _clip_to_currents live in waterlevel_writer (shared with
 # the OFS and CIOPS generators); re-exported so existing imports keep working.
 from waterlevel_writer import (  # noqa: F401
@@ -141,7 +141,12 @@ def arrays_from_dataset(ds, rid, wl_var=None, dataset_id=None):
     out = {"lat0": float(lat[0]), "lon0": float(lon[0]), "inc_lat": inc_lat, "inc_lon": inc_lon,
            "ni": ni, "nj": nj, "bd": bd, "bt": bt, "lat": lat, "lon": lon, "times": times,
            "u": [], "v": [], "valid": [], "hours": [],
-           "wl": [] if has_wl else None, "wl_valid": [] if has_wl else None}
+           "wl": [] if has_wl else None, "wl_valid": [] if has_wl else None,
+           # bd/bt is the first time step of the request (job hour, HH:30 for
+           # hourly means), not the CMEMS bulletin: the water level says so
+           # with significance 255.
+           # The currents keep the sample's 1 on purpose (a separate follow-up).
+           "ref_significance": REF_TIME_SIGNIFICANCE_MISSING}
     for i in range(len(times)):
         u = _field(ds, "uo", i, flip_lat, flip_lon)
         v = _field(ds, "vo", i, flip_lat, flip_lon)

@@ -46,6 +46,12 @@ PARAM_CURRENT_V = 3
 # mean, in metres.
 CATEGORY_SURFACE_PROPERTIES = 3
 PARAM_SEA_LEVEL_DEVIATION = 1
+# Section 1 octet 12, significance of reference time (code table 1.2). The
+# eccodes sample writes 1 (start of forecast): the reference time is the model
+# run. A producer whose reference time is not the model run (e.g. the first time
+# step of a request) writes 255 (missing) and keeps that time as the base of the
+# forecast times, so valid times stay the same.
+REF_TIME_SIGNIFICANCE_MISSING = 255
 
 
 def check_uniform(coords_1d: np.ndarray, inc: float, axis_name: str, label: str) -> None:
@@ -100,9 +106,10 @@ def pool_weighted(arr: np.ndarray, valid: np.ndarray, step: int) -> tuple:
 
 
 def write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, date_val, time_val, step,
-              category, parameter, bits_per_value=None):
+              category, parameter, bits_per_value=None, ref_significance=None):
     """Write one GRIB2 message (discipline 10) with the given parameterCategory
-    and parameterNumber to the open binary file `f`."""
+    and parameterNumber to the open binary file `f`. `ref_significance` sets
+    section 1 octet 12; None keeps the sample's 1 (start of forecast)."""
     if data.shape != (nj, ni) or valid.shape != (nj, ni):
         raise ValueError(
             f"write_msg: data/valid shape {data.shape}/{valid.shape} != (nj, ni) = {(nj, ni)}")
@@ -113,6 +120,8 @@ def write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, date_val, ti
         ec.codes_set(gid, "centre", 7)  # NCEP/US (NOAA-derived data); also used for Copernicus-derived output
         ec.codes_set(gid, "dataDate", date_val)
         ec.codes_set(gid, "dataTime", time_val)
+        if ref_significance is not None:
+            ec.codes_set(gid, "significanceOfReferenceTime", int(ref_significance))
         ec.codes_set(gid, "stepRange", step)
         ec.codes_set(gid, "stepType", "instant")
         ec.codes_set(gid, "typeOfLevel", "surface")
@@ -186,14 +195,15 @@ def encode_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, all_u, all_v, all_valid_u
 
 
 def encode_scalar_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, fields, valids, hours, bd, bt, path, *,
-                        category, parameter, bits_per_value=None):
+                        category, parameter, bits_per_value=None, ref_significance=None):
     """Write one message per hour of a single scalar parameter (e.g. water
     level: CATEGORY_SURFACE_PROPERTIES / PARAM_SEA_LEVEL_DEVIATION). Same grid
-    conventions and atomic temp-file + rename behaviour as encode_grib2."""
+    conventions and atomic temp-file + rename behaviour as encode_grib2.
+    `ref_significance` as in write_msg."""
     def write_all(f):
         for h, data, valid in zip(hours, fields, valids, strict=True):
             write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      category, parameter, bits_per_value)
+                      category, parameter, bits_per_value, ref_significance)
 
     _write_atomic(path, write_all)
 

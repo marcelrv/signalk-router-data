@@ -16,6 +16,7 @@ The `arr` dict a caller passes to write_waterlevel:
     wl          water level per step (nj, ni) float, or None: no water level
     wl_valid    water-level validity per step (nj, ni) bool
     wl_hours    optional: lead hour per water-level step (default: hours)
+    ref_significance  optional: section 1 octet 12 (default: the sample's 1)
 
 `r` is the region config: vertical_datum (required), and optionally
 clip_wl_to_currents, max_clipped_fraction and the check_waterlevel keys.
@@ -79,7 +80,8 @@ def write_waterlevel(rid, r, arr, out_dir):
     """Check the water-level fields and write `<rid>_wl_<datum>.grb2` if they
     pass. Returns the path, or None (nothing written) when the check fails or
     there is no water level. The hours are arr["wl_hours"] when a second
-    dataset set them, else the currents' hours."""
+    dataset set them, else the currents' hours. arr["ref_significance"], when
+    present, goes to section 1 octet 12 (see grib2_writer)."""
     if arr["wl"] is None:
         print(f"  {rid}: water level skipped: no usable water-level variable", file=sys.stderr)
         return None
@@ -106,7 +108,7 @@ def write_waterlevel(rid, r, arr, out_dir):
         arr["lat0"], arr["lon0"], arr["inc_lat"], arr["inc_lon"], arr["ni"], arr["nj"],
         arr["wl"], arr["wl_valid"], hours, arr["bd"], arr["bt"], wl_path,
         category=CATEGORY_SURFACE_PROPERTIES, parameter=PARAM_SEA_LEVEL_DEVIATION,
-        bits_per_value=WL_BITS_PER_VALUE,
+        bits_per_value=WL_BITS_PER_VALUE, ref_significance=arr.get("ref_significance"),
     )
     return wl_path
 
