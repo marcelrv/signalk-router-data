@@ -319,3 +319,29 @@ def test_only_nws_clips_waterlevel_to_currents():
     assert all(r["clip_wl_to_currents"] for r in generate_nws_gribs.REGIONS.values())
     for gen in (generate_med_gribs, generate_bal_gribs):
         assert not any(r.get("clip_wl_to_currents") for r in gen.REGIONS.values())
+
+
+@gens
+def test_waterlevel_reference_time_is_not_the_run(monkeypatch, tmp_path, key):
+    """bd/bt is the first requested step, not the CMEMS bulletin: the water
+    level carries significance 255, the currents keep 1, and the water level
+    keeps the currents' reference time and valid times."""
+    import eccodes
+
+    def header(path):
+        out = set()
+        with open(path, "rb") as f:
+            while (h := eccodes.codes_grib_new_from_file(f)) is not None:
+                out.add(tuple(eccodes.codes_get(h, k) for k in (
+                    "significanceOfReferenceTime", "dataDate", "dataTime", "forecastTime",
+                    "validityDate", "validityTime")))
+                eccodes.codes_release(h)
+        return out
+
+    gen, region = _setup(monkeypatch, key, FakeSubset(GENS[key][1], cur_depth=_currents_depth(key)))
+    _, wl_ok = gen.process_region("t", region, str(tmp_path))
+    assert wl_ok
+    cur = header(tmp_path / "t_currents.grb2")
+    wl = header(tmp_path / "t_wl_native.grb2")
+    assert {c[0] for c in cur} == {1} and {w[0] for w in wl} == {255}
+    assert {w[1:] for w in wl} <= {c[1:] for c in cur}
