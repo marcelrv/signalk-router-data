@@ -118,10 +118,12 @@ def select_hours(ds, min_hours: int, max_hours: int) -> tuple:
         raise RuntimeError("forecast_reference_time is missing")
     run = EPOCH + timedelta(seconds=ref)
     nearest_00z = round(ref / 86400.0) * 86400.0
-    if 1e-3 < abs(ref - nearest_00z) <= REF_00Z_SNAP_S:
+    offset = abs(ref - nearest_00z)
+    if 0 < offset <= REF_00Z_SNAP_S:
         snapped = EPOCH + timedelta(seconds=nearest_00z)
-        print(f"forecast_reference_time {run:%Y-%m-%d %H:%M:%SZ} snapped to "
-              f"{snapped:%Y-%m-%d %HZ}", file=sys.stderr)
+        if offset > 1e-3:
+            print(f"forecast_reference_time {run:%Y-%m-%d %H:%M:%SZ} snapped to "
+                  f"{snapped:%Y-%m-%d %HZ}", file=sys.stderr)
         ref = nearest_00z
         run = snapped
     t = _seconds(ds["time"])

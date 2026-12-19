@@ -66,6 +66,17 @@ def test_select_hours_snaps_drifted_ref_to_00z(ref_dt, capsys):
     assert "snapped to 2026-12-18 00Z" in err
 
 
+def test_select_hours_snaps_sub_ms_offset_silently(capsys):
+    expected_run = datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc)
+    ref_dt = expected_run - timedelta(microseconds=500)
+    ds = _make_ds(ref_dt, expected_run - timedelta(hours=24), 24 + 73)
+    run, slots = gen.select_hours(ds, 72, 72)
+    assert run == expected_run
+    assert len(slots) == 73
+    assert slots[0] == (24, 0)
+    assert "snapped" not in capsys.readouterr().err
+
+
 def test_select_hours_does_not_snap_12z(capsys):
     run_dt = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
     ds = _make_ds(run_dt, run_dt - timedelta(hours=12), 12 + 73)
