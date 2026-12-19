@@ -1014,7 +1014,8 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "chart datum ~0.4–0.5 m above LAT (30-day low water 0.45 m above CD vs 0.8–1.2 m at neighbours)"
    },
    {
     "id": "Holyhead",

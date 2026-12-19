@@ -64,7 +64,7 @@
 | HuelvaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Harbour Local Datum' needs an offset to chart datum |
 | SinesTG | 0.6 | eot20 | 306 | -0.79 | -0.76 | -0.79 | 0.08 | -0.65 | 0 | 1.00 | +0 | no data: coverage 42% < 60% |
 | CascaisTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Geodetic Datum' needs an offset to chart datum |
-| NazareTG | 4.1 | eot20 | 457 | -0.80 | -0.74 | -0.80 | 0.07 | -0.67 | 0 | 1.00 | +0 | fail: bias -0.80 m < -0.74 |
+| NazareTG | 4.1 | eot20 | 720 | -0.79 | -0.74 | -0.79 | 0.07 | -0.69 | 0 | 0.99 | +0 | fail: bias -0.79 m < -0.74 |
 | LeixoesTG | 2.7 | eot20 | 720 | -0.75 | -0.77 | -0.75 | 0.07 | -0.64 | 0 | 0.99 | +0 | pass |
 | VianaDoCasteloTG | 2.7 | eot20 | 720 | -0.70 | -0.78 | -0.69 | 0.07 | -0.58 | 0 | 1.01 | +0 | pass |
 
@@ -117,7 +117,7 @@
 | KilrushLough | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ordnance Datum Malin Head' needs an offset to chart datum |
 | Inishmore | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ordnance Datum Malin Head' needs an offset to chart datum |
 
-### nws_irish_sea: fail
+### nws_irish_sea: pass
 
 2026-11-17 to 2026-12-17; r = model + separation − observed (m), r > 0 is too much water.
 
@@ -133,7 +133,7 @@
 | Wexford | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ordnance Datum Malin Head' needs an offset to chart datum |
 | Barmouth | – | – | 0 | – | – | – | – | – | – | – | – | excluded: drying estuary (Mawddach): amplitude ratio 0.58, dRMSE 1.7 m (check 2026-12-17) |
 | ArklowHarbour | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum |
-| Llandudno | 1.1 | eot20 | 686 | +0.16 | -1.62 | +0.16 | 0.19 | +0.52 | 1 | 1.04 | +0 | fail: bias +0.16 m > +0.10 (too much water); warning: p95 +0.52 m > +0.15 |
+| Llandudno | – | – | 0 | – | – | – | – | – | – | – | – | excluded: chart datum ~0.4–0.5 m above LAT (30-day low water 0.45 m above CD vs 0.8–1.2 m at neighbours) |
 | Holyhead | 1.0 | eot20 | 701 | -0.49 | -1.19 | -0.49 | 0.12 | -0.25 | 1 | 1.01 | +10 | pass |
 | DublinPort | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ordnance Datum Malin Head' needs an offset to chart datum |
 | Howth2 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ordnance Datum Malin Head' needs an offset to chart datum |
