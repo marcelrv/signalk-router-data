@@ -88,6 +88,11 @@ MIN_STEPS_FOR_STUCK_CHECK = 13
 # region whose water-level step would start after the budget skips it, a zeta
 # read checks it before every chunk, and the later regions skip too.
 WL_TIME_BUDGET_S = 40 * 60
+# Tolerance around 00 UTC for snapping forecast_reference_time. MET Norway
+# rewrites the day's _AN.nc around 21:45 UTC with a reference time that
+# drifts slightly before midnight (seen 22:58Z..23:54Z) while the time axis
+# stays on whole hours.
+REF_00Z_SNAP_S = 2 * 3600.0
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
@@ -109,7 +114,16 @@ def select_hours(ds, min_hours: int, max_hours: int) -> tuple:
     hourly slots from the run time up to +max_hours. Fails if fewer than
     +min_hours are available."""
     ref = float(np.ravel(_seconds(ds["forecast_reference_time"]))[0])
+    if not np.isfinite(ref):
+        raise RuntimeError("forecast_reference_time is missing")
     run = EPOCH + timedelta(seconds=ref)
+    nearest_00z = round(ref / 86400.0) * 86400.0
+    if 1e-3 < abs(ref - nearest_00z) <= REF_00Z_SNAP_S:
+        snapped = EPOCH + timedelta(seconds=nearest_00z)
+        print(f"forecast_reference_time {run:%Y-%m-%d %H:%M:%SZ} snapped to "
+              f"{snapped:%Y-%m-%d %HZ}", file=sys.stderr)
+        ref = nearest_00z
+        run = snapped
     t = _seconds(ds["time"])
     # The best-estimate axis is long; the run is at its tail.
     first = int(np.searchsorted(t, ref - 1.0))

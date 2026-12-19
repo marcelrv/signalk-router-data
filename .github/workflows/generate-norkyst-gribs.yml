@@ -3,9 +3,9 @@ name: Generate NorKyst Current GRIB2 Files
 on:
   schedule:
     # Once daily — NorKyst runs once a day at 00 UTC. The forecast reaches
-    # THREDDS in five parts, the last one around 06:15 UTC (seen Nov 2026);
+    # THREDDS in five parts, the last around 06:25 UTC (seen Dec 2026);
     # before that the run is incomplete and the generator refuses it.
-    - cron: '50 6 * * *'
+    - cron: '17 7 * * *'
   workflow_dispatch:
 
 permissions:
