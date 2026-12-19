@@ -274,7 +274,10 @@ def test_gauge_list_covers_the_separation_grids():
             if g["use"]:
                 on_cd = (g["datum"].strip().lower() in gauge_obs.CHART_DATUM_NAMES
                          or g["datum"] == "zero_hydrographique")
-                assert on_cd or g.get("to_chart_datum_m"), (rid, g["id"], g["datum"])
+                # An explicit 0.0 is valid (local datum equals chart datum)
+                # when the reason documents the offset's source.
+                assert (on_cd or g.get("to_chart_datum_m")
+                        or "offset" in g.get("reason", "")), (rid, g["id"], g["datum"])
             else:
                 assert g.get("reason"), (rid, g["id"])
 

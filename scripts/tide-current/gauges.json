@@ -24,9 +24,9 @@
     "lon": -3.04513,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 0.07,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3114 (2019), datum diagram 2013"
    },
    {
     "id": "CiboureTG",
@@ -75,9 +75,9 @@
     "lon": -3.79076,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.4,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3109 (2019), datum diagram 2013"
    },
    {
     "id": "BayonnePontBlancTG",
@@ -265,9 +265,9 @@
     "lon": -8.726,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.05,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3221 (2019), datum diagram 2013"
    },
    {
     "id": "MarinTG",
@@ -278,9 +278,9 @@
     "lon": -8.69108,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.08,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3223 (2019), datum diagram 2013"
    },
    {
     "id": "VillagarciaTG",
@@ -291,9 +291,9 @@
     "lon": -8.77003,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.12,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3220 (2019), datum diagram 2013"
    },
    {
     "id": "LangosteiraTG",
@@ -305,8 +305,8 @@
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
     "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3214 (2019), datum diagram (CERO REDMAR = CERO HIDROGRAFICO)"
    },
    {
     "id": "CorunaTG",
@@ -317,9 +317,9 @@
     "lon": -8.38938,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.54,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3219 (2019), datum diagram 2013"
    },
    {
     "id": "FerrolTG",
@@ -343,9 +343,9 @@
     "lon": -8.24851,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 0.06,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3217 (2019), datum diagram 2010"
    }
   ],
   "ibi_gulf_of_cadiz": [
@@ -358,9 +358,9 @@
     "lon": -5.60351,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 0.108,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3540 (2019), datum diagram 2013"
    },
    {
     "id": "AlgecirasTG",
@@ -371,9 +371,9 @@
     "lon": -5.39838,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 0.001,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3541 (2019), datum diagram 2014"
    },
    {
     "id": "CadizPuntalesTG",
@@ -411,7 +411,7 @@
     "datum": "Harbour Local Datum",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "reason": "REDMAR report GLOB_2_3_3333 gives two chart datums 0.24 m apart (text vs 2013 diagram); river-affected; left out"
    },
    {
     "id": "HuelvaTG",
@@ -422,9 +422,9 @@
     "lon": -6.83369,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.11,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3329 (2019), datum diagram 2013"
    }
   ],
   "ibi_portugal": [
@@ -450,9 +450,9 @@
     "lon": -6.83369,
     "institution": "Puertos del Estado",
     "datum": "Harbour Local Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Harbour Local Datum' needs an offset to chart datum"
+    "to_chart_datum_m": -0.11,
+    "use": true,
+    "reason": "offset = IHM chart datum vs cero REDMAR, Puertos del Estado REDMAR report GLOB_2_3_3329 (2019), datum diagram 2013"
    },
    {
     "id": "SinesTG",
@@ -637,9 +637,9 @@
     "lon": -9.562,
     "institution": "OPW Hydrometric section",
     "datum": "Malin Head OSGM15 Ordnance Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 2.54,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site (+-0.01 m); assumes OPW's OSGM15 OD equals MI's OD Malin"
    },
    {
     "id": "GalwayPort",
@@ -650,9 +650,9 @@
     "lon": -9.04796,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.949,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Ballyglass",
@@ -663,9 +663,9 @@
     "lon": -9.89,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.109,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Sligo",
@@ -676,9 +676,9 @@
     "lon": -8.5689,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.252,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Killybegs",
@@ -689,9 +689,9 @@
     "lon": -8.3949,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.267,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Aranmore",
@@ -702,9 +702,9 @@
     "lon": -8.49562,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.19,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Portrush",
@@ -727,9 +727,9 @@
     "lon": -7.33432,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.084,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    }
   ],
   "nws_ireland_south": [
@@ -742,9 +742,9 @@
     "lon": -9.13349,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.075,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Castletownbere",
@@ -755,9 +755,9 @@
     "lon": -9.9034,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.075,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Ballycotton",
@@ -768,9 +768,9 @@
     "lon": -8.0007,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.46,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "RingaskiddyNMCI",
@@ -781,9 +781,9 @@
     "lon": -8.304,
     "institution": "OPW Hydrometric section",
     "datum": "Malin Head OSGM15 Ordnance Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 2.43,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site (+-0.01 m); assumes OPW's OSGM15 OD equals MI's OD Malin"
    },
    {
     "id": "Dingle",
@@ -794,9 +794,9 @@
     "lon": -10.2773,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.423,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Dunmore",
@@ -807,9 +807,9 @@
     "lon": -6.9919,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.541,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Rosslare",
@@ -820,9 +820,9 @@
     "lon": -6.6648,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 1.08,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Fenit",
@@ -833,9 +833,9 @@
     "lon": -9.8621,
     "institution": "OPW Hydrometric section",
     "datum": "Malin Head OSGM15 Ordnance Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 2.68,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site (+-0.01 m); assumes OPW's OSGM15 OD equals MI's OD Malin"
    },
    {
     "id": "Wexford",
@@ -846,9 +846,9 @@
     "lon": -6.4589,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 0.96,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "KilrushLough",
@@ -859,9 +859,9 @@
     "lon": -9.50208,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 3.003,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Inishmore",
@@ -872,9 +872,9 @@
     "lon": -9.66,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.789,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    }
   ],
   "nws_irish_sea": [
@@ -974,9 +974,9 @@
     "lon": -6.4589,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 0.96,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Barmouth",
@@ -1000,9 +1000,9 @@
     "lon": -6.1452,
     "institution": "OPW Hydrometric section",
     "datum": "Malin Head OSGM15 Ordnance Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 0.89,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site (+-0.01 m); assumes OPW's OSGM15 OD equals MI's OD Malin"
    },
    {
     "id": "Llandudno",
@@ -1038,9 +1038,9 @@
     "lon": -6.22166,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.458,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Howth2",
@@ -1051,9 +1051,9 @@
     "lon": -6.068,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.561,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Liverpool",
@@ -1076,9 +1076,9 @@
     "lon": -6.2217,
     "institution": "OPW Hydrometric section",
     "datum": "Malin Head OSGM15 Ordnance Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Malin Head OSGM15 Ordnance Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 2.94,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site (+-0.01 m); assumes OPW's OSGM15 OD equals MI's OD Malin"
    },
    {
     "id": "Heysham",
@@ -1177,9 +1177,9 @@
     "lon": -7.33432,
     "institution": "Marine Institute",
     "datum": "Ordnance Datum Malin Head",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Ordnance Datum Malin Head' needs an offset to chart datum"
+    "to_chart_datum_m": 2.084,
+    "use": true,
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
    },
    {
     "id": "Millport",
