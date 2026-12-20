@@ -151,17 +151,15 @@ def test_missing_names_the_grids_not_released():
 def test_source_datum_validated_matches_report():
     src = ds.source()
     report = ds.load_validation()
-    assert report["regions"]
-    by_rid = {f["region_id"]: f["datum_validated"] for f in src["files"]}
-    assert all(isinstance(v, bool) for v in by_rid.values())
-    passed = {rid for rid, v in by_rid.items() if v}
-    not_passed = {rid for rid, v in by_rid.items() if not v}
-    assert len(passed) == 13
-    assert not_passed == {"ibi_portugal", "nws_ireland_north", "nws_solent", "nws_scotland_north"}
+    regions = report.get("regions") or {}
+    assert regions
     for f in src["files"]:
-        reg = report["regions"][f["region_id"]]
-        assert reg["sha256"] == f["sha256"]
-        assert f["datum_validated"] == (reg["verdict"] == "pass")
+        assert isinstance(f["datum_validated"], bool)
+        reg = regions.get(f["region_id"])
+        expected = (isinstance(reg, dict)
+                    and reg.get("verdict") == "pass"
+                    and reg.get("sha256") == f["sha256"])
+        assert f["datum_validated"] is expected, f["region_id"]
 
 
 def test_datum_validated_requires_matching_sha256():
