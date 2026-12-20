@@ -637,7 +637,7 @@ def main():
         except Exception as e:
             traceback.print_exc()
             verdict, rows = f"error: {type(e).__name__}: {e}", []
-        summary[rid] = {"verdict": verdict, "gauges": rows}
+        summary[rid] = {"verdict": verdict, "sha256": grid["sha256"], "gauges": rows}
         md.append(region_markdown(rid, verdict, rows, start, end))
     with open(os.path.join(a.out, "validation.json"), "w") as f:
         json.dump({"start": start.isoformat(), "end": end.isoformat(), "regions": summary}, f, indent=1)

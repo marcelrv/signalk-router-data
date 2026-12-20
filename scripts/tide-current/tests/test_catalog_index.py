@@ -277,6 +277,18 @@ def test_duplicate_separation_grid():
     assert any("duplicate grid" in e for e in errors_of(s))
 
 
+@pytest.mark.parametrize("val,ok", [
+    (True, True),
+    (False, True),
+    ("true", False),
+    (1, False),
+    (None, False),
+])
+def test_separation_datum_validated_must_be_boolean(val, ok):
+    errs = errors_of(sep_source(datum_validated=val))
+    assert (errs == []) is ok, errs
+
+
 # --- cross-source -------------------------------------------------------
 
 def cross(*sources):

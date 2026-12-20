@@ -16,6 +16,7 @@ This document defines the schema of `tide-current-index.json` — the machine-re
   - Tags `water-level` and `model-datum`.
   - Section 10 clarifications, no field changes: the separation file name rule (R2), and what a
     `model_native` separation includes.
+  - Optional `datum_validated` boolean on `grib2-datum-separation` files (section 10).
 - **1.0.0**: first published version.
 
 ## 1. Format Overview
@@ -340,6 +341,7 @@ files (section 3.3, "Static File") with these extra fields:
 | `from_datum` | String | Yes | Datum of the level to convert from |
 | `to_datum` | String | Yes | Datum of the result |
 | `datum_method` | String | Yes | How the separation was derived: a method allowed (section 9.2) for `from_datum` or for `to_datum`, never `raw`. A `model_native` end is allowed: each grid belongs to one region's model grid |
+| `datum_validated` | Boolean | No | `true` when this exact grid (matching `sha256`) passed tide-gauge validation (`datums/validation/lat_separation.json`); defaults to `false` when omitted |
 
 Each file is one GRIB2 message on the same grid as the water-level file that points to it.
 `from_datum` and `to_datum` differ, and a source has at most one grid per `region_id`, `from_datum`

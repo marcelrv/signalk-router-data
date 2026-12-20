@@ -148,6 +148,35 @@ def test_missing_names_the_grids_not_released():
     assert ds.missing([]) == names
 
 
+def test_source_datum_validated_matches_report():
+    src = ds.source()
+    report = ds.load_validation()
+    assert report["regions"]
+    by_rid = {f["region_id"]: f["datum_validated"] for f in src["files"]}
+    assert all(isinstance(v, bool) for v in by_rid.values())
+    passed = {rid for rid, v in by_rid.items() if v}
+    not_passed = {rid for rid, v in by_rid.items() if not v}
+    assert len(passed) == 13
+    assert not_passed == {"ibi_portugal", "nws_ireland_north", "nws_solent", "nws_scotland_north"}
+    for f in src["files"]:
+        reg = report["regions"][f["region_id"]]
+        assert reg["sha256"] == f["sha256"]
+        assert f["datum_validated"] == (reg["verdict"] == "pass")
+
+
+def test_datum_validated_requires_matching_sha256():
+    g = copy.deepcopy(manifest()["grids"][0])
+    rid, sha = g["region_id"], g["sha256"]
+    assert ds.is_validated(g, {"regions": {rid: {"verdict": "pass", "sha256": sha}}}) is True
+    assert ds.is_validated(g, {"regions": {rid: {"verdict": "pass", "sha256": "0" * 64}}}) is False
+    assert ds.is_validated(g, {"regions": {rid: {"verdict": "pass"}}}) is False
+    assert ds.is_validated(g, {"regions": {rid: {"verdict": "fail", "sha256": sha}}}) is False
+    assert ds.is_validated(g, {"regions": {rid: {"verdict": "too few gauges (1 of 2)", "sha256": sha}}}) is False
+    assert ds.is_validated(g, {"regions": {}}) is False
+    src = ds.source(validation={"regions": {}})
+    assert all(f["datum_validated"] is False for f in src["files"])
+
+
 # --- the MSL-LAT surface -----------------------------------------------------------
 
 @pytest.mark.parametrize("lat,lon,expected", [

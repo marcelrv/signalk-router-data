@@ -271,6 +271,8 @@ def _validate_separation(src: dict) -> list[str]:
                 errors.append(f"  {where}: filename {name!r} must be {want!r}")
         if _is_str(name) and _is_str(url) and url.rsplit("/", 1)[-1] != name:
             errors.append(f"  {where}: url must end in /{name}")
+        if "datum_validated" in entry and not isinstance(entry["datum_validated"], bool):
+            errors.append(f"  {where}: 'datum_validated' must be a boolean")
         key = (str(entry.get("region_id")), str(frm), str(to))
         if key in seen:
             errors.append(f"  {where}: duplicate grid for region {key[0]!r} {frm!r} -> {to!r}")
