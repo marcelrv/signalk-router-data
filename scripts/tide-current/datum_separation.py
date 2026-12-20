@@ -36,6 +36,9 @@ SOURCE_ID = "lat_separation"
 RELEASE_TAG = "datum-separation"
 RELEASE_BASE = f"https://github.com/marcelrv/signalk-router-data/releases/download/{RELEASE_TAG}"
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datum_separation.json")
+VALIDATION_REPORT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                 "datums", "validation", "lat_separation.json"))
 
 # Credit for the CMEMS mean dynamic topography a grid takes from a model's
 # static files (catalog id of the currents source -> product DOI).
@@ -64,6 +67,25 @@ def load(path: str | None = None) -> dict:
         return json.load(f)
 
 
+def load_validation(path: str | None = None) -> dict:
+    """The committed tide-gauge validation report; empty when absent."""
+    path = path or VALIDATION_REPORT
+    if not os.path.exists(path):
+        return {"regions": {}}
+    with open(path) as f:
+        return json.load(f)
+
+
+def is_validated(grid: dict, report: dict | None = None) -> bool:
+    """True only when `grid` passed tide-gauge validation for its exact sha256."""
+    rep = load_validation() if report is None else report
+    entry = (rep.get("regions") or {}).get(grid.get("region_id"))
+    if not isinstance(entry, dict):
+        return False
+    sha = grid.get("sha256")
+    return bool(sha) and entry.get("verdict") == "pass" and entry.get("sha256") == sha
+
+
 def conversions_for(currents_source_id: str, rid: str, vertical_datum: str,
                     manifest: dict | None = None) -> list:
     """`datum_conversions` of the water-level file of region `rid` (of the currents
@@ -82,12 +104,13 @@ def _polygon(b: dict) -> list:
              [b["min_lon"], b["min_lat"]]]]
 
 
-def source(manifest: dict | None = None) -> dict | None:
+def source(manifest: dict | None = None, validation: dict | None = None) -> dict | None:
     """The `grib2-datum-separation` source, or None when no grid is listed."""
     manifest = manifest or load()
     grids = manifest["grids"]
     if not grids:
         return None
+    report = load_validation() if validation is None else validation
     files = [{
         "filename": g["filename"],
         "url": f"{RELEASE_BASE}/{g['filename']}",
@@ -97,6 +120,7 @@ def source(manifest: dict | None = None) -> dict | None:
         "from_datum": g["from_datum"],
         "to_datum": g["to_datum"],
         "datum_method": g["datum_method"],
+        "datum_validated": is_validated(g, report),
     } for g in grids]
     polygons = [_polygon(g["bounds"]) for g in grids]
     pts = [pt for poly in polygons for ring in poly for pt in ring]

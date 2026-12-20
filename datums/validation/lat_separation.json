@@ -4,6 +4,7 @@
  "regions": {
   "ibi_biscay": {
    "verdict": "pass",
+   "sha256": "27a10c81d38a17e5584aad3e0db9ee7921c8620fa7955ae38b05082bd30e8259",
    "gauges": [
     {
      "id": "PasaiaTG",
@@ -316,6 +317,7 @@
   },
   "ibi_galicia": {
    "verdict": "pass",
+   "sha256": "aafd41fbaf3ebfa905ac41dd1bde379ba7c1b52047b45402bbe1cc5dc90348ad",
    "gauges": [
     {
      "id": "VianaDoCasteloTG",
@@ -473,6 +475,7 @@
   },
   "ibi_gulf_of_cadiz": {
    "verdict": "pass",
+   "sha256": "fdc7207cfedc0f3a3a254b637a111f6e5817d13f6c9a75546e4dfb6d8ad8ac85",
    "gauges": [
     {
      "id": "TarifaTG",
@@ -614,6 +617,7 @@
   },
   "ibi_portugal": {
    "verdict": "fail",
+   "sha256": "1b7ab4c51d1d9a962f3560ec3bffe18e1ba89b1dea8c05e862259a5f078fd413",
    "gauges": [
     {
      "id": "LagosTG",
@@ -788,6 +792,7 @@
   },
   "nws_dover_strait": {
    "verdict": "pass",
+   "sha256": "56e80fb1b058e3b712802f139d39691efa61d4f8fdbc010073ae2b5ca5fd5469",
    "gauges": [
     {
      "id": "AntiferHaropaLHTG",
@@ -1047,6 +1052,7 @@
   },
   "nws_ireland_north": {
    "verdict": "fail",
+   "sha256": "d70a9325070165dc13a4ac4b4cdf3d6a5cc806c53ceeb8d33f03cfc0afdb7f3c",
    "gauges": [
     {
      "id": "RossaveelPier",
@@ -1296,6 +1302,7 @@
   },
   "nws_ireland_south": {
    "verdict": "pass",
+   "sha256": "62e23f816c4b623fd120cbac5bed309564be6a74c3689644533b469d1820bbf1",
    "gauges": [
     {
      "id": "UnionHallHarbor",
@@ -1609,6 +1616,7 @@
   },
   "nws_irish_sea": {
    "verdict": "pass",
+   "sha256": "03b777fdb7fa68f0663e6729eff54f4ff0c13514c65eb908788fe532ae23ccea",
    "gauges": [
     {
      "id": "Hinkley",
@@ -2104,6 +2112,7 @@
   },
   "nws_orkney_shetland": {
    "verdict": "pass",
+   "sha256": "943fc9e47ebcdfd2d4ce7ae9ba481ea96a054cfdad7bd7e72793c1c6ff132126",
    "gauges": [
     {
      "id": "Wick",
@@ -2169,6 +2178,7 @@
   },
   "nws_scotland_clyde": {
    "verdict": "pass",
+   "sha256": "52f3b3182d905ca2ef7e46345dd76824de32adf322a64e70fa98664ef66276cc",
    "gauges": [
     {
      "id": "Portrush",
@@ -2294,6 +2304,7 @@
   },
   "nws_scotland_north": {
    "verdict": "too few gauges (1 of 2)",
+   "sha256": "7a325f5f8d41a47fb3bb06920ccdd85eda82a27f1ace780913e8265706ced868",
    "gauges": [
     {
      "id": "Ullapool",
@@ -2337,6 +2348,7 @@
   },
   "nws_solent": {
    "verdict": "fail",
+   "sha256": "69285bcbdd8cdcf20dbb5cfbaf8cfc22dacf6e24ba8436d1236429bd38e0dd45",
    "gauges": [
     {
      "id": "DieletteTG",
@@ -2590,6 +2602,7 @@
   },
   "nws_uk_ne_england": {
    "verdict": "pass",
+   "sha256": "aa9bffb40107c4c1be59981a16451a606947c5f0218822907654d8eaf345a472",
    "gauges": [
     {
      "id": "Immingham",
@@ -2749,6 +2762,7 @@
   },
   "nws_uk_scotland_e": {
    "verdict": "pass",
+   "sha256": "49f0a373b08b845928e0a1f885971c433bed113ddca8bedea2fcb968579dacd3",
    "gauges": [
     {
      "id": "Aberdeen",
@@ -2784,6 +2798,7 @@
   },
   "nws_uk_thames": {
    "verdict": "pass",
+   "sha256": "92ce07f9b6a8473dbb2eece1b9670e73221658d494ed2535d72febf7de92ef27",
    "gauges": [
     {
      "id": "Dover",
@@ -2999,6 +3014,7 @@
   },
   "nws_west_channel": {
    "verdict": "pass",
+   "sha256": "d4eb0da0242d27e0ca456a5fa23717c38abd2236eb414687581a8f16076fe04c",
    "gauges": [
     {
      "id": "LeConquetTG",
@@ -3258,6 +3274,7 @@
   },
   "stofs_new_caledonia": {
    "verdict": "pass",
+   "sha256": "6d2e3be98acb550194a52f86fdaacc819a1831de70deb2ef99edff6a120c44d0",
    "gauges": [
     {
      "id": "CHALEIX_NOUMEA",
