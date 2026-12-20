@@ -54,6 +54,7 @@ h5py + scipy (STOFS), netCDF4 (In Situ gauges).
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -556,10 +557,21 @@ def region_markdown(rid, verdict, rows, start, end):
 # Main
 # ---------------------------------------------------------------------------
 
+def _verify_sha256(path, expected):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    got = h.hexdigest()
+    if got != expected:
+        raise RuntimeError(f"{os.path.basename(path)}: sha256 {got} != expected {expected}")
+
+
 def validate_region(grid, gauges, surface, start, end, cache_dir):
     rid = grid["region_id"]
     path = _download(f"{datum_separation.RELEASE_BASE}/{grid['filename']}",
                      os.path.join(cache_dir, "sep", grid["filename"]))
+    _verify_sha256(path, grid["sha256"])
     sep = read_separation(path)
     model = model_for(grid, cache_dir)
     hours = (end - start).total_seconds() / 3600

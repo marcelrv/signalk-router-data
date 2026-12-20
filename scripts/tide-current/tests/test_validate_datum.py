@@ -318,3 +318,13 @@ def test_cached_refetches_only_after_max_age(tmp_path, monkeypatch):
     assert gauge_obs._cached("u", str(tmp_path), "insitu/x.txt", max_age_s=3600) == b"new"
     assert path.read_bytes() == b"new" and calls == ["u"]
     assert not [p for p in path.parent.iterdir() if p.suffix == ".tmp"]
+
+
+def test_verify_sha256_rejects_mismatched_separation_file(tmp_path):
+    import hashlib
+    p = tmp_path / "grid.grb2"
+    p.write_bytes(b"sep-bytes")
+    digest = hashlib.sha256(b"sep-bytes").hexdigest()
+    vd._verify_sha256(str(p), digest)
+    with pytest.raises(RuntimeError, match="sha256"):
+        vd._verify_sha256(str(p), "0" * 64)
