@@ -7,7 +7,14 @@
 Python port of the consuming engine's astronomy (signalk-tidal-currents
 src/astro.ts — keep the constituent table and nodal series in sync!): IHO /
 Schureman catalog, Greenwich equilibrium argument V0 and nodal corrections
-(f, u) as cosine series in the lunar node N.
+(f, u) as cosine series in the lunar node N; L2 uses Schureman's closed form,
+which also depends on the lunar perigee p.
+
+T15 counts 15°·UT from midnight, while Schureman's T is the mean sun's hour
+angle, T15 + 180°. The `const` column therefore holds Schureman's constant plus
+180° × (T coefficient): +180° for odd species (S1, M3; the other diurnals and
+MK3/2MK3 have it in their ±90°). tests/test_noaa_astro.py pins every
+constituent against XTide's Schureman year tables.
 
 All functions accept scalar times or 1-D numpy arrays of epoch-milliseconds
 and broadcast accordingly.
@@ -26,7 +33,7 @@ CONSTITUENTS = {
     "NU2":     (28.5125831, 2, -3,  4, -1,  0,   0, "M2"),
     "MU2":     (27.9682084, 2, -4,  4,  0,  0,   0, "M2"),
     "2N2":     (27.8953548, 2, -4,  2,  2,  0,   0, "M2"),
-    "L2":      (29.5284789, 2, -1,  2, -1,  0, 180, "M2"),
+    "L2":      (29.5284789, 2, -1,  2, -1,  0, 180, "L2"),
     "T2":      (29.9589333, 2,  0, -1,  0,  1,   0, "none"),
     "R2":      (30.0410667, 2,  0,  1,  0, -1, 180, "none"),
     "LAMBDA2": (29.4556253, 2, -1,  0,  1,  0, 180, "M2"),
@@ -35,7 +42,7 @@ CONSTITUENTS = {
     "O1":      (13.9430356, 1, -2,  1,  0,  0, -90, "O1"),
     "P1":      (14.9589314, 1,  0, -1,  0,  0, -90, "none"),
     "Q1":      (13.3986609, 1, -3,  1,  1,  0, -90, "O1"),
-    "S1":      (15.0000000, 1,  0,  0,  0,  0,   0, "none"),
+    "S1":      (15.0000000, 1,  0,  0,  0,  0, 180, "none"),  # Schureman V = T
     "J1":      (15.5854433, 1,  1,  1, -1,  0,  90, "J1"),
     "2Q1":     (12.8542862, 1, -4,  1,  2,  0, -90, "O1"),
     "RHO1":    (13.4715145, 1, -3,  3, -1,  0, -90, "O1"),
@@ -44,7 +51,7 @@ CONSTITUENTS = {
     "SSA":     (0.0821373,  0,  0,  2,  0,  0,   0, "none"),
     "SA":      (0.0410686,  0,  0,  1,  0,  0,   0, "none"),
     "MSF":     (1.0158958,  0,  2, -2,  0,  0,   0, "M2inv"),
-    "M3":      (43.4761563, 3, -3,  3,  0,  0,   0, "M2^2"),
+    "M3":      (43.4761563, 3, -3,  3,  0,  0, 180, "M2^2"),  # Schureman V = 3T − 3s + 3h
     "MK3":     (44.0251729, 3, -2,  3,  0,  0,  90, "MK3"),
     "2MK3":    (42.9271398, 3, -4,  3,  0,  0, -90, "2MK3"),
     "M4":      (57.9682084, 4, -4,  4,  0,  0,   0, "M2^2"),
@@ -107,6 +114,18 @@ def node_factors(a, name):
     if family == "K2":
         return (1.0241 + 0.2863 * cN + 0.0083 * c2N - 0.0015 * c3N,
                 -17.74 * sN + 0.68 * s2N - 0.04 * s3N)
+    if family == "L2":
+        # Schureman (1958), L2 node factor: f(L2) = f(M2)·(1/Ra), u(L2) = u(M2) − R,
+        # with P = p − ξ; I, ν, ξ are the lunar orbit's inclination and node terms.
+        cos_i = 0.9137 - 0.03569 * cN
+        sin_i = np.sqrt(1.0 - cos_i * cos_i)
+        nu = np.arcsin(0.08968 * sN / sin_i)
+        xi = N - 2.0 * np.arctan(0.64412 * np.tan(N / 2.0)) - nu
+        p2 = 2.0 * (np.radians(a["p"]) - xi)
+        t2 = (1.0 - cos_i) / (1.0 + cos_i)  # tan²(I/2)
+        inv_ra = np.sqrt(1.0 - 12.0 * t2 * np.cos(p2) + 36.0 * t2 * t2)
+        r = np.degrees(np.arctan2(np.sin(p2), 1.0 / (6.0 * t2) - np.cos(p2)))
+        return (1.0004 - 0.0373 * cN + 0.0002 * c2N) * inv_ra, -2.14 * sN - r
     if family == "M2^2":
         f_m2 = 1.0004 - 0.0373 * cN + 0.0002 * c2N
         u_m2 = -2.14 * sN
