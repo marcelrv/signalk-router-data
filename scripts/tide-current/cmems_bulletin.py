@@ -50,6 +50,9 @@ import numpy as np
 
 ENABLED = True
 TIMEOUT_S = 30
+# Pages per month folder (1000 names each; a folder holds about 60): a listing
+# that keeps paging fails the lookup (255) instead of holding up the release.
+MAX_PAGES = 10
 
 # File name -> (day, bulletin), both YYYYMMDD.
 _PATTERNS = {
@@ -135,8 +138,8 @@ def native_listing(native_uri, first_day, last_day, get=_get):
     month = first_day.astype("datetime64[M]")
     while month <= last_day.astype("datetime64[M]"):
         prefix = f"{root}/{str(month).replace('-', '/')}/"
-        token = None
-        while True:
+        token, seen = None, set()
+        for _ in range(MAX_PAGES):
             q = {"list-type": "2", "prefix": prefix, "max-keys": "1000"}
             if token:
                 q["continuation-token"] = token
@@ -147,8 +150,11 @@ def native_listing(native_uri, first_day, last_day, get=_get):
             if root_el.findtext(f"{_S3_NS}IsTruncated") != "true":
                 break
             token = root_el.findtext(f"{_S3_NS}NextContinuationToken")
-            if not token:
-                raise ValueError(f"truncated listing of {prefix} without a continuation token")
+            if not token or token in seen:
+                raise ValueError(f"truncated listing of {prefix} without a new continuation token")
+            seen.add(token)
+        else:
+            raise ValueError(f"listing of {prefix} longer than {MAX_PAGES} pages")
         month += np.timedelta64(1, "M")
     return out
 

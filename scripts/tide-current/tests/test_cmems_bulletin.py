@@ -469,3 +469,25 @@ def test_arco_update_in_progress(monkeypatch, capsys):
     p.after()
     assert p.run_for(TIMES) is None
     assert "ARCO update in progress" in capsys.readouterr().err
+
+
+def test_native_listing_is_bounded():
+    """A listing that keeps paging (new or repeated tokens) gives up, so the
+    lookup falls back to 255 instead of holding up the release."""
+    n = {"i": 0}
+
+    def endless(url):
+        n["i"] += 1
+        return (f'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><IsTruncated>true</IsTruncated>'
+                f'<NextContinuationToken>t{n["i"]}</NextContinuationToken></ListBucketResult>').encode()
+
+    with pytest.raises(ValueError, match="longer than"):
+        cb.native_listing("https://s3.example/b/native/P/D", D("2026-12-29"), D("2026-12-30"), get=endless)
+    assert n["i"] == cb.MAX_PAGES
+
+    def repeat(url):
+        return (b'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><IsTruncated>true</IsTruncated>'
+                b'<NextContinuationToken>same</NextContinuationToken></ListBucketResult>')
+
+    with pytest.raises(ValueError, match="new continuation token"):
+        cb.native_listing("https://s3.example/b/native/P/D", D("2026-12-29"), D("2026-12-30"), get=repeat)
