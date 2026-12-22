@@ -192,3 +192,20 @@ def test_ref_significance_missing_changes_only_octet_12(tmp_path):
     assert [t[0] for t in default] == [1] * len(HOURS)
     assert [t[0] for t in missing] == [255] * len(HOURS)
     assert [t[1:] for t in default] == [t[1:] for t in missing]
+
+
+def test_currents_ref_significance_missing_changes_only_octet_12(tmp_path):
+    """The currents writer takes the same 255: only section 1 octet 12 of every
+    u and v message changes, so every valid time stays the same."""
+    fields, valids = _data()
+    paths = {}
+    for name, sig in (("default", None), ("missing", gw.REF_TIME_SIGNIFICANCE_MISSING)):
+        paths[name] = str(tmp_path / f"{name}.grb2")
+        gw.encode_grib2(LAT0, LON0, INC_LAT, INC_LON, NI, NJ, fields, fields, valids, valids,
+                        HOURS, DATE, TIME, paths[name], ref_significance=sig)
+    sig_default, rest_default = _section1_octet12(paths["default"])
+    sig_missing, rest_missing = _section1_octet12(paths["missing"])
+    assert sig_default == [1] * 2 * len(HOURS) and sig_missing == [255] * 2 * len(HOURS)
+    assert rest_default == rest_missing
+    default, missing = _times(paths["default"]), _times(paths["missing"])
+    assert [t[1:] for t in default] == [t[1:] for t in missing]

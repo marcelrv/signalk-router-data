@@ -322,10 +322,10 @@ def test_only_nws_clips_waterlevel_to_currents():
 
 
 @gens
-def test_waterlevel_reference_time_is_not_the_run(monkeypatch, tmp_path, key):
-    """bd/bt is the first requested step, not the CMEMS bulletin: the water
-    level carries significance 255, the currents keep 1, and the water level
-    keeps the currents' reference time and valid times."""
+def test_reference_time_is_not_the_run(monkeypatch, tmp_path, key):
+    """bd/bt is the first requested step, not the CMEMS bulletin: the currents
+    and the water level carry significance 255, and the water level keeps the
+    currents' reference time and valid times."""
     import eccodes
 
     def header(path):
@@ -343,5 +343,5 @@ def test_waterlevel_reference_time_is_not_the_run(monkeypatch, tmp_path, key):
     assert wl_ok
     cur = header(tmp_path / "t_currents.grb2")
     wl = header(tmp_path / "t_wl_native.grb2")
-    assert {c[0] for c in cur} == {1} and {w[0] for w in wl} == {255}
+    assert {c[0] for c in cur} == {255} and {w[0] for w in wl} == {255}
     assert {w[1:] for w in wl} <= {c[1:] for c in cur}

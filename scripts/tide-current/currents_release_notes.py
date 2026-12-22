@@ -43,11 +43,11 @@ def _cmems_attribution(doi: str, endorsers: str, issue: int) -> list:
     ]
 
 
-# CMEMS water level (cmems_common.arrays_from_dataset): the reference time is
-# not the model run, so it carries significance 255.
-_CMEMS_WL_REFERENCE_NOTE = (
-    "- Water-level files: the GRIB reference time is the first requested time step, not the "
-    "model run, so it is marked as missing (significance 255). Valid times are unchanged."
+# CMEMS currents and water level (cmems_common.arrays_from_dataset): the
+# reference time is not the model run, so it carries significance 255.
+_CMEMS_REFERENCE_NOTE = (
+    "- The GRIB reference time is the first requested time step, not the model run, so it is "
+    "marked as missing (significance 255). Valid times are unchanged."
 )
 
 
@@ -293,8 +293,8 @@ def main() -> None:
             row.insert(1, mod.DOMAINS[r["domain"]]["token"])
         lines.append("| " + " | ".join(row) + " |")
     lines += ["", *_COMMON_FOOTER, *cfg["footer"]]
-    if with_wl and cfg["module"].startswith("cmems_"):
-        lines.append(_CMEMS_WL_REFERENCE_NOTE)
+    if cfg["module"].startswith("cmems_"):
+        lines.append(_CMEMS_REFERENCE_NOTE)
     print("\n".join(lines))
 
 

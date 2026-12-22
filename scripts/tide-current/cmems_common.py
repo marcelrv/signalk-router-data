@@ -143,9 +143,8 @@ def arrays_from_dataset(ds, rid, wl_var=None, dataset_id=None):
            "u": [], "v": [], "valid": [], "hours": [],
            "wl": [] if has_wl else None, "wl_valid": [] if has_wl else None,
            # bd/bt is the first time step of the request (job hour, HH:30 for
-           # hourly means), not the CMEMS bulletin: the water level says so
-           # with significance 255.
-           # The currents keep the sample's 1 on purpose (a separate follow-up).
+           # hourly means), not the CMEMS bulletin: the currents and the water
+           # level say so with significance 255.
            "ref_significance": REF_TIME_SIGNIFICANCE_MISSING}
     for i in range(len(times)):
         u = _field(ds, "uo", i, flip_lat, flip_lon)
