@@ -8,7 +8,7 @@ Point density follows leisure traffic from EMODnet vessel density (Sailing + Ple
 
 Output: `regions/europe/norkyst_norway_hd.utcef` (catalog id `utcef_norkyst_norway_hd`),
 one file for the four NorKyst GRIB regions (south, west, nordland, north), ~32.2k points,
-~7.6 MB. **Test release** (`TEST_RELEASE` in the generator).
+~7.7 MB. **Test release** (`TEST_RELEASE` in the generator).
 
 | Script | What it does |
 |---|---|
@@ -25,39 +25,44 @@ $PY scripts/NorKyst/fetch_record.py fetch --workers 4               # ~20 GB raw
 $PY scripts/NorKyst/fetch_record.py fetch --validation --workers 4  # held-out 60 days
 $PY scripts/NorKyst/ais_density.py
 $PY scripts/NorKyst/norkyst_to_utcef.py --region all --merge norkyst_norway_hd --out dist
-$PY scripts/NorKyst/validate_norkyst.py dist/norkyst_norway_hd.utcef --window validation -n 400
+DIST=/path/to/signalk-tidal-currents/dist   # a build of v0.7.1 or later
+$PY scripts/DCSM-FM/check_plugin_parity.py dist/norkyst_norway_hd.utcef --fit dist/norkyst_*_diag.npz --plugin-dist $DIST
+$PY scripts/NorKyst/validate_norkyst.py dist/norkyst_norway_hd.utcef --plugin-dist $DIST --window validation -n 400
 ```
 
 Data lives outside the repo (`/home/node/signalkdev/norkyst-collector`). The server
 answers HTTP 429 above ~4 parallel requests; the fetcher retries with backoff.
 
-## Choices (Nov 2026 build, fit 2025-11-21 – 2026-11-21, held-out 2025-09-23 – 11-21)
+## Choices (Nov 2026 build, refitted Dec 2026 on the same record; fit 2025-11-21 – 2026-11-21, held-out 2025-09-23 – 11-21)
 
 - **Surface layer (depth 0)**: the archive has no depth-averaged velocity; a depth
   mean would need all 15 levels. Surface matches the NorKyst GRIBs and what a boat feels.
 - **One-year record**: every candidate constituent separates (K2/S2, P1/K1 included),
-  so nothing is inferred and no FES2014 is used; the file is plain CC-BY-4.0.
+  so nothing is inferred and no FES2014 is used;
+  the file is plain CC-BY-4.0. Nodal terms are Schureman's, as in the plugin.
 - **Route mask** = cells at or above the region's p90 leisure density; seeds thinned to
   1.5 km (the 500 m DCSM step is below the 800 m grid). Class distances and
   tolerances as DCSM with `--tol-scale 1.0 --maxd-scale 1.0` (a point every 3–4 cells).
 - **Mean-aware placement** (`norkyst_to_utcef.py`): the placement error includes the
   record mean, `sqrt(|dmean|^2 + 0.5 sum|dc|^2)`, since the mean is exported as
-  `mean_offset`; DCSM keeps the tide-only metric. Merged build: 32,219 points, 7.62 MB.
+  `mean_offset`; DCSM keeps the tide-only metric. Merged build: 32,233 points, 7.66 MB.
   Held-out validation only counts samples before the fit window starts.
 - **mean_offset kept**: held-out RMS p50 0.176 vs 0.202 m/s without it, in all regions.
 - **Long-period terms (MSF/MM/MF) kept**: held-out RMS p50 0.1757 vs 0.1768 dropped — a near tie.
-- Regions overlap at the seams; the merge drops 1,394 same-cell duplicates.
+- Regions overlap at the seams; the merge drops 2,022 same-cell duplicates.
 
 ## Results and limits (held-out, merged file, n=400)
 
-- RMS p50/p95 0.165/0.347 m/s, set error at peak 12°. (The tide-only placement scored 0.155/0.336
+- RMS p50/p95 0.158/0.352 m/s, set error at peak 10° (Dec 2026 rebuild).
+  At 400 stations in both files it scores the same as the Nov 2026 build with UTide's nodal
+  corrections (p50 0.161 vs 0.162). (The tide-only placement scored 0.155/0.336
   on the same window; the validator compares each station with its own cell, so this is sampling noise,
   not coverage. Mean-aware placement adds points where the mean flow differs.)
 - Strong tidal streams are well captured: Moskstraumen variance explained 0.84, spring
-  daily-max ratio 0.97; Tromsø sound 0.71 / 1.01.
+  daily-max ratio 0.98; Tromsø sound 0.71 / 0.98.
 - **Most of the coast is weather- and coastal-current-dominated at the surface**: median
-  tidal variance explained ~0.02; p95 speed of the prediction is ~0.49 of the model.
-  In the Skagerrak/Oslofjord (tide ~4 % of the variance; Drøbak spring ratio 0.56) the file
+  tidal variance explained ~0.04; p95 speed of the prediction is ~0.50 of the model.
+  In the Skagerrak/Oslofjord (tide ~4 % of the variance; Drøbak spring ratio 0.54) the file
   gives the tide plus a yearly mean, not the actual current — use the GRIB forecast there.
 - Straits narrower than the 800 m grid (Saltstraumen, Rystraumen) are land in the model
   and have no points.

@@ -7,8 +7,10 @@ u/v on the ZUNO v4 grid, ~200 m in the Wadden, ~70-110 m in the Delta, cropped
 to the Dutch coast; see the collector README). Steps:
 
 1. Harmonic analysis of every model cell in one vectorised least-squares solve.
-   Nodal corrections and Greenwich astronomical arguments come from UTide, so
-   the fitted phases are Greenwich phase lags as UTCEF requires. Constituents
+   Nodal corrections and Greenwich astronomical arguments are Schureman's
+   (scripts/NOAA/noaa_astro.py, the port of the plugin's astro.ts), evaluated at
+   every sample, so the fitted phases are Greenwich phase lags as UTCEF requires
+   and the plugin reproduces the fit (check_plugin_parity.py). Constituents
    are picked by the Rayleigh criterion (factor RAYLEIGH) for the record
    length; S2, N2, K2, P1 and Q1 are inferred from M2/S2/K1/O1 (equilibrium-tide
    ratios) while the record is too short to separate them. Dry samples count as zero
@@ -36,8 +38,9 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 from scipy.spatial import cKDTree
-from utide import _ut_constants as UTC
-from utide.harmonics import FUV
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NOAA"))
+from noaa_astro import CONSTITUENTS, astronomical_args, equilibrium_arg, node_factors  # noqa: E402
 
 KTS = 1.943844
 # `file` is the output basename and so the catalog id (utcef_<file>): keep it
@@ -65,8 +68,11 @@ CATALOG = {
 # Preference order; a constituent is fitted when it is Rayleigh-separable from
 # every constituent already chosen. 2MS6 etc. are left out because the plugin's
 # astro.ts does not know them.
+# MU2 goes before 2N2: they need ~7 months to separate, and MU2 predicts
+# better (fitted on 34 days and scored on the next 12, RMS p50 against the
+# tide-only run 0.147 -> 0.135 m/s Wadden, 0.142 -> 0.134 Delta).
 CANDIDATES = ["M2", "S2", "K1", "O1", "M4", "MS4", "M6", "N2", "K2", "P1", "Q1",
-              "MN4", "S4", "M8", "MK3", "M3", "NU2", "L2", "2N2", "MU2", "2SM2",
+              "MN4", "S4", "M8", "MK3", "M3", "NU2", "L2", "MU2", "2N2", "2SM2",
               "S6", "MSF", "MM", "MF"]
 # Inferred while the record cannot separate them: minor <- first reference in
 # this list that is fitted, with the equilibrium-tide ratio (EQ_AMP).
@@ -99,23 +105,9 @@ ROUTE_DIST_M = 200
 OPEN_DIST_M = 2500  # farther than this from any routed edge = open water
 SEED_STEP_M = 500
 
-CONST = UTC.ut_constants.const
-NAMES = list(CONST.name)
-
-
-def cidx(name):
-    return NAMES.index(name)
-
 
 def freq_cph(name):
-    return float(CONST.freq[cidx(name)])
-
-
-def to_datenum(minutes_since_epoch):
-    # UTide (Python) time base: proleptic-ordinal days, 1970-01-01 = 719163
-    # (NOT MATLAB datenum 719529: that is 366 days off and wrecks M2/O1 phases;
-    # caught by validate_utcef.py running the plugin's own astro.ts)
-    return 719163.0 + np.asarray(minutes_since_epoch, dtype=float) / 1440.0
+    return CONSTITUENTS[name][0] / 360.0
 
 
 # ── record ──────────────────────────────────────────────────────────────────
@@ -182,12 +174,17 @@ def equilibrium_ratios(pairs):
     return {m: (EQ_AMP[m] / EQ_AMP[r], 0.0) for m, r in pairs.items()}
 
 
-def design_matrix(minutes, chosen, inferred, ratios, lat):
-    t = to_datenum(minutes)
+def design_matrix(minutes, chosen, inferred, ratios):
+    """Columns [1, f cos(V0+u), f sin(V0+u), ...] per fitted constituent, at
+    `minutes` since the Unix epoch. f and u are taken at each sample, as the
+    plugin does: L2's follow the lunar perigee and change within a year."""
+    t = np.asarray(minutes, dtype=float)
+    a = astronomical_args(t * 60000.0)
     inf = list(inferred)
     allc = chosen + inf
-    F, U, V = FUV(t, t[len(t) // 2], np.array([cidx(c) for c in allc]), lat, [False, False, False, False])
-    arg = 2 * np.pi * (U + V)  # radians, (T, nc)
+    fu = [node_factors(a, c) for c in allc]
+    F = np.column_stack([f for f, _ in fu])
+    arg = np.radians(np.column_stack([equilibrium_arg(a, c) + u for c, (_, u) in zip(allc, fu)]))  # (T, nc)
     cols = [np.ones(len(t))]
     for k, c in enumerate(chosen):
         cc, ss = F[:, k] * np.cos(arg[:, k]), F[:, k] * np.sin(arg[:, k])
@@ -328,7 +325,7 @@ def build(region, cfg, rec, args):
     ratios = equilibrium_ratios(inferred)
     print(f"[{region}] record {rec.days:.1f} days ({len(rec.minutes)} h); fitted {chosen}; "
           f"inferred {[(m, ref, round(ratios[m][0], 3), round(ratios[m][1], 1)) for m, ref in inferred.items()]}")
-    X = design_matrix(rec.minutes, chosen, inferred, ratios, lat=float(np.nanmean(lat[inreg])))
+    X = design_matrix(rec.minutes, chosen, inferred, ratios)
 
     u = rec.read("velu", rows, cols)
     v = rec.read("velv", rows, cols)
@@ -409,7 +406,10 @@ def build(region, cfg, rec, args):
         hc = {}
         for kk, c in enumerate(names_all):
             au, av = comp_u[kk, i], comp_v[kk, i]
-            if max(abs(au), abs(av)) < 0.002 and c not in ("M2", "S2"):
+            if c in inferred:
+                if inferred[c] not in hc:
+                    continue  # written whenever its reference is: the fit has them in one column
+            elif max(abs(au), abs(av)) < 0.002 and c not in ("M2", "S2"):
                 continue  # keep M2/S2 always: a station without constituents is skipped by the plugin
             hc[c] = {"u_amplitude": round(float(abs(au)), 4),
                      "u_phase_g": round(float(np.degrees(-np.angle(au)) % 360), 2),
@@ -442,7 +442,7 @@ def build(region, cfg, rec, args):
     t1 = dt.datetime(1970, 1, 1) + dt.timedelta(minutes=int(rec.minutes[-1]))
     now = dt.datetime.now(dt.timezone.utc)
     # The accuracy figures in the description come from astro_compare.py on the
-    # last rebuild (Dec 2026, 28 days): update them, and the root README, each time.
+    # last rebuild (Dec 2026, 46 days): update them, and the root README, each time.
     payload = {
         "metadata": {
             "schema_version": "1.0.0",
@@ -456,7 +456,7 @@ def build(region, cfg, rec, args):
                 "Points follow the routed channels of the signalk-router-data Netherlands network, denser "
                 "where the stream changes quickly. Dry periods count as zero current. Harmonic-fit check "
                 f"against the weather-free DCSM-FM run, in-sample over the {rec.days:.0f}-day fit period: median "
-                "RMS about 0.26–0.27 kn at reference stations (up to ~0.7 kn in places), set within a few degrees. "
+                "RMS about 0.23 kn at reference stations (90 % of them below ~0.7 kn, ~1.6 kn at the worst), set within a few degrees. "
                 "This measures how well the harmonics reproduce the model, not agreement with observed "
                 "currents. Speeds are depth-averaged, so surface streams run somewhat stronger. "
                 "Not for official navigation: derived from numerical model output, not an official "
@@ -486,7 +486,12 @@ def build(region, cfg, rec, args):
         zf.writestr(f"{cfg['file']}.json", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     print(f"[{region}] wrote {out} ({out.stat().st_size / 1e6:.2f} MB, {len(feats)} stations)")
     np.savez_compressed(args.out / f"{region}_diag.npz", lat=clat, lon=clon, cls=cls, err=err, pts=pts,
-                        peak=peak, z=cz, wet=cwet, dry=dryfrac, tidal_frac=tidal_frac)
+                        peak=peak, z=cz, wet=cwet, dry=dryfrac, tidal_frac=tidal_frac,
+                        # this fit, for check_plugin_parity.py --fit
+                        fit_minutes=rec.minutes, fit_names=chosen, fit_X=X, fit_ids=[f["id"] for f in feats],
+                        fit_coef=np.stack([cu[:, pts].T, cv[:, pts].T]),
+                        fit_inferred=list(inferred), fit_inferred_ref=list(inferred.values()),
+                        fit_inferred_z=np.stack([comp_u[K:, pts].T, comp_v[K:, pts].T]))
 
 
 def main():

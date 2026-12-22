@@ -5,8 +5,8 @@ surface currents.
 Same algorithm as scripts/DCSM-FM/dcsm_to_utcef.py (imported, not copied):
 
 1. Harmonic analysis of every wet model cell of a region, tile by tile in blocks
-   of cells sharing one design matrix (UTide nodal corrections, Greenwich phase
-   lags). The input is the ~366-day tile cache written by fetch_record.py, so
+   of cells sharing one design matrix (Schureman nodal corrections,
+   Greenwich phase lags). The input is the ~366-day tile cache written by fetch_record.py, so
    every constituent in choose_constituents is fitted directly: nothing is
    inferred and no FES2014 ratios are used.
 2. Point placement. The tidal-currents plugin answers a position with the
@@ -35,8 +35,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "DCSM-FM"))
 from dcsm_to_utcef import (CLASSES, FAST_M2, KTS, MIN_SPACING_M, OPEN_DIST_M,  # noqa: E402,F401
                            ROUTE_DIST_M, SEED_STEP_M, LocalXY, choose_constituents,
-                           cidx, design_matrix, place, thin_points, to_datenum,
-                           vec_rms_err)
+                           design_matrix, place, thin_points, vec_rms_err)
 
 TEST_RELEASE = True
 FILL = -32767
@@ -174,7 +173,7 @@ def build(region, cfg, ctx, args):
         print(f"[{region}] record {days:.1f} d too short to fit {list(inferred)}; dropped (no FES inference)")
     print(f"[{region}] {len(tiles)} tiles, months {months[0]}..{months[-1]} ({len(months)}), "
           f"{len(secs)} h = {days:.1f} d; fitted {len(chosen)}: {chosen}")
-    X = design_matrix(minutes, chosen, {}, {}, lat=float(np.mean(bbox[1::2])))
+    X = design_matrix(minutes, chosen, {}, {})
     K = len(chosen)
 
     parts = {k: [] for k in ("lat", "lon", "h", "cu", "cv", "ru", "rv", "su", "sv", "peak", "gap")}
@@ -282,7 +281,11 @@ def build(region, cfg, ctx, args):
     args.out.mkdir(parents=True, exist_ok=True)
     info = dict(title=cfg["title"], bbox=bbox, secs=secs, days=days, chosen=chosen, feats=feats)
     np.savez_compressed(args.out / f"norkyst_{region}_diag.npz", lat=clat, lon=clon, cls=cls, err=err, pts=pts,
-                        peak=A["peak"], z=A["h"], dist_route=dist_route, tidal_frac=tidal_frac)
+                        peak=A["peak"], z=A["h"], dist_route=dist_route, tidal_frac=tidal_frac,
+                        # this fit, for check_plugin_parity.py --fit
+                        fit_minutes=minutes, fit_names=chosen, fit_X=X, fit_ids=[f["id"] for f in feats],
+                        fit_coef=np.stack([np.column_stack([mean_u, cu[:, 1:]])[pts],
+                                           np.column_stack([mean_v, cv[:, 1:]])[pts]]))
     if not args.merge:
         write_utcef(cfg["file"], info, args, region)
     return info

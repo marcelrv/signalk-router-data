@@ -22,7 +22,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("utcef", type=Path)
     ap.add_argument("--data", type=Path, default=Path("/home/node/signalkdev/matroos-collector/data"))
-    ap.add_argument("--plugin-dist", type=Path, default=Path("/home/node/signalkdev/signalk-tidal-currents/dist"))
+    ap.add_argument("--plugin-dist", type=Path, required=True,
+                    help="dist/ of a signalk-tidal-currents build (>= 0.7.1)")
     ap.add_argument("-n", type=int, default=200)
     ap.add_argument("--ids", nargs="*", default=[])
     ap.add_argument("--plot", type=Path)

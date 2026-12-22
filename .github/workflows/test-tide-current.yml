@@ -6,6 +6,8 @@ on:
       - 'scripts/tide-current/**'
       - 'scripts/NOAA/**'
       - 'scripts/CHS/**'
+      - 'scripts/DCSM-FM/**'
+      - 'scripts/NorKyst/**'
       - '.github/workflows/test-tide-current.yml'
   push:
     branches: [main]
@@ -13,6 +15,8 @@ on:
       - 'scripts/tide-current/**'
       - 'scripts/NOAA/**'
       - 'scripts/CHS/**'
+      - 'scripts/DCSM-FM/**'
+      - 'scripts/NorKyst/**'
       - '.github/workflows/test-tide-current.yml'
   workflow_dispatch:
 
@@ -34,4 +38,4 @@ jobs:
           pip install -q numpy scipy xarray netCDF4 eccodes pytest fsspec h5py numcodecs
 
       - name: Run tests
-        run: python -m pytest -q scripts/tide-current/tests scripts/NOAA/tests scripts/CHS/tests
+        run: python -m pytest -q scripts/tide-current/tests scripts/NOAA/tests scripts/CHS/tests scripts/DCSM-FM/tests

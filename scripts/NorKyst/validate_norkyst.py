@@ -59,7 +59,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("utcef", type=Path)
     ap.add_argument("--data", type=Path, default=Path("/home/node/signalkdev/norkyst-collector/data"))
-    ap.add_argument("--plugin-dist", type=Path, default=Path("/home/node/signalkdev/signalk-tidal-currents/dist"))
+    ap.add_argument("--plugin-dist", type=Path, required=True,
+                    help="dist/ of a signalk-tidal-currents build (>= 0.7.1)")
     ap.add_argument("--window", choices=["fit", "validation"], default="validation")
     ap.add_argument("-n", type=int, default=200)
     ap.add_argument("--ids", nargs="*", default=[])
