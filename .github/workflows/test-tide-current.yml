@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/tide-current/**'
       - 'scripts/NOAA/**'
+      - 'scripts/FES2014/**'
       - 'scripts/CHS/**'
       - 'scripts/DCSM-FM/**'
       - 'scripts/NorKyst/**'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'scripts/tide-current/**'
       - 'scripts/NOAA/**'
+      - 'scripts/FES2014/**'
       - 'scripts/CHS/**'
       - 'scripts/DCSM-FM/**'
       - 'scripts/NorKyst/**'
