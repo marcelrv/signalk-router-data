@@ -4,7 +4,7 @@ source dcsm_fm100m_astro: same model, no weather forcing) at its named
 stations, through the plugin's own prediction code. Weather-free, so this
 isolates the harmonic fit and point placement from surge and wind.
 
-Usage: astro_compare.py <utcef> [<utcef> ...] [--astro DIR]"""
+Usage: astro_compare.py <utcef> [<utcef> ...] --plugin-dist <plugin>/dist [--astro DIR]"""
 import argparse
 import json
 import subprocess
@@ -50,7 +50,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("utcef", nargs="+", type=Path)
     ap.add_argument("--astro", type=Path, default=Path("/home/node/signalkdev/matroos-collector/data/astro1d"))
-    ap.add_argument("--plugin-dist", type=Path, default=Path("/home/node/signalkdev/signalk-tidal-currents/dist"))
+    ap.add_argument("--plugin-dist", type=Path, required=True,
+                    help="dist/ of a signalk-tidal-currents build (>= 0.7.1)")
     ap.add_argument("--min-peak", type=float, default=0.5, help="m/s; skip weak-flow stations")
     ap.add_argument("--max-km", type=float, default=0.5, help="skip stations farther than this from a UTCEF point")
     args = ap.parse_args()
