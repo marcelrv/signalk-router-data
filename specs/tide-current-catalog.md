@@ -2,7 +2,18 @@
 
 This document defines the schema of `tide-current-index.json` — the machine-readable catalog of tidal current data sources for the [SignalK Tidal Currents](https://github.com/marcelrv/signalk-tidal-currents) plugin.
 
+> **Status: `1.2.0` is a draft.** The released version is `1.1.0`, and the published index
+> declares `1.1.0`. Everything marked 1.2.0 may still change until UTCEF 1.2.0 is final.
+
 ## Changelog
+
+- **1.2.0** (draft, not released; additive):
+  - `utcef` files: optional `contents`, `vertical_datum` and `datum_method`, mirrored from the
+    height grid inside the file (section 3.4).
+  - The tag `water-level` also marks a `utcef` source that holds a height grid next to its
+    currents.
+  - *Proposal:* section 3.5, reference time: section 1 of a template-based GRIB2 file, currents and
+    water level alike, holds the model run, or says that the run is unknown.
 
 - **1.1.0** (additive; a 1.0.0 consumer that ignores unknown types keeps working):
   - New source type `grib2-waterlevel`: forecast water level (sea surface height) on the grid of a
@@ -116,6 +127,61 @@ independently. A consumer that predates `variant` will still see these as ambigu
 additive, backward-compatible field, not a `catalog_schema_version` major bump, but producers
 should prefer bundling over `variant` whenever the upstream data allows it.
 
+### 3.4 Contents of `utcef` files (1.2.0)
+
+A UTCEF file can hold currents, tide heights, or both (`specs/utcef-specification.md`). The heights
+of a region travel inside its existing currents file, so the source keeps its `id`, `filename` and
+`type`. A static file entry of a `utcef` source may have:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `contents` | Array | With a height grid | What the file holds: `"currents"`, `"water_level"` or both. Absent means not stated |
+| `vertical_datum` | String | With a height grid | Datum of the height grid, from section 9.2 |
+| `datum_method` | String | With a height grid that has one method | Datum method of the height grid, from section 9.2 |
+
+- `"water_level"` in `contents` means a height grid (UTCEF section 5.4). Single height stations do
+  not count, and the datum fields never describe them.
+- `vertical_datum` is the grid's `chart_datum`: `LAT` → `lat`, `MLLW` → `mllw`, `MSL` → `msl`.
+- `datum_method` is the grid's `vertical.datum_method`, and is left out when the grid has none (a grid
+  on several datum surfaces with different methods, such as the English Channel).
+- These fields are for display and filtering. The values inside the file are authoritative: a
+  consumer never takes a datum for the heights from the catalog, and the file name rule R1
+  (section 9.1) does not apply.
+- `update_check.method` stays `"sha256"`. The heights are astronomical predictions: they have no
+  model run, and no `latest_cycle`.
+- A consumer that does not know a value of these fields ignores the field, not the
+  file. The refusal rules of sections 9.2 and 9.3 are for `grib2-waterlevel` files.
+- A source whose file holds a height grid has the tag `water-level`.
+- The UTCEF collector fills the fields from the file and checks the member summary against the
+  height grid. On a mismatch `generate_index.py` reports the file, keeps the
+  source without these fields, and exits 1, so no index is committed.
+
+### 3.5 Reference time of template-based GRIB2 files (1.2.0, proposal)
+
+> **Proposal.** The rule was agreed for water-level files; this section extends it to currents.
+
+It applies to every template-based GRIB2 file (section 3.3) that this project generates, in `grib2`
+and `grib2-waterlevel` sources. A file served directly by another publisher (today the BSH
+currents) has whatever that publisher writes, and separation grids (section 10) have no run.
+
+- Unless the run is unknown (below), section 1 of every message holds the reference time of the
+  model run that produced the values: its nominal cycle or analysis time, where the forecast starts,
+  not the start of a nowcast or hindcast before it. The significance of reference time (octet 12) is
+  `1` (start of forecast) or `0` (analysis).
+- It is never the time the file was cut, written or uploaded.
+- Forecast times count from the reference time, so a file does not have to start at step 0.
+- For a daily bulletin that is the start of its first forecast day, 00:00 UTC, also when it was
+  computed the evening before and when the first value is an hourly mean stamped 00:30. Lead times
+  may then be in minutes.
+- A producer that cannot establish the run (today BAL, and the other CMEMS files when their run
+  cannot be confirmed) writes significance `255` (missing). Until it writes lead times in minutes, a
+  producer may do the same for files that need them (today the IBI and MED currents). The reference
+  time is then only the base for the forecast times, and a consumer reports no issue time.
+- A file never claims a run whose reference time is later than that of the real one.
+
+The catalog carries no run time of a file: `update_check.latest_cycle` describes what the server
+has, not a file on disk. A consumer takes the issue time from section 1.
+
 ## 4. URL Template Variables
 
 | Variable | Description | Example |
@@ -146,7 +212,7 @@ Standardized tags for the tide/current catalog:
 |-----|-------------|
 | `harmonic` | XTide/OpenCPN ASCII harmonic constituents |
 | `grib2` | GRIB2 gridded forecast fields |
-| `utcef` | UTCEF datasets (ZIP container with harmonic current/height stations) |
+| `utcef` | UTCEF datasets (ZIP container with harmonic current/height stations or, from 1.2.0, a height grid) |
 | `global` | Global coverage |
 | `regional` | Regional sub-region coverage |
 | `gridded` | Gridded/interpolated data model |
@@ -161,7 +227,7 @@ Standardized tags for the tide/current catalog:
 | `opencpn` | OpenCPN project source |
 | `xtide` | XTide format |
 | `ocean-currents` | Ocean current content |
-| `water-level` | Water level (sea surface height) content, not currents |
+| `water-level` | Water level (sea surface height) content. On a `utcef` source (1.2.0): the file holds a height grid, possibly next to currents |
 | `model-datum` | Water level on the model's own reference, not a chart datum |
 
 ## 7. Producer
@@ -202,7 +268,8 @@ another run or publisher than the currents, e.g. BSH):
 | `datum_method` | String | No | Default for files without their own value |
 
 File entries are template-based files (section 3.3) with one GRIB2 file per region (one message
-per hour; discipline 10, category 3, parameter 1), plus:
+per hour; discipline 10, category 3, parameter 1). Their reference time follows section 3.5
+(1.2.0, proposal). On top of the template fields:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -247,7 +314,7 @@ A consumer that meets a datum it does not know refuses the file.
 | `official_grid` | An official separation grid was applied | `msl`, `lat`, `mllw`, `chs_cd`, `igld85`, `lwd` |
 | `tide_model_grid` | Gauge-scaled tide-model separation | `lat` |
 
-`model_native` goes with `raw` and nothing else. Today every published file is
+`model_native` goes with `raw` and nothing else. Most published files are
 `model_native` / `raw`.
 
 ### 9.3 Consumer rules
