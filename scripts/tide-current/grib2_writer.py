@@ -52,6 +52,33 @@ PARAM_SEA_LEVEL_DEVIATION = 1
 # step of a request) writes 255 (missing) and keeps that time as the base of the
 # forecast times, so valid times stay the same.
 REF_TIME_SIGNIFICANCE_MISSING = 255
+# Code table 1.2 value 1: the reference time is the start of the forecast
+# (the model run). What the eccodes sample writes when nothing is set.
+REF_TIME_SIGNIFICANCE_START_OF_FORECAST = 1
+
+
+def run_reference(times, run):
+    """Reference date/time and lead times for valid times `times` counted from
+    the model run `run` (datetime64): (bd YYYYMMDD, bt HHMM, steps,
+    step_unit). Whole hours when every lead time is one ("h"), else minutes
+    ("m", e.g. the HH:30 hourly means). run + step == time exactly, so the
+    valid times do not change. A time before the run or off the minute is a
+    ValueError."""
+    run = np.datetime64(run, "m")
+    times = np.asarray(times)
+    lead = times - run
+    if np.any(lead < np.timedelta64(0, "m")):
+        raise ValueError(f"valid time before the model run {run}")
+    minutes = lead / np.timedelta64(1, "m")
+    if not np.all(minutes == np.round(minutes)):
+        raise ValueError("valid time not on a whole minute")
+    minutes = [int(m) for m in np.round(minutes)]
+    if all(m % 60 == 0 for m in minutes):
+        steps, unit = [m // 60 for m in minutes], "h"
+    else:
+        steps, unit = minutes, "m"
+    s = np.datetime_as_string(run, unit="m")  # YYYY-MM-DDTHH:MM
+    return int(s[:10].replace("-", "")), int(s[11:13]) * 100 + int(s[14:16]), steps, unit
 
 
 def check_uniform(coords_1d: np.ndarray, inc: float, axis_name: str, label: str) -> None:
@@ -106,10 +133,11 @@ def pool_weighted(arr: np.ndarray, valid: np.ndarray, step: int) -> tuple:
 
 
 def write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, date_val, time_val, step,
-              category, parameter, bits_per_value=None, ref_significance=None):
+              category, parameter, bits_per_value=None, ref_significance=None, step_unit=None):
     """Write one GRIB2 message (discipline 10) with the given parameterCategory
     and parameterNumber to the open binary file `f`. `ref_significance` sets
-    section 1 octet 12; None keeps the sample's 1 (start of forecast)."""
+    section 1 octet 12; None keeps the sample's 1 (start of forecast).
+    `step_unit` is the unit of `step` ("m" minutes); None keeps hours."""
     if data.shape != (nj, ni) or valid.shape != (nj, ni):
         raise ValueError(
             f"write_msg: data/valid shape {data.shape}/{valid.shape} != (nj, ni) = {(nj, ni)}")
@@ -122,6 +150,8 @@ def write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, date_val, ti
         ec.codes_set(gid, "dataTime", time_val)
         if ref_significance is not None:
             ec.codes_set(gid, "significanceOfReferenceTime", int(ref_significance))
+        if step_unit is not None:
+            ec.codes_set(gid, "stepUnits", step_unit)
         ec.codes_set(gid, "stepRange", step)
         ec.codes_set(gid, "stepType", "instant")
         ec.codes_set(gid, "typeOfLevel", "surface")
@@ -181,30 +211,31 @@ def _write_atomic(path, write_all):
 
 
 def encode_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, all_u, all_v, all_valid_u, all_valid_v, hours, bd, bt, path,
-                 bits_per_value=None, ref_significance=None):
+                 bits_per_value=None, ref_significance=None, step_unit=None):
     """Write u/v current messages (category 1, params 2/3), one u+v pair per
     hour, atomically. The per-hour sequences must have equal length.
-    `ref_significance` as in write_msg."""
+    `ref_significance` and `step_unit` as in write_msg."""
     def write_all(f):
         for h, u, v, valid_u, valid_v in zip(hours, all_u, all_v, all_valid_u, all_valid_v, strict=True):
             write_msg(f, u, valid_u, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      CATEGORY_CURRENTS, PARAM_CURRENT_U, bits_per_value, ref_significance)
+                      CATEGORY_CURRENTS, PARAM_CURRENT_U, bits_per_value, ref_significance, step_unit)
             write_msg(f, v, valid_v, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      CATEGORY_CURRENTS, PARAM_CURRENT_V, bits_per_value, ref_significance)
+                      CATEGORY_CURRENTS, PARAM_CURRENT_V, bits_per_value, ref_significance, step_unit)
 
     _write_atomic(path, write_all)
 
 
 def encode_scalar_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, fields, valids, hours, bd, bt, path, *,
-                        category, parameter, bits_per_value=None, ref_significance=None):
+                        category, parameter, bits_per_value=None, ref_significance=None,
+                        step_unit=None):
     """Write one message per hour of a single scalar parameter (e.g. water
     level: CATEGORY_SURFACE_PROPERTIES / PARAM_SEA_LEVEL_DEVIATION). Same grid
     conventions and atomic temp-file + rename behaviour as encode_grib2.
-    `ref_significance` as in write_msg."""
+    `ref_significance` and `step_unit` as in write_msg."""
     def write_all(f):
         for h, data, valid in zip(hours, fields, valids, strict=True):
             write_msg(f, data, valid, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      category, parameter, bits_per_value, ref_significance)
+                      category, parameter, bits_per_value, ref_significance, step_unit)
 
     _write_atomic(path, write_all)
 

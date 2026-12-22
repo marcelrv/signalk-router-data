@@ -30,7 +30,11 @@ import traceback
 import numpy as np
 import xarray as xr
 
-from grib2_writer import REF_TIME_SIGNIFICANCE_MISSING, check_uniform, retry
+import cmems_bulletin
+from grib2_writer import (
+    REF_TIME_SIGNIFICANCE_MISSING, REF_TIME_SIGNIFICANCE_START_OF_FORECAST, check_uniform, retry,
+    run_reference,
+)
 # write_waterlevel and _clip_to_currents live in waterlevel_writer (shared with
 # the OFS and CIOPS generators); re-exported so existing imports keep working.
 from waterlevel_writer import (  # noqa: F401
@@ -139,12 +143,14 @@ def arrays_from_dataset(ds, rid, wl_var=None, dataset_id=None):
 
     has_wl = wl_var is not None and wl_var in ds
     out = {"lat0": float(lat[0]), "lon0": float(lon[0]), "inc_lat": inc_lat, "inc_lon": inc_lon,
-           "ni": ni, "nj": nj, "bd": bd, "bt": bt, "lat": lat, "lon": lon, "times": times,
+           "ni": ni, "nj": nj, "bd": bd, "bt": bt, "ref_time": ref_time,
+           "lat": lat, "lon": lon, "times": times,
            "u": [], "v": [], "valid": [], "hours": [],
            "wl": [] if has_wl else None, "wl_valid": [] if has_wl else None,
            # bd/bt is the first time step of the request (job hour, HH:30 for
            # hourly means), not the CMEMS bulletin: the currents and the water
-           # level say so with significance 255.
+           # level say so with significance 255, unless the generator finds
+           # the bulletin (currents_section1, arr["wl_run"]).
            "ref_significance": REF_TIME_SIGNIFICANCE_MISSING}
     for i in range(len(times)):
         u = _field(ds, "uo", i, flip_lat, flip_lon)
@@ -170,6 +176,28 @@ def arrays_from_dataset(ds, rid, wl_var=None, dataset_id=None):
             out["wl"].append(z)
             out["wl_valid"].append(np.isfinite(z))
     return out
+
+
+def currents_section1(arr, run):
+    """(bd, bt, steps, step_unit, ref_significance) for the currents file:
+    from the model run `run` (cmems_bulletin) with significance 1, or with
+    run None the first time step as today, significance 255. The valid times
+    are the same either way."""
+    first_step = arr["bd"], arr["bt"], arr["hours"], None, arr["ref_significance"]
+    if run is None:
+        return first_step
+    try:
+        bd, bt, steps, unit = run_reference(arr["times"], run)
+    except ValueError as e:  # never costs the currents file
+        print(f"  model run {run} not usable as reference time ({e}); 255", file=sys.stderr)
+        return first_step
+    return bd, bt, steps, unit, REF_TIME_SIGNIFICANCE_START_OF_FORECAST
+
+
+def waterlevel_times(arr):
+    """Valid times (datetime64) of the water-level steps in arr."""
+    hours = arr["hours"] if arr.get("wl_hours") is None else arr["wl_hours"]
+    return np.asarray(arr["ref_time"]) + np.asarray(hours) * HOUR
 
 
 def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None, dataset_id=None):
@@ -236,17 +264,25 @@ def attach_waterlevel(arr, wl_ds, rid, wl_var, cfg=None, dataset_id=None):
     return arr
 
 
-def waterlevel_from_request(rid, r, arr, out_dir, wl_var, request, prepare=None):
+def waterlevel_from_request(rid, r, arr, out_dir, wl_var, request, prepare=None, family=None):
     """Water level from its own subset request (NWS, MED, BAL): fetch, attach,
     check, write. `request` is the keyword set for subset() minus label and
     nc_path; `prepare(ds)` may reshape the opened dataset (BAL drops a size-1
-    depth axis). Returns True when the water-level file was written. Any
-    failure, from the request to the write, only returns False."""
+    depth axis). `family` ("med", "nws") looks up the model run of the request
+    (cmems_bulletin); None keeps significance 255. Returns True when the
+    water-level file was written. Any failure, from the request to the write,
+    only returns False."""
     nc_path = os.path.join(out_dir, f"_{rid}_wl_raw.nc")
+    arr["wl_run"] = None
     try:
+        probe = cmems_bulletin.Probe(rid, request.get("dataset_id"), family) if family else None
+        if probe:
+            probe.before()
         # Two attempts, not three: when the ssh dataset is down, that costs
         # every region a wait that the currents (already written) don't need.
         subset(rid, nc_path=nc_path, attempts=2, **request)
+        if probe:
+            probe.after()
         ds = xr.open_dataset(nc_path)
         try:
             if prepare is not None:
@@ -254,6 +290,8 @@ def waterlevel_from_request(rid, r, arr, out_dir, wl_var, request, prepare=None)
             attach_waterlevel(arr, ds, rid, wl_var, cfg=r, dataset_id=request.get("dataset_id"))
         finally:
             ds.close()
+        if probe and arr["wl"] is not None:
+            arr["wl_run"] = probe.run_for(waterlevel_times(arr))
         return write_waterlevel(rid, r, arr, out_dir) is not None
     except Exception as e:
         print(f"  {rid}: water level ERROR — {type(e).__name__}: {e!r}", file=sys.stderr)

@@ -43,12 +43,24 @@ def _cmems_attribution(doi: str, endorsers: str, issue: int) -> list:
     ]
 
 
-# CMEMS currents and water level (cmems_common.arrays_from_dataset): the
-# reference time is not the model run, so it carries significance 255.
-_CMEMS_REFERENCE_NOTE = (
-    "- The GRIB reference time is the first requested time step, not the model run, so it is "
-    "marked as missing (significance 255). Valid times are unchanged."
-)
+# CMEMS GRIB reference time (issue #68). The model run (bulletin, 00:00 UTC) is
+# used where cmems_bulletin can confirm it: IBI/MED/NWS water level and the
+# NWS currents. Elsewhere the first requested time step, marked missing (255).
+_FIRST_STEP = ("the GRIB reference time is the first requested time step, not the model run, so it "
+               "is marked as missing (significance 255)")
+
+
+def _run(unit):
+    return (f"the GRIB reference time is the CMEMS model run (00:00 UTC of the bulletin date), "
+            f"lead times in {unit}; significance 255 when the run cannot be confirmed")
+
+
+_CMEMS_REFERENCE_NOTE = {
+    "cmems_bal": f"- Currents and water-level files: {_FIRST_STEP}.",
+    "cmems_ibi": f"- Currents files: {_FIRST_STEP}.\n- Water-level files: {_run('minutes')}.",
+    "cmems_med": f"- Currents files: {_FIRST_STEP}.\n- Water-level files: {_run('minutes')}.",
+    "cmems_nws": f"- Currents and water-level files: {_run('hours')}.",
+}
 
 
 # Per-release text. `module` is the sources/ module whose REGIONS drive the table.
@@ -293,8 +305,8 @@ def main() -> None:
             row.insert(1, mod.DOMAINS[r["domain"]]["token"])
         lines.append("| " + " | ".join(row) + " |")
     lines += ["", *_COMMON_FOOTER, *cfg["footer"]]
-    if cfg["module"].startswith("cmems_"):
-        lines.append(_CMEMS_REFERENCE_NOTE)
+    if cfg["module"] in _CMEMS_REFERENCE_NOTE:
+        lines.append(_CMEMS_REFERENCE_NOTE[cfg["module"]])
     print("\n".join(lines))
 
 

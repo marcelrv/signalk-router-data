@@ -56,6 +56,7 @@ from datetime import datetime, timedelta, timezone
 
 import xarray as xr
 
+import cmems_bulletin
 import cmems_common
 from cmems_common import write_waterlevel
 from grib2_writer import encode_grib2
@@ -77,7 +78,9 @@ DATASET_ID = cmems_ibi.DATASET_ID
 def download(rid, r, out_dir, forecast_hours, waterlevel=True):
     """Fetch uo/vo (and zos for water level) for one region into a temporary
     NetCDF in out_dir and return its path."""
-    # Reference time = now, floored to the hour. The anfc dataset is one
+    # Start of the request = now, floored to the hour (the currents'
+    # reference time; the water level's is the model run when
+    # cmems_bulletin confirms it). The anfc dataset is one
     # continuous time series (analysis + forecast merged, confirmed live —
     # no nowcast/forecast file split to concatenate), so every requested
     # hour is a forward step from this reference; out-of-range requests
@@ -113,7 +116,14 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     out = os.path.join(out_dir, f"{rid}_currents.grb2")
     forecast_hours = forecast_hours_override if forecast_hours_override is not None else r["forecast_hours"]
 
+    # The model run (bulletin) behind the subset, for the water level only:
+    # the currents keep 255 (hourly means need minutes from the run; issue #68).
+    probe = cmems_bulletin.Probe(rid, DATASET_ID, "ibi") if waterlevel else None
+    if probe:
+        probe.before()
     nc_path = download(rid, r, out_dir, forecast_hours, waterlevel)
+    if probe:
+        probe.after()
     ds = xr.open_dataset(nc_path)
     try:
         arr = arrays_from_dataset(ds, rid)
@@ -132,6 +142,7 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     if not waterlevel:
         return out, True
     try:
+        arr["wl_run"] = probe.run_for(cmems_common.waterlevel_times(arr)) if arr["wl"] is not None else None
         wl_ok = write_waterlevel(rid, r, arr, out_dir) is not None
     except Exception as e:
         print(f"  {rid}: water level ERROR — {type(e).__name__}: {e!r}", file=sys.stderr)
