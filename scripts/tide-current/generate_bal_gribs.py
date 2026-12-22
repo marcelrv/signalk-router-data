@@ -112,6 +112,7 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     encode_grib2(
         arr["lat0"], arr["lon0"], arr["inc_lat"], arr["inc_lon"], arr["ni"], arr["nj"],
         arr["u"], arr["v"], arr["valid"], arr["valid"], arr["hours"], arr["bd"], arr["bt"], out,
+        ref_significance=arr["ref_significance"],
     )
     if not waterlevel:
         return out, True

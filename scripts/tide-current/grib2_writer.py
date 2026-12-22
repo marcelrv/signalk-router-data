@@ -181,15 +181,16 @@ def _write_atomic(path, write_all):
 
 
 def encode_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, all_u, all_v, all_valid_u, all_valid_v, hours, bd, bt, path,
-                 bits_per_value=None):
+                 bits_per_value=None, ref_significance=None):
     """Write u/v current messages (category 1, params 2/3), one u+v pair per
-    hour, atomically. The per-hour sequences must have equal length."""
+    hour, atomically. The per-hour sequences must have equal length.
+    `ref_significance` as in write_msg."""
     def write_all(f):
         for h, u, v, valid_u, valid_v in zip(hours, all_u, all_v, all_valid_u, all_valid_v, strict=True):
             write_msg(f, u, valid_u, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      CATEGORY_CURRENTS, PARAM_CURRENT_U, bits_per_value)
+                      CATEGORY_CURRENTS, PARAM_CURRENT_U, bits_per_value, ref_significance)
             write_msg(f, v, valid_v, lat0, lon0, inc_lat, inc_lon, ni, nj, bd, bt, h,
-                      CATEGORY_CURRENTS, PARAM_CURRENT_V, bits_per_value)
+                      CATEGORY_CURRENTS, PARAM_CURRENT_V, bits_per_value, ref_significance)
 
     _write_atomic(path, write_all)
 
