@@ -17,6 +17,9 @@ The `arr` dict a caller passes to write_waterlevel:
     wl_valid    water-level validity per step (nj, ni) bool
     wl_hours    optional: lead hour per water-level step (default: hours)
     ref_significance  optional: section 1 octet 12 (default: the sample's 1)
+    wl_run      optional: the model run of the water level (datetime64), written
+                as the reference time with significance 1; needs ref_time, the
+                datetime64 that `hours` count from
 
 `r` is the region config: vertical_datum (required), and optionally
 clip_wl_to_currents, max_clipped_fraction and the check_waterlevel keys.
@@ -33,7 +36,8 @@ import traceback
 import numpy as np
 
 from grib2_writer import (
-    CATEGORY_SURFACE_PROPERTIES, PARAM_SEA_LEVEL_DEVIATION, encode_scalar_grib2,
+    CATEGORY_SURFACE_PROPERTIES, PARAM_SEA_LEVEL_DEVIATION, REF_TIME_SIGNIFICANCE_START_OF_FORECAST,
+    encode_scalar_grib2, run_reference,
 )
 from waterlevel import (
     DEFAULT_MIN_WET_FRACTION, MIN_STEPS_FOR_TIDAL_CHECK, WL_BITS_PER_VALUE, check_waterlevel, wl_filename,
@@ -81,7 +85,9 @@ def write_waterlevel(rid, r, arr, out_dir):
     pass. Returns the path, or None (nothing written) when the check fails or
     there is no water level. The hours are arr["wl_hours"] when a second
     dataset set them, else the currents' hours. arr["ref_significance"], when
-    present, goes to section 1 octet 12 (see grib2_writer)."""
+    present, goes to section 1 octet 12 (see grib2_writer). With arr["wl_run"]
+    the file is written from that model run instead (significance 1, lead
+    times from the run, the same valid times)."""
     if arr["wl"] is None:
         print(f"  {rid}: water level skipped: no usable water-level variable", file=sys.stderr)
         return None
@@ -104,11 +110,16 @@ def write_waterlevel(rid, r, arr, out_dir):
         print(f"  {rid}: water level median temporal std {float(np.median(std)):.3f} m",
               file=sys.stderr)
     wl_path = os.path.join(out_dir, wl_filename(rid, r["vertical_datum"]))
+    bd, bt, steps, unit, sig = arr["bd"], arr["bt"], hours, None, arr.get("ref_significance")
+    if arr.get("wl_run") is not None:
+        valid = np.asarray(arr["ref_time"]) + np.asarray(hours) * np.timedelta64(1, "h")
+        bd, bt, steps, unit = run_reference(valid, arr["wl_run"])
+        sig = REF_TIME_SIGNIFICANCE_START_OF_FORECAST
     encode_scalar_grib2(
         arr["lat0"], arr["lon0"], arr["inc_lat"], arr["inc_lon"], arr["ni"], arr["nj"],
-        arr["wl"], arr["wl_valid"], hours, arr["bd"], arr["bt"], wl_path,
+        arr["wl"], arr["wl_valid"], steps, bd, bt, wl_path,
         category=CATEGORY_SURFACE_PROPERTIES, parameter=PARAM_SEA_LEVEL_DEVIATION,
-        bits_per_value=WL_BITS_PER_VALUE, ref_significance=arr.get("ref_significance"),
+        bits_per_value=WL_BITS_PER_VALUE, ref_significance=sig, step_unit=unit,
     )
     return wl_path
 

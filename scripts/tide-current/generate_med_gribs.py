@@ -78,7 +78,9 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     b = r["bounds"]
     forecast_hours = forecast_hours_override if forecast_hours_override is not None else r["forecast_hours"]
 
-    # Reference time = now, floored to the hour. The anfc dataset is one
+    # Start of the request = now, floored to the hour (the currents'
+    # reference time; the water level's is the model run when
+    # cmems_bulletin confirms it). The anfc dataset is one
     # continuous time series (analysis + forecast merged, same as IBI/NWS),
     # so every requested hour is a forward step from this reference;
     # out-of-range requests clip gracefully with a warning rather than
@@ -110,7 +112,8 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     # failed check drops only that file.
     wl_ok = cmems_common.waterlevel_from_request(
         rid, r, arr, out_dir, WL_VARIABLE,
-        dict(dataset_id=WL_DATASET_ID, variables=[WL_VARIABLE], bounds=b, start=now, end=end))
+        dict(dataset_id=WL_DATASET_ID, variables=[WL_VARIABLE], bounds=b, start=now, end=end),
+        family="med")
     return out, wl_ok
 
 

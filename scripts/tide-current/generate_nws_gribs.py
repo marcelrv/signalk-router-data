@@ -52,6 +52,7 @@ from datetime import datetime, timedelta, timezone
 
 import xarray as xr
 
+import cmems_bulletin
 import cmems_common
 from grib2_writer import encode_grib2
 
@@ -79,7 +80,8 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     b = r["bounds"]
     forecast_hours = forecast_hours_override if forecast_hours_override is not None else r["forecast_hours"]
 
-    # Reference time = now, floored to the hour. The anfc dataset is one
+    # Start of the request = now, floored to the hour (the reference time
+    # unless cmems_bulletin confirms the model run). The anfc dataset is one
     # continuous time series (analysis + forecast merged, same as IBI), so
     # every requested hour is a forward step from this reference;
     # out-of-range requests clip gracefully with a warning rather than
@@ -88,8 +90,12 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     end = now + timedelta(hours=forecast_hours)
 
     nc_path = os.path.join(out_dir, f"_{rid}_raw.nc")
+    # The model run (bulletin) behind the subset, or None: see cmems_bulletin.
+    probe = cmems_bulletin.Probe(rid, DATASET_ID, "nws")
+    probe.before()
     cmems_common.subset(rid, dataset_id=DATASET_ID, variables=["uo", "vo"], bounds=b,
                         start=now, end=end, nc_path=nc_path)
+    probe.after()
     ds = xr.open_dataset(nc_path)
     try:
         arr = cmems_common.arrays_from_dataset(ds, rid, dataset_id=DATASET_ID)
@@ -99,11 +105,13 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
 
     if arr is None:
         return None, True
-    # Currents first, exactly as before (default 24-bit packing).
+    # Currents first (default 24-bit packing). Whole-hour steps, so the
+    # model run as reference time keeps hours as the unit.
+    bd, bt, steps, unit, sig = cmems_common.currents_section1(arr, probe.run_for(arr["times"]))
     encode_grib2(
         arr["lat0"], arr["lon0"], arr["inc_lat"], arr["inc_lon"], arr["ni"], arr["nj"],
-        arr["u"], arr["v"], arr["valid"], arr["valid"], arr["hours"], arr["bd"], arr["bt"], out,
-        ref_significance=arr["ref_significance"],
+        arr["u"], arr["v"], arr["valid"], arr["valid"], steps, bd, bt, out,
+        ref_significance=sig, step_unit=unit,
     )
     if not waterlevel:
         return out, True
@@ -111,7 +119,8 @@ def process_region(rid, r, out_dir, forecast_hours_override=None, waterlevel=Tru
     # failed check drops only that file.
     wl_ok = cmems_common.waterlevel_from_request(
         rid, r, arr, out_dir, WL_VARIABLE,
-        dict(dataset_id=WL_DATASET_ID, variables=[WL_VARIABLE], bounds=b, start=now, end=end))
+        dict(dataset_id=WL_DATASET_ID, variables=[WL_VARIABLE], bounds=b, start=now, end=end),
+        family="nws")
     return out, wl_ok
 
 
