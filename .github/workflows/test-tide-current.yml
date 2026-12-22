@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - 'scripts/tide-current/**'
+      - 'scripts/NOAA/**'
+      - 'scripts/CHS/**'
       - '.github/workflows/test-tide-current.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/tide-current/**'
+      - 'scripts/NOAA/**'
+      - 'scripts/CHS/**'
       - '.github/workflows/test-tide-current.yml'
   workflow_dispatch:
 
@@ -30,4 +34,4 @@ jobs:
           pip install -q numpy scipy xarray netCDF4 eccodes pytest fsspec h5py numcodecs
 
       - name: Run tests
-        run: python -m pytest -q scripts/tide-current/tests
+        run: python -m pytest -q scripts/tide-current/tests scripts/NOAA/tests scripts/CHS/tests
