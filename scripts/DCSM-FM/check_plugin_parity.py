@@ -128,6 +128,8 @@ def main():
     ap.add_argument("--years", type=float, default=5)
     ap.add_argument("--tol", type=float, default=0.005, help="m/s")
     args = ap.parse_args()
+    if args.n < 1 or not args.years > 0:
+        ap.error("-n and --years must be positive")
 
     with zipfile.ZipFile(args.utcef) as z:
         feats = json.loads(z.read(z.namelist()[0]))["dataset"]["features"]
