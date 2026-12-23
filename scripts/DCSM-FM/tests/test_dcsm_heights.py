@@ -27,13 +27,34 @@ def test_lattice_covers_the_region_on_round_positions():
 
 def test_resample_interpolates_vectors_and_not_across_gaps():
     P = np.array([[0, 0], [400, 0], [0, 400], [5000, 0], [5400, 0], [5000, 400]], float)
-    z = np.exp(-1j * np.radians([[350, 10, 0, 90, 90, 90]]))
+    z = np.vstack([0.5 * np.exp(-1j * np.radians([350, 10, 0, 90, 90, 90])), np.zeros(6)])
     Q, high, spacing = np.array([[200.0, 0.0], [2000.0, 100.0]]), np.ones(6), np.full(6, 400.0)
     out = dh.resample(P, z, Q, high, spacing)
     assert abs(np.degrees(np.angle(out[0, 0]))) < 1e-6  # halfway 350 and 10 is 0, not 180
     assert out[0, 1] == z[0, 1]                         # the long triangle is not used: nearest point
     high[1] = 0.5  # another water, behind a dam
     assert dh.resample(P, z, Q, high, spacing)[0, 0] in z[0, :2]
+    high[1] = 1.0
+    inside = np.array([[120.0, 120.0]])
+    for row, other in ((0, 0.5 * np.exp(-1j)), (1, 0.4)):  # as high at another time, or another level
+        for vertex in range(3):
+            changed = z.copy()
+            changed[row, vertex] = other
+            got = dh.resample(P, changed, inside, high, spacing)[:, 0]
+            assert any((got == changed[:, k]).all() for k in range(3))
+
+
+def test_the_currents_file_is_not_overwritten(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "x.utcef"
+    path.write_text("currents")
+    monkeypatch.setattr(sys, "argv", ["x", "--file", str(path), "--region", "delta", "--out", str(tmp_path)])
+    with pytest.raises(SystemExit):
+        dh.main()
+    assert "overwrite" in capsys.readouterr().err and path.read_text() == "currents"
+    monkeypatch.setattr(sys, "argv", ["x", str(path), "--fit", "x", "--plugin-dist", "x", "--currents", str(path)])
+    with pytest.raises(SystemExit):
+        vh.main()
+    assert "--currents" in capsys.readouterr().err
 
 
 def line(n):
@@ -208,6 +229,72 @@ def test_the_gate_compares_with_the_model():
         assert not vh.check_model(h0 + shift, {"M2": m2 * z}, diag)
     h0[2] = np.nan
     assert not vh.check_model(h0, {"M2": m2}, diag)
+
+
+def gauge(lon, region="delta"):
+    return {**TABLE["gauges"]["vlissingen"], "lon": lon, "lat": 51.44, "region": region}
+
+
+def constants_of(g):
+    return {n: a * np.exp(-1j * np.radians(p)) for n, (a, p) in g["constituents"].items()}
+
+
+def test_the_gauges_check(tmp_path, monkeypatch, capsys):
+    """near and off have nodes, far lies outside the box of the nodes, else is another region's."""
+    gauges = {"near": gauge(3.6), "off": gauge(3.7), "far": gauge(4.0), "else": gauge(6.0, "wadden")}
+    (tmp_path / "t.json").write_text(json.dumps({"year": 2026, "gauges": gauges}))
+    monkeypatch.setattr(vh, "TABLE", tmp_path / "t.json")
+    truth, t = constants_of(gauges["near"]), np.arange(0, 60 * 1440, 60.0) + 29712000
+    for code in ("near", "off"):
+        path = rws_gauges.series_file(tmp_path, code, 2026)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, t=t, h=(vh.basis(t, truth) @ np.array(list(truth.values()))).real)
+    i, j = [0, 1, 10, 11], [0, 0, 0, 0]
+    grid = {"lon0": 3.595, "lat0": 51.44, "dlon": 0.01, "dlat": 0.01, "nx": 12, "ny": 1}
+    lon = 3.595 + np.array(i) * 0.01
+    surface = vh.msl_lat_surface.read(vh.HERE.parents[1] / "datums" / "msl-lat.gz")[1]
+    level = vh.msl_lat_surface.separation(surface, np.full(4, 51.44), lon)
+
+    def check(not_represented, h0=level, factor=1.0):
+        constants = {n: np.full(4, z) * np.array([1, 1, factor, factor]) for n, z in truth.items()}
+        doc = {"metadata": {"region": {"bbox": [3.595, 51.44, 3.705, 51.44]}, "vertical": {
+                   "validation": {"gauges_not_represented": not_represented}}},
+               "height_grid": {"grid": grid, "i": i, "j": j, **vh.height_grid.encode(h0, constants)}}
+        ok = vh.compare_gauges(doc, h0, constants, tmp_path, vh.LocalXY(51.44))
+        return ok, capsys.readouterr().out
+
+    ok, out = check(["far"])
+    assert ok and "none of 2" in out and "else" not in out
+    ok, out = check([])
+    assert not ok and "[gauges]: far of 3" in out
+    ok, out = check(["far"], factor=0.5)
+    assert not ok and "[gauges]: off of 2" in out
+    assert check(["far", "off"], factor=0.5)[0]
+    assert not check(["far"], h0=level + 0.1)[0]
+    assert not check(["far", "near", "off"])[0]  # nothing left to check
+
+
+def test_a_build_lists_the_gauges_it_does_not_use(monkeypatch, capsys):
+    """near and also fit, misfit has another tide, far has no node; one usable gauge is not enough."""
+    box = [3.59, 51.42, 3.72, 51.46]
+    monkeypatch.setitem(dh.REGIONS, "delta", {**dh.REGIONS["delta"], "bbox": box})
+    gauges = {"near": gauge(3.6), "also": gauge(3.7), "misfit": gauge(3.65), "far": gauge(4.0), "else": gauge(6.0, "wadden")}
+    gauges["misfit"]["constituents"] = {n: [a * 0.2, p] for n, (a, p) in gauges["near"]["constituents"].items()}
+    lon, lat = (x.ravel() for x in np.meshgrid(np.arange(3.58, 3.73, 0.004), np.arange(51.41, 51.47, 0.003)))
+    names, n = [c for c in rws_gauges.FITTED if c != "SA"], len(lon)
+    P, truth = dh.LocalXY(np.mean(box[1::2]))(lon, lat), constants_of(gauges["near"])
+    fit = {"G": P, "G_cell": np.arange(n), "P": P, "spacing": np.full(n, 340.0), "src": np.arange(n), "high": np.ones(n),
+           "channel": np.ones(n, bool), "comp": np.array([np.full(n, truth[c]) for c in names]), "z0": np.zeros(n),
+           "S": np.zeros((10, n)), "chosen": names, "inferred": {}}
+    monkeypatch.setattr(dh, "fit_cells", lambda *a: fit)
+    surface = dh.msl_lat_surface.read(dh.ROOT / "datums" / "msl-lat.gz")[1]
+    b = dh.build("delta", None, {"year": 2026, "gauges": gauges}, surface)
+    assert b["not_represented"] == ["far", "misfit"] and [r["code"] for r in b["good"]] == ["near", "also"]
+    del gauges["also"]
+    capsys.readouterr()
+    with pytest.raises(SystemExit, match="1 usable gauges"):
+        dh.build("delta", None, {"year": 2026, "gauges": gauges}, surface)
+    assert "misfit" in capsys.readouterr().out  # the reason is shown first
 
 
 def test_the_gauge_table():

@@ -24,7 +24,7 @@ water level (`sep`, metres above NAP). Steps:
    layer of datums/msl-lat.gz. Nodes outside that layer are not written.
 
 Run it after dcsm_to_utcef.py, which writes a file without heights:
-  dcsm_heights.py --file dist/wadden_dcsm_hd.utcef --region wadden --out dist
+  dcsm_heights.py --file dist/wadden_dcsm_hd.utcef --region wadden --out dist-heights
 
 Prototype: not for navigation.
 """
@@ -229,14 +229,18 @@ def lattice(bbox):
 
 
 def resample(P, values, Q, high, spacing):
-    """Values (K, N) at P, linearly interpolated at Q within triangles of one water
-    that do not cross a gap, else those of the nearest point."""
+    """Constants (K, N) at P, linearly interpolated at Q within triangles of one water
+    that do not cross a gap, else those of the nearest point. In one water the high
+    waters are the same, and so are the tides over time (the last row is the level)."""
     out = values[:, cKDTree(P).query(Q)[1]].copy()
     tri = Delaunay(P)
     s = tri.find_simplex(Q)
     v = tri.simplices[np.maximum(s, 0)]
     side = np.max([np.hypot(*(P[v[:, a]] - P[v[:, (a + 1) % 3]]).T) for a in range(3)], axis=0)
     lin = (s >= 0) & (side <= TRIANGLE * spacing[v].max(axis=1)) & (np.ptp(high[v], axis=1) <= SAME_HIGH)
+    for a in range(3):
+        d2 = np.abs(values[:, v[:, a]] - values[:, v[:, (a + 1) % 3]]) ** 2
+        lin &= d2[:-1].sum(axis=0) / 2 + d2[-1] <= SAME_LEVEL ** 2
     T = tri.transform[np.maximum(s, 0)]
     b = np.einsum("nij,nj->ni", T[:, :2], Q - T[:, 2])
     b = np.column_stack([b, 1 - b.sum(axis=1)])
@@ -345,6 +349,8 @@ def build(region, rec, table, surface):
     for r in rows:
         print(f"    {r['code']:38s} misfit {r['misfit']:.3f} m of {r['tide']:.2f} m RMS tide, record mean - yearly mean "
               f"{r['z0'] - r['mean']:+.3f} m{'' if r in good else '  (not used)'}")
+    if len(good) < 2:
+        sys.exit(f"{region}: {len(good)} usable gauges; the mean level needs at least 2")
     G = xy(np.array([r["lon"] for r in good]), np.array([r["lat"] for r in good]))
     shift, how, e_idw, e_med = spread(G, np.array([r["mean"] - r["z0"] for r in good]), Q)
     print(f"  mean level: {how}; error at a left-out gauge {e_idw:.3f} m (inverse distance), {e_med:.3f} m (one value)")
@@ -358,7 +364,9 @@ def build(region, rec, table, surface):
     return {"grid": grid, "i": i, "j": j, "h0": h0, "sep": sep, "names": names + ["SA"], "comp": np.vstack([comp, sa]),
             "flags": np.where(flat, height_grid.FLAG_DRIES, 0), "chosen": fit["chosen"],
             "cell_level": fit["S"][::LEVEL_STEP, near[inside]],
-            "inferred": fit["inferred"], "gauges": rows, "good": good, "loo": min(e_idw, e_med)}
+            "inferred": fit["inferred"], "good": good,
+            "not_represented": sorted({c for c, g in table["gauges"].items() if g["region"] == region}
+                                      - {r["code"] for r in good}), "loo": min(e_idw, e_med)}
 
 
 def millimetres(level):
@@ -405,7 +413,7 @@ def document(region, b, rec, year):
                 "chart_datum": "LAT", "chart_datum_note": "NLLAT2018 (NSGI)", "datum_method": "official_grid",
                 "validation": {
                     "reference": f"Rijkswaterstaat astronomical tide, {year}, hourly", "gauges": len(b["good"]),
-                    "gauges_not_represented": sorted(r["code"] for r in b["gauges"] if r not in b["good"]),
+                    "gauges_not_represented": b["not_represented"],
                     "tide_rms_median_m": round(float(np.median(misfit)), 3),
                     "tide_rms_max_m": round(float(max(misfit)), 3),
                     "mean_level_rms_left_out_gauge_m": round(b["loo"], 3)}},
@@ -429,8 +437,12 @@ def main():
     ap.add_argument("--from", dest="start", default=RECORD_START, type=day,
                     help="first day of the record, YYYYMMDD (%(default)s)")
     ap.add_argument("--region", choices=list(REGIONS), required=True)
-    ap.add_argument("--out", type=Path, default=Path("dist"), help="directory for the combined file and the *_heights_diag.npz")
+    ap.add_argument("--out", type=Path, default=Path("dist-heights"),
+                    help="directory for the combined file and the *_heights_diag.npz (%(default)s)")
     args = ap.parse_args()
+    out = args.out / args.file.name
+    if out.resolve() == args.file.resolve():
+        ap.error("--out would overwrite --file; give another directory")
     table = json.loads((HERE / "rws_tide.json").read_text())
     surface = msl_lat_surface.read(ROOT / "datums" / "msl-lat.gz")[1]
     rec = Record(args.data, args.start)
@@ -438,7 +450,6 @@ def main():
     b = build(args.region, rec, table, surface)
     doc = document(args.region, b, rec, table["year"])
     args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / args.file.name
     height_grid.add_to_file(args.file, doc, out)
     np.savez_compressed(args.out / f"{args.region}_heights_diag.npz", i=b["i"], j=b["j"], h0=b["h0"],
                         names=b["names"], comp=b["comp"], minutes=rec.minutes[[0, -1]],

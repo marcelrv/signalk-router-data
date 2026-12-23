@@ -192,3 +192,10 @@ def test_index_reports_the_error_and_keeps_the_source():
     accepted, errors = generate_index.accept_fragments([source], "utcef_regions.py")
     assert len(accepted) == 1 and "contents_error" not in accepted[0]
     assert errors == ["utcef_regions.py: x.utcef: height grid: bad"]
+
+
+def test_the_region_files_go_into_the_index(capsys):
+    """What the index workflow does on main, before the merge: one bad file stops the index."""
+    utcef_regions.main()
+    accepted, errors = generate_index.accept_fragments(json.loads(capsys.readouterr().out), "utcef_regions.py")
+    assert errors == [] and len(accepted) > 0
