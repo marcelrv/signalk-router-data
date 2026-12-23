@@ -138,12 +138,13 @@ A declared member that is missing or invalid (including a wrong size or `sha256`
 The following conventions apply to **all** harmonic prediction methods (§5.2, §5.3, §5.4) and MUST be honored by consuming engines. Ignoring them produces predictions shifted by hours.
 
 *   **Time base:** The astronomical time argument $t$ (every $\omega_i t$ term) is evaluated strictly in **Coordinated Universal Time (UTC)**, as elapsed decimal hours from the astronomical epoch. Local or zone time is never used in the harmonic sum.
+    *   **Clarification (`1.2.0`, no change of meaning):** in the formulas below, $V_0(i)$ is the argument at the epoch from which $t$ counts, so $V_0(i) + \omega_i t$ is the argument at the prediction instant. The expressions in $T$, $s$, $h$ and $p$ in this section, evaluated at the prediction instant, already give that sum: an engine that uses them MUST NOT add $\omega_i t$ again.
 *   **Phase lags:** All phase values (`phase_g`, `u_phase_g`, `v_phase_g`) are **Greenwich phase lags** ($g$) — referenced to the Greenwich meridian — in degrees, `0°`–`360°` (in a height grid: in the unit of `units.phase`). They are *not* local (station-meridian) phase lags. This matches modern global models such as FES2014.
 *   **Constituent catalog:** Constituent names (`M2`, `S2`, `K1`, …), their angular frequencies (speeds $\omega_i$), and the astronomical nodal corrections ($f_i$, $V_0(i) + u_i$) conform to the **IHO Standard List of Tidal Constituents** (IHO SP-13; Schureman, *Manual of Harmonic Analysis and Prediction of Tides*, 1958). These are derived internally by the engine and are **not** stored in the file.
     *   **Clarification (`1.2.0`, no change of meaning):** $f_i$ and $u_i$ are evaluated at the prediction instant, not as one value per year. Schureman's hour angle is $T = 15° \cdot \text{UT} + 180°$, so a constituent with an odd multiple of $T$ (e.g. S1, M3) carries an extra 180° when the engine counts $15° \cdot \text{UT}$ from midnight. L2 uses Schureman's $1/R_a$ and $R$, which depend on the lunar perigee: $f(L2) = f(M2) / R_a$ and $u(L2) = u(M2) - R$. Constants fitted with another nodal convention (e.g. Foreman's satellite corrections, as in UTide) do not conform for the constituents where the two differ, notably Q1, MU2, 2N2 and S1.
     *   **Added names (`1.2.0`):** engines that read height grids (§5.4) MUST know these five constituents, which the FES tide atlases use. Producers SHOULD NOT use them in currents features, because `1.0`/`1.1` engines skip names they do not know. $T$, $s$, $h$, $p$ are Schureman's hour angle and mean longitudes; $f$ and $u$ are built from those of M2, K2 and Mf.
 
-        | Name | $V_0$ | $f$ | $u$ |
+        | Name | $V_0 + \omega t$ | $f$ | $u$ |
         | :--- | :--- | :--- | :--- |
         | `EPS2` | $2T - 5s + 4h + p$ | $f(M2)$ | $u(M2)$ |
         | `MKS2` | $2T - 2s + 4h$ | $f(M2) f(K2)$ | $u(M2) + u(K2)$ |
