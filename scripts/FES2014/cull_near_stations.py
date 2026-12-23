@@ -29,6 +29,7 @@ Idempotent: culled files record what was applied in `metadata.culling`
 (non-normative, ignored by engines) and are re-culled from their remaining
 features on re-run. IMPORTANT: regenerating FES or NOAA files from scratch
 resurrects the culled points — re-run this script afterwards.
+`fes_to_utcef.py --refresh` recomputes the FES constants without resurrecting them.
 
 Usage:
   python3 cull_near_stations.py [--regions-dir ../../regions] [--near noaa]

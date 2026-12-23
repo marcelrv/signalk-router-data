@@ -161,8 +161,8 @@ def run_fes_conversion(config_path, fes_dir, merged_regions, basin_mapping, regi
             else:
                 fail_count += 1
                 print(f"  ✗ {rid:35s} failed")
-                if result.stderr:
-                    print(f"    Error: {result.stderr[:100]}")
+                if result.stderr.strip():
+                    print(f"    Error: {result.stderr.strip().splitlines()[-1][:300]}")
         except Exception as e:
             fail_count += 1
             print(f"  ✗ {rid:35s} error: {e}")

@@ -7,6 +7,15 @@
 FES2014 to UTCEF (Unified Tidal and Current Exchange Format) Converter
 Generates regional oceanographic databases as `.utcef` files — each a standard
 ZIP archive (like .apk/.docx) holding a single `<region>.json` payload member.
+
+FES gives each constituent as an amplitude and a Greenwich phase lag. Between
+grid nodes they are interpolated together, as the complex number
+amplitude * exp(-i * phase): averaging phases as plain numbers turns 359° and 1°
+into 180°. Next to land the usual bilinear weights of the water corners are
+used, scaled up to add to 1.
+
+`--refresh` recomputes the constants of existing files and keeps their features,
+ids and other metadata, so points removed by cull_near_stations.py stay removed.
 """
 
 import os
@@ -69,64 +78,104 @@ def build_grid_descriptor(stations, current_grids):
         "ny": nrows + 1,
     }
 
-def bilinear_interpolate(lon, lat, grid_lon, grid_lat, data):
-    """Performs standard bilinear interpolation over a 2D regular NetCDF grid."""
-    grid_min_lon = np.min(grid_lon)
-    if grid_min_lon >= 0 and lon < 0:
-        lon += 360.0
-    elif grid_min_lon < 0 and lon > 180.0:
-        lon -= 360.0
 
-    idx_lon = np.searchsorted(grid_lon, lon) - 1
-    idx_lat = np.searchsorted(grid_lat, lat) - 1
+def to_complex(amp, phase_deg):
+    """amplitude * exp(-i * phase) as a complex array, NaN where either is masked."""
+    a = np.ma.filled(np.ma.asarray(amp).astype(np.float64), np.nan)
+    g = np.ma.filled(np.ma.asarray(phase_deg).astype(np.float64), np.nan)
+    return a * np.exp(-1j * np.radians(g))
 
-    if idx_lon < 0 or idx_lon >= len(grid_lon) - 1 or idx_lat < 0 or idx_lat >= len(grid_lat) - 1:
-        closest_lon = np.argmin(np.abs(grid_lon - lon))
-        closest_lat = np.argmin(np.abs(grid_lat - lat))
-        val = data[closest_lat, closest_lon]
-        return float(val) if not np.ma.is_masked(val) else 0.0
 
-    x0, x1 = grid_lon[idx_lon], grid_lon[idx_lon + 1]
-    y0, y1 = grid_lat[idx_lat], grid_lat[idx_lat + 1]
+def to_amp_phase(z):
+    """(amplitude, Greenwich phase lag in 0..360°) of complex constants."""
+    return np.abs(z), np.degrees(-np.angle(z)) % 360.0
 
-    q00 = data[idx_lat, idx_lon]
-    q10 = data[idx_lat, idx_lon + 1]
-    q01 = data[idx_lat + 1, idx_lon]
-    q11 = data[idx_lat + 1, idx_lon + 1]
 
-    corners = [q00, q10, q01, q11]
-    if any(np.ma.is_masked(c) for c in corners):
-        unmasked = [float(c) for c in corners if not np.ma.is_masked(c)]
-        return sum(unmasked) / len(unmasked) if unmasked else 0.0
+def bilinear_interpolate(lon, lat, grid_lon, grid_lat, z):
+    """Bilinear interpolation of complex constants `z` (lat, lon; NaN on land).
 
-    denom = (x1 - x0) * (y1 - y0)
-    wa = (x1 - lon) * (y1 - lat) / denom
-    wb = (lon - x0) * (y1 - lat) / denom
-    wc = (x1 - lon) * (lat - y0) / denom
-    wd = (lon - x0) * (lat - y0) / denom
+    `grid_lon` and `grid_lat` ascend; `lon` may be in any 360° range. Corners
+    without data are left out and the weights of the others scaled to add to 1,
+    so a position on a water node gets exactly that node's value. Returns NaN
+    where no corner with a weight has data. Raises ValueError outside the grid.
+    """
+    lon = np.atleast_1d(np.asarray(lon, dtype=np.float64))
+    lat = np.atleast_1d(np.asarray(lat, dtype=np.float64))
+    grid_lon = np.asarray(grid_lon, dtype=np.float64)
+    grid_lat = np.asarray(grid_lat, dtype=np.float64)
+    eps = 1e-9  # float noise only, far below the grid step
+    lon = grid_lon[0] + np.mod(lon - grid_lon[0] + eps, 360.0) - eps
+    if (lon.max() > grid_lon[-1] + eps or lat.min() < grid_lat[0] - eps
+            or lat.max() > grid_lat[-1] + eps):
+        raise ValueError("position outside the FES grid window")
 
-    return float(wa * q00 + wb * q10 + wc * q01 + wd * q11)
+    i = np.clip(np.searchsorted(grid_lon, lon, side="right") - 1, 0, len(grid_lon) - 2)
+    j = np.clip(np.searchsorted(grid_lat, lat, side="right") - 1, 0, len(grid_lat) - 2)
+    wx = np.clip((lon - grid_lon[i]) / (grid_lon[i + 1] - grid_lon[i]), 0.0, 1.0)
+    wy = np.clip((lat - grid_lat[j]) / (grid_lat[j + 1] - grid_lat[j]), 0.0, 1.0)
+
+    total = np.zeros(lon.shape, dtype=np.complex128)
+    weight = np.zeros(lon.shape)
+    for dj, di, w in ((0, 0, (1 - wx) * (1 - wy)), (0, 1, wx * (1 - wy)),
+                      (1, 0, (1 - wx) * wy), (1, 1, wx * wy)):
+        corner = z[j + dj, i + di]
+        ok = np.isfinite(corner) & (w > 1e-6)
+        total[ok] += corner[ok] * w[ok]
+        weight[ok] += w[ok]
+    out = np.full(lon.shape, np.nan, dtype=np.complex128)
+    has = weight > 0
+    out[has] = total[has] / weight[has]
+    return out
+
+
+def grid_window(nc, lon_min, lat_min, lon_max, lat_max):
+    """(columns, row slice, lon, lat) of the FES nodes around a box.
+
+    Columns wrap around the globe, and the returned longitudes ascend without a
+    jump, so a box may touch or cross 0° or 180°.
+    """
+    glon = np.asarray(nc.variables["lon" if "lon" in nc.variables else "longitude"][:], dtype=np.float64)
+    glat = np.asarray(nc.variables["lat" if "lat" in nc.variables else "latitude"][:], dtype=np.float64)
+    step = glon[1] - glon[0]
+    n = len(glon)
+    if step <= 0 or not np.allclose(np.diff(glon), step, atol=1e-6) or abs(n * step - 360.0) > step / 2:
+        raise ValueError("FES longitudes are not a regular global grid")
+    eps = 5e-10  # float noise only; below the tolerance of bilinear_interpolate
+    i0 = math.floor((lon_min + eps - glon[0]) / step)
+    i1 = math.ceil((lon_max - eps - glon[0]) / step)
+    # At most the whole globe, with the first column repeated to close the circle.
+    index = np.arange(i0, max(i1, i0 + 1) + 1)[:n + 1]
+    j0 = max(int(np.searchsorted(glat, lat_min + eps, side="right")) - 1, 0)
+    j1 = min(int(np.searchsorted(glat, lat_max - eps)), len(glat) - 1)
+    if j1 <= j0:
+        j0, j1 = (j0, j0 + 1) if j0 + 1 < len(glat) else (j0 - 1, j0)
+    return index % n, slice(j0, j1 + 1), glon[0] + index * step, glat[j0:j1 + 1]
+
+
+def read_window(nc, cols, rows, amp_var, phase_var):
+    """Complex constants of a window: read the latitude slab, then pick columns."""
+    return to_complex(nc.variables[amp_var][rows, :][:, cols],
+                      nc.variables[phase_var][rows, :][:, cols])
 
 
 def extract_from_netcdf(nc_path, lat, lon, amp_var="amplitude", phase_var="phase"):
-    """Helper to load a NetCDF variable and interpolate at lat, lon."""
+    """(amplitude, phase in 0..360°) of one FES file at lat, lon."""
     if not os.path.exists(nc_path):
         raise FileNotFoundError(f"Missing FES2014 file: {nc_path}")
 
     with Dataset(nc_path, "r") as nc:
-        lon_name = "lon" if "lon" in nc.variables else "longitude"
-        lat_name = "lat" if "lat" in nc.variables else "latitude"
+        cols, rows, wlon, wlat = grid_window(nc, lon, lat, lon, lat)
+        z = bilinear_interpolate(lon, lat, wlon, wlat,
+                                 read_window(nc, cols, rows, amp_var, phase_var))[0]
+    if not np.isfinite(z):
+        raise ValueError(f"no FES2014 data around {lat}, {lon} in {os.path.basename(nc_path)}")
+    amp, phase = to_amp_phase(z)
+    return float(amp), float(phase)
 
-        grid_lon = nc.variables[lon_name][:]
-        grid_lat = nc.variables[lat_name][:]
 
-        amp_data = nc.variables[amp_var][:]
-        phase_data = nc.variables[phase_var][:]
-
-        amp = bilinear_interpolate(lon, lat, grid_lon, grid_lat, amp_data)
-        phase = bilinear_interpolate(lon, lat, grid_lon, grid_lat, phase_data)
-
-        return amp, phase
+def rounded_phase(phase):
+    """Phase to 0.01°, in 0..360 (never 360)."""
+    return round(float(phase), 2) % 360.0
 
 
 # FES2014 distributions differ in how the sub-datasets are named on disk: the
@@ -157,9 +206,6 @@ class RegionCurrentSampler:
     file), then interpolates any number of points cheaply — essential for dense
     grids, where re-reading the full global FES grids per point would be
     hopelessly slow.
-
-    Longitudes are handled in a Greenwich-centred (-180..180) frame so regions
-    straddling the 0° meridian (e.g. the English Channel) stay contiguous.
     """
 
     def __init__(self, fes_root_dir, bbox, constituents, margin=0.5):
@@ -170,55 +216,52 @@ class RegionCurrentSampler:
         self.sub_lon = None
         self.sub_lat = None
         self.mask = None  # native land/no-data mask (True = land/masked)
-        i0 = i1 = None
-        col = None
+        cols = rows = None
 
         for con in constituents:
             u_file = os.path.join(u_dir, f"{con}.nc")
             v_file = os.path.join(v_dir, f"{con}.nc")
-            if not (os.path.exists(u_file) and os.path.exists(v_file)):
-                print(f"  [Warning] Missing current file for '{con}'; skipping constituent.")
-                continue
+            for path in (u_file, v_file):
+                if not os.path.exists(path):
+                    raise FileNotFoundError(f"Missing FES2014 file: {path}")
             with Dataset(u_file) as ncu, Dataset(v_file) as ncv:
                 if self.sub_lon is None:
-                    glon = ncu.variables["lon"][:]
-                    glat = ncu.variables["lat"][:]
-                    lon_r = np.where(glon > 180.0, glon - 360.0, glon)
-                    mlon = (lon_r >= lon_min - margin) & (lon_r <= lon_max + margin)
-                    idx_lon = np.where(mlon)[0]
-                    idx_lon = idx_lon[np.argsort(lon_r[idx_lon])]  # monotonic ascending
-                    mlat = (glat >= lat_min - margin) & (glat <= lat_max + margin)
-                    idx_lat = np.where(mlat)[0]
-                    i0, i1 = int(idx_lat.min()), int(idx_lat.max()) + 1
-                    col = idx_lon
-                    self.sub_lon = lon_r[idx_lon]
-                    self.sub_lat = glat[i0:i1]
-                # Read the (contiguous) latitude slab, then subselect columns.
-                Ua = ncu.variables["Ua"][i0:i1, :][:, col]
-                Ug = ncu.variables["Ug"][i0:i1, :][:, col]
-                Va = ncv.variables["Va"][i0:i1, :][:, col]
-                Vg = ncv.variables["Vg"][i0:i1, :][:, col]
+                    cols, rows, self.sub_lon, self.sub_lat = grid_window(
+                        ncu, lon_min - margin, lat_min - margin, lon_max + margin, lat_max + margin)
+                zu = read_window(ncu, cols, rows, "Ua", "Ug")
+                zv = read_window(ncv, cols, rows, "Va", "Vg")
             # All velocity constituents share the model's land mask; capture it
             # once (from the first constituent) to gate station placement.
             if self.mask is None:
-                self.mask = np.ma.getmaskarray(Ua).copy()
-            self.grids[con.upper()] = (Ua, Ug, Va, Vg)
+                self.mask = ~np.isfinite(zu)
+            self.grids[con.upper()] = (zu, zv)
+
+    def sample_many(self, lats, lons):
+        """One UTCEF `harmonic_constituents` dict (m/s, Greenwich phase) per position."""
+        out = [{} for _ in lats]
+        if not out:
+            return out
+        for con, components in self.grids.items():
+            columns = []
+            for z in components:
+                values = bilinear_interpolate(lons, lats, self.sub_lon, self.sub_lat, z)
+                bad = np.flatnonzero(~np.isfinite(values))
+                if len(bad):
+                    raise ValueError(f"no FES2014 current around {lats[bad[0]]}, {lons[bad[0]]} "
+                                     f"({len(bad)} position(s), {con})")
+                columns += [c.tolist() for c in to_amp_phase(values)]
+            for hc, ua, ug, va, vg in zip(out, *columns):
+                hc[con] = {
+                    "u_amplitude": round(ua / 100.0, 5),  # cm/s -> m/s
+                    "u_phase_g": rounded_phase(ug),
+                    "v_amplitude": round(va / 100.0, 5),
+                    "v_phase_g": rounded_phase(vg),
+                }
+        return out
 
     def sample(self, lat, lon):
-        """Return a UTCEF `harmonic_constituents` dict (m/s, Greenwich phase) at lat/lon."""
-        hc = {}
-        for con, (Ua, Ug, Va, Vg) in self.grids.items():
-            ua = bilinear_interpolate(lon, lat, self.sub_lon, self.sub_lat, Ua)
-            ug = bilinear_interpolate(lon, lat, self.sub_lon, self.sub_lat, Ug)
-            va = bilinear_interpolate(lon, lat, self.sub_lon, self.sub_lat, Va)
-            vg = bilinear_interpolate(lon, lat, self.sub_lon, self.sub_lat, Vg)
-            hc[con] = {
-                "u_amplitude": round(ua / 100.0, 5),  # cm/s -> m/s
-                "u_phase_g": round(ug, 2),
-                "v_amplitude": round(va / 100.0, 5),
-                "v_phase_g": round(vg, 2),
-            }
-        return hc
+        """The `harmonic_constituents` dict at one position."""
+        return self.sample_many([lat], [lon])[0]
 
     def is_water(self, lat, lon):
         """True only where FES2014 actually has a current cell (the nearest
@@ -227,6 +270,7 @@ class RegionCurrentSampler:
         the bilinear values that otherwise leak a few km onto the coast."""
         if self.mask is None or self.sub_lon is None:
             return False
+        lon = self.sub_lon[0] + (lon - self.sub_lon[0]) % 360.0
         j = int(np.abs(self.sub_lat - lat).argmin())
         i = int(np.abs(self.sub_lon - lon).argmin())
         return not bool(self.mask[j, i])
@@ -269,8 +313,9 @@ def simulate_relative_table(station_lat, station_lon, ref_port_lat, ref_port_lon
         t_m2_spring = (ref_m2_phase / omega_m2) + hour
         t_s2_spring = (ref_s2_phase / omega_s2) + hour
 
+        # Neaps: S2 in opposition to M2 at the port's high water.
         t_m2_neap = t_m2_spring
-        t_s2_neap = ((ref_s2_phase + 90.0) / omega_s2) + hour
+        t_s2_neap = ((ref_s2_phase + 180.0) / omega_s2) + hour
 
         u_spring = (u_m2_amp * math.cos(math.radians(omega_m2 * t_m2_spring - u_m2_phase)) +
                     u_s2_amp * math.cos(math.radians(omega_s2 * t_s2_spring - u_s2_phase)))
@@ -296,9 +341,98 @@ def simulate_relative_table(station_lat, station_lon, ref_port_lat, ref_port_lon
     return stream_table
 
 
+# Attribution required by section 3.1 of the AVISO License. It is not CC-BY 4.0.
+LICENSE_METADATA = {
+    "license": "AVISO License",
+    "license_url": "https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso.pdf",
+    "citation_required": (
+        "FES2014 was produced by Noveltis, Legos and CLS and distributed by Aviso+, with support from "
+        "Cnes (https://www.aviso.altimetry.fr/). Licensor: CNES. Modified: FES2014a tide currents and "
+        "FES2014b tide elevations, interpolated to the positions in this file and converted to UTCEF. "
+        "Lyard et al. (2021), https://doi.org/10.5194/os-17-615-2021"),
+}
+
+CONSTITUENTS = ["m2", "s2", "n2", "k2", "k1", "o1", "p1", "q1"]
+
+
+def height_constituents(fes_root_dir, lat, lon):
+    """UTCEF `harmonic_constituents` (m, Greenwich phase) of a height station."""
+    elevation_dir = fes_subdir(fes_root_dir, "height")
+    out = {}
+    for con in CONSTITUENTS:
+        # FES2014 ocean_tide amplitude is in cm; UTCEF data_unit_height is
+        # meters. Phase is a Greenwich phase lag in degrees (UTCEF spec §5.0).
+        amp, phase = extract_from_netcdf(os.path.join(elevation_dir, f"{con}.nc"), lat, lon)
+        out[con.upper()] = {"amplitude": round(amp / 100.0, 5), "phase_g": rounded_phase(phase)}
+    return out
+
+
+def refresh_file(path, fes_root_dir, now=None):
+    """Recompute every FES2014 constant in an existing `.utcef` file, in place.
+
+    Features, ids, coordinates and all other metadata stay as they are; only
+    `dataset_version`, `last_updated` and LICENSE_METADATA change. Returns the number of features
+    recomputed (0: the file has none and is left untouched).
+    """
+    with zipfile.ZipFile(path) as zf:
+        members = {n: zf.read(n) for n in zf.namelist()}
+    inner = next(n for n in members if n.endswith(".json"))
+    text = members[inner].decode("utf-8")
+    payload = json.loads(text)
+    meta = payload["metadata"]
+    if (meta.get("catalog") or {}).get("source", "fes2014") != "fes2014" or "FES2014" not in meta.get("description", ""):
+        raise ValueError(f"{path}: not a FES2014 file")
+    features = payload["dataset"]["features"]
+    position = {f["id"]: f["geometry"]["coordinates"][:2] for f in features}
+    if len(position) != len(features):
+        raise ValueError(f"{path}: duplicate feature ids")
+
+    currents = []
+    count = 0
+    for f in features:
+        props = f["properties"]
+        lon, lat = position[f["id"]]
+        method = props["prediction_method"]
+        if method == "harmonic_constituents_currents":
+            currents.append(f)
+        elif method == "harmonic_constituents_heights":
+            props["harmonic_constituents"] = height_constituents(fes_root_dir, lat, lon)
+        elif method == "relative_time_offset":
+            ref_lon, ref_lat = position[props["reference_port"]]
+            props["tidal_stream_table"] = simulate_relative_table(lat, lon, ref_lat, ref_lon, fes_root_dir)
+        else:
+            raise ValueError(f"{path}: {f['id']}: unknown prediction_method {method!r}")
+        count += 1
+    if currents:
+        lons, lats = zip(*(position[f["id"]] for f in currents))
+        sampler = RegionCurrentSampler(
+            fes_root_dir, [min(lons), min(lats), max(lons), max(lats)], CONSTITUENTS)
+        for f, hc in zip(currents, sampler.sample_many(lats, lons)):
+            f["properties"]["harmonic_constituents"] = hc
+    if not count:
+        return 0
+
+    now = now or datetime.now(timezone.utc)
+    meta.update(LICENSE_METADATA)
+    meta["dataset_version"] = now.strftime("%Y.%m.%d")
+    meta["last_updated"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Same indentation as the file had ('{\n "meta...' or '{\n  "meta...').
+    indent = len(text) - len(text[1:].lstrip()) - 2 if text.startswith("{\n") else None
+    members[inner] = json.dumps(payload, indent=indent, ensure_ascii=False).encode("utf-8")
+    tmp = path + ".tmp"
+    try:
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for name, data in members.items():
+                zf.writestr(name, data)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return count
+
+
 def build_region(region_id, config, fes_root_dir, output_dir):
     """Extracts and builds a single regional dataset and saves it to a .utcef.gz file."""
-    constituents = ["m2", "s2", "n2", "k2", "k1", "o1", "p1", "q1"]
     features = []
 
     stations = config.get("stations", [])
@@ -313,7 +447,15 @@ def build_region(region_id, config, fes_root_dir, output_dir):
     def get_sampler():
         nonlocal current_sampler
         if current_sampler is None:
-            current_sampler = RegionCurrentSampler(fes_root_dir, config["bbox"], constituents)
+            # The box plus every grid and station, which may reach outside it.
+            lon0, lat0, lon1, lat1 = config["bbox"]
+            lons = [lon0, lon1] + [s["lon"] for s in stations]
+            lats = [lat0, lat1] + [s["lat"] for s in stations]
+            for g in current_grids:
+                lons += [float(g["lon_min"]), float(g["lon_max"])]
+                lats += [float(g["lat_min"]), float(g["lat_max"])]
+            current_sampler = RegionCurrentSampler(
+                fes_root_dir, [min(lons), min(lats), max(lons), max(lats)], CONSTITUENTS)
         return current_sampler
 
     print(f"Processing region '{region_id}' ({len(stations)} named station(s), "
@@ -339,22 +481,7 @@ def build_region(region_id, config, fes_root_dir, output_dir):
             if station.get("chart_datum_note"):
                 properties["chart_datum_note"] = station["chart_datum_note"]
             properties["mean_sea_level"] = station.get("mean_sea_level", 0.0)
-            properties["harmonic_constituents"] = {}
-
-            elevation_dir = fes_subdir(fes_root_dir, "height")
-            for con in constituents:
-                try:
-                    nc_file = os.path.join(elevation_dir, f"{con}.nc")
-                    amp, phase = extract_from_netcdf(nc_file, lat, lon)
-                    # FES2014 ocean_tide amplitude is in cm; UTCEF data_unit_height
-                    # is meters, so convert cm -> m. Phase is a Greenwich phase lag
-                    # in degrees (UTCEF spec §5.0), passed through unchanged.
-                    properties["harmonic_constituents"][con.upper()] = {
-                        "amplitude": round(amp / 100.0, 5),
-                        "phase_g": round(phase, 2)
-                    }
-                except Exception as e:
-                    print(f"  [Warning] Height {con} failed for {station_id}: {e}")
+            properties["harmonic_constituents"] = height_constituents(fes_root_dir, lat, lon)
 
         elif method == "harmonic_constituents_currents":
             properties["data_unit_speed"] = "meters_per_second"
@@ -368,18 +495,12 @@ def build_region(region_id, config, fes_root_dir, output_dir):
             properties["data_unit_speed"] = "knots"
             properties["interpolation"] = {"method": "linear_range_ratio"}
             
-            ref_lat, ref_lon = port_coords.get(ref_port_id, (None, None))
-            if ref_lat is None:
-                print(f"  [Error] Missing ref port coordinates for {station_id}")
-                continue
-
-            try:
-                properties["tidal_stream_table"] = simulate_relative_table(
-                    lat, lon, ref_lat, ref_lon, fes_root_dir
-                )
-            except Exception as e:
-                print(f"  [Error] Failed to calculate stream table for {station_id}: {e}")
-                continue
+            if ref_port_id not in port_coords:
+                raise ValueError(f"{station_id}: unknown reference_port {ref_port_id!r}")
+            ref_lat, ref_lon = port_coords[ref_port_id]
+            properties["tidal_stream_table"] = simulate_relative_table(
+                lat, lon, ref_lat, ref_lon, fes_root_dir
+            )
 
         feature = {
             "type": "Feature",
@@ -411,6 +532,7 @@ def build_region(region_id, config, fes_root_dir, output_dir):
         # Iterate on an integer lattice to avoid floating-point drift.
         nrows = int(round((lat1 - lat0) / step))
         ncols = int(round((lon1 - lon0) / step))
+        nodes = []
         for r in range(nrows + 1):
             glat = round(lat0 + r * step, 4)
             for c in range(ncols + 1):
@@ -423,20 +545,23 @@ def build_region(region_id, config, fes_root_dir, output_dir):
                     skipped_dup += 1
                     continue
                 grid_seen.add(key)
-                node_id = f"{prefix}_{glat:.3f}_{glon:.3f}".replace("-", "m").replace(".", "p")
-                features.append({
-                    "type": "Feature",
-                    "id": node_id,
-                    "geometry": {"type": "Point", "coordinates": [glon, glat]},
-                    "properties": {
-                        "station_name": f"{prefix} grid {glat:.3f},{glon:.3f}",
-                        "prediction_method": "harmonic_constituents_currents",
-                        "data_unit_speed": "meters_per_second",
-                        "mean_offset": {"u_residual": 0.0, "v_residual": 0.0},
-                        "harmonic_constituents": sampler.sample(glat, glon),
-                    },
-                })
+                nodes.append((glat, glon))
                 made += 1
+        constants = sampler.sample_many(*zip(*nodes)) if nodes else []
+        for (glat, glon), hc in zip(nodes, constants):
+            node_id = f"{prefix}_{glat:.3f}_{glon:.3f}".replace("-", "m").replace(".", "p")
+            features.append({
+                "type": "Feature",
+                "id": node_id,
+                "geometry": {"type": "Point", "coordinates": [glon, glat]},
+                "properties": {
+                    "station_name": f"{prefix} grid {glat:.3f},{glon:.3f}",
+                    "prediction_method": "harmonic_constituents_currents",
+                    "data_unit_speed": "meters_per_second",
+                    "mean_offset": {"u_residual": 0.0, "v_residual": 0.0},
+                    "harmonic_constituents": hc,
+                },
+            })
         print(f"  [Grid '{prefix}' step {step}°] {made} water node(s) added, "
               f"{skipped_land} land skipped, {skipped_dup} dup skipped.")
 
@@ -451,9 +576,7 @@ def build_region(region_id, config, fes_root_dir, output_dir):
             "bbox": config["bbox"]
         },
         "copyright": "Underlying FES2014 data: Copyright © 2014-ongoing Legos/Noveltis/Cnes/CLS. Derived database packaging: see repository license.",
-        "license": "AVISO+ License Agreement (Scientific and Non-Commercial redistributions)",
-        "license_url": "https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso.pdf",
-        "citation_required": "FES2014 was produced by Noveltis, Legos and CLS and distributed by Aviso+, with support from Cnes (https://www.aviso.altimetry.fr/)",
+        **LICENSE_METADATA,
         "data_sources": [
             {"name": "AVISO+ Altimetry Portal", "url": "https://www.aviso.altimetry.fr/", "role": "Distributor"},
             {"name": "LEGOS / Laboratoire d'Etudes en Géophysique et Océanographie Spatiales", "role": "Model Developer"}
@@ -484,13 +607,21 @@ def build_region(region_id, config, fes_root_dir, output_dir):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="FES2014 to UTCEF Regional Gzip Converter.")
+    parser = argparse.ArgumentParser(description="Build regional .utcef files from FES2014, or refresh the constants of existing ones.")
     parser.add_argument("--fes-dir", default="./tide_models/fes2014", help="Path to raw FES2014 NetCDF folder root.")
     parser.add_argument("--config", default="./regions_config.json", help="Path to regional JSON configuration file.")
     parser.add_argument("--output-dir", default="./dist", help="Directory where processed .utcef.gz files will be saved.")
     parser.add_argument("--region", default="all", help="Region ID to build (e.g. 'north_sea', 'english_channel') or 'all'.")
 
+    parser.add_argument("--refresh", nargs="+", metavar="FILE",
+                        help="Recompute the constants of these existing .utcef files in place, then stop.")
+
     args = parser.parse_args()
+
+    if args.refresh:
+        for path in args.refresh:
+            print(f"  {path}: {refresh_file(path, args.fes_dir)} feature(s) recomputed", flush=True)
+        return
 
     # Load configuration
     if not os.path.exists(args.config):
