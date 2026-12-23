@@ -113,8 +113,9 @@ def freq_cph(name):
 # ── record ──────────────────────────────────────────────────────────────────
 
 class Record:
-    def __init__(self, data_dir: Path):
-        self.files = sorted(data_dir.glob("*/dcsm100m_nl_*.nc"))
+    def __init__(self, data_dir: Path, start=""):
+        """start: first day to use, YYYYMMDD."""
+        self.files = [f for f in sorted(data_dir.glob("*/dcsm100m_nl_*.nc")) if f.stem[-8:] >= start]
         if not self.files:
             sys.exit(f"no daily files under {data_dir}")
         with netCDF4.Dataset(data_dir / "grid.nc") as g:

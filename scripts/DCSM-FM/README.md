@@ -18,6 +18,9 @@ at the 28-day rebuild of Dec 2026.
 | `validate_utcef.py` + `plugin_predict.mjs` | Runs the signalk-tidal-currents plugin's own `utcefSampleAt` on the output and compares with the raw model series |
 | `check_plugin_parity.py` | Release gate: the plugin must reproduce the exported constituents within 5 mm/s. (Constituents below 2 mm/s are not exported; together they can reach ~2 cm/s at a few stations.) Checks the file's constants against the coefficients saved with the build, the plugin against the build's design matrix over the fitted record, and against today's code over five years. Also for the NorKyst file |
 | `astro_compare.py` | Compares UTCEF (through the plugin) with the tide-only DCSM-FM run (Matroos maps1d `dcsm_fm100m_astro`, no weather) at its ~270 named stations in the Wadden and Delta — the cleanest check of the fit |
+| `dcsm_heights.py` | Tide heights above LAT on a 500 m grid, added to a currents file as an extra member (see [Tide heights](#tide-heights)) |
+| `rws_gauges.py` → `rws_tide.json` | Rijkswaterstaat's own astronomical tide at 27 gauges, reduced to constants |
+| `validate_heights.py` | Release gate for a file with heights |
 
 ```bash
 .venv/bin/python scripts/DCSM-FM/dcsm_to_utcef.py --routing nl-routing.sqlite --out dist
@@ -50,6 +53,49 @@ distance to it, exceeds the cell's class tolerance:
 
 In fast channels neighbouring 200 m cells differ by ~0.065 m/s RMS (median),
 so tolerances below that turn every cell into a point. Default scale 2.5.
+
+## Tide heights
+
+UTCEF 1.2.0 height grid (`specs/utcef-specification.md`, 5.4) from the water level in the same record.
+No published file has one yet. `dcsm_to_utcef.py` writes files without heights, so add them after it:
+
+```bash
+.venv/bin/python scripts/DCSM-FM/dcsm_heights.py --file dist/wadden_dcsm_hd.utcef --region wadden --out dist-heights
+.venv/bin/python scripts/DCSM-FM/validate_heights.py dist-heights/wadden_dcsm_hd.utcef \
+    --fit dist-heights/wadden_heights_diag.npz --plugin-dist $DIST --currents dist/wadden_dcsm_hd.utcef --rws-cache rws-cache
+```
+
+`rws_gauges.py --year 2026 --cache rws-cache` downloads the gauge series (15 MB per gauge) and rewrites
+`rws_tide.json`; it is only needed for the gauge comparison or a new year.
+
+- **Record.** The model got another land mask on 26 Nov 2026: some harbours and canals have water only since
+  then, others only before. The build starts there (`--from`). With 28 days L2 and MU2 cannot be
+  fitted and the gate fails; about 40 days should do, but no build from 26 Nov is that long yet.
+- **Mean level and season.** Rijkswaterstaat's astronomical tide stands 0.15 m (Delta) to 0.2 m (Wadden)
+  higher in November than in May. A mean taken from a record of some weeks would carry that into every
+  other month, so the mean level is that of a full year at the gauges, and the yearly term SA is added from
+  them. The error of the mean level at a gauge that is left out is about 0.05 m.
+- **Flats.** On many flats the model keeps a layer of water, so the cell never reads dry but its low water
+  is cut off at the ground: too small a tide, too high a mean. Such cells, and those that dry, take the tide
+  of the nearest channel and get flag 1. The channel must have the same high water, which keeps the sea tide
+  out of the basins behind the dams, and the same level while the flat is afloat, which keeps the North Sea
+  tide off the Wadden side of the islands. Flats without such a channel within 5 km, or hardly
+  ever afloat, are left out.
+- **Weak places.** In the inner Dollard, between Terschelling and Ameland (5.55°E, 53.3°N) and on the
+  Groningen flats (6.6°E, 53.47°N) the low water given is still too high: most cells there are cut off at the
+  ground, the ones taken for channels too. In a 48-day build the tide at 244 Wadden nodes, 24 of
+  them without the flag, never comes below 0.35 m above LAT. The mean level in the inner Dollard rests on Nieuwe Statenzijl alone, the
+  gauge that fits worst. Near the Haringvliet dam
+  NLLAT2018 itself changes by more than a metre over a few nodes.
+- **NU2, 2N2, K2 and P1** cannot be separated in a short record. They follow N2, S2 and K1 with the median
+  ratio of the gauges. Without NU2 and 2N2 the error over a full year was 0.12 instead of 0.10 m
+  (Wadden) and 0.18 instead of 0.15 m (Delta).
+- **LAT** is NLLAT2018. Nodes outside it (Ems/Dollard east of about 7.22°E, the Belgian Scheldt) are left out.
+- **Accuracy** against Rijkswaterstaat's astronomical tide over all of 2026, median of the gauges, in trial
+  builds of 41 and 48 days to 23 Dec 2026: 0.11 and 0.10 m RMS in the Wadden, 0.15 m in the Delta. Both
+  include days before 26 Nov, and the 41-day Delta build fails the gate at one node. With the 28 days since
+  26 Nov the errors are 0.15 and 0.21 m. The mean level at the gauges is fitted, so it
+  is not a test. The worst gauge is Nieuwe Statenzijl, in the inner Dollard.
 
 ## Notes and pitfalls
 

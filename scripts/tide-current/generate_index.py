@@ -27,6 +27,8 @@ from datum_vocab import DATUM_METHODS, DATUM_TAGS, METHODS_FOR_DATUM  # noqa: E4
 
 # Written to the index and documented in specs/tide-current-catalog.md.
 CATALOG_SCHEMA_VERSION = "1.1.0"
+# Written instead once a utcef source states its contents (spec 3.4).
+CONTENTS_SCHEMA_VERSION = "1.2.0"
 
 WATERLEVEL_TYPE = "grib2-waterlevel"
 SEPARATION_TYPE = "grib2-datum-separation"
@@ -381,6 +383,9 @@ def accept_fragments(parsed, name: str) -> tuple[list[dict], list[str]]:
     items = parsed if isinstance(parsed, list) else [parsed]
     accepted, errors = [], []
     for fragment in items:
+        # A bad height grid costs a utcef source its height fields, not its currents.
+        if isinstance(fragment, dict) and "contents_error" in fragment:
+            errors.append(f"{name}: {fragment.pop('contents_error')}")
         ve = validate_source(fragment, name)
         if ve:
             errors.extend(ve)
@@ -394,8 +399,9 @@ def build_index(fragments: list[dict], now: str) -> tuple[dict, list[str]]:
     sources, errors = check_cross_source(fragments)
     for fragment in sources:
         fragment["update_check"]["last_checked"] = now
+    contents = any("contents" in entry for s in sources for entry in s["files"])
     index = {
-        "catalog_schema_version": CATALOG_SCHEMA_VERSION,
+        "catalog_schema_version": CONTENTS_SCHEMA_VERSION if contents else CATALOG_SCHEMA_VERSION,
         "version": 1,
         "generated": now,
         "source_count": len(sources),
