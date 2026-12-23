@@ -1,7 +1,7 @@
 {
   "catalog_schema_version": "1.1.0",
   "version": 1,
-  "generated": "2026-12-22T19:20:10Z",
+  "generated": "2026-12-23T11:53:28Z",
   "source_count": 103,
   "sources": [
     {
@@ -424,8 +424,8 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z",
-        "latest_cycle": "2026-12-22T00:00:00Z"
+        "last_checked": "2026-12-23T11:53:28Z",
+        "latest_cycle": "2026-12-23T00:00:00Z"
       },
       "files": [
         {
@@ -2758,7 +2758,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -3570,7 +3570,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -4266,7 +4266,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -4845,7 +4845,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -5146,7 +5146,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -5630,7 +5630,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -6316,7 +6316,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -7077,7 +7077,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -7890,7 +7890,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -8748,7 +8748,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -9395,7 +9395,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -10257,7 +10257,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -10510,7 +10510,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -10621,7 +10621,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -10814,7 +10814,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -11116,7 +11116,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -11689,7 +11689,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -12734,7 +12734,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 24,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -13483,7 +13483,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -13586,7 +13586,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -13766,7 +13766,7 @@
       "update_check": {
         "method": "expiry",
         "max_age_hours": 12,
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -13918,13 +13918,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_bahamas_florida.utcef",
-          "sha256": "2dfc01c2edd56a8517084ab71eef5399348a23040e075f7156e116420fa5a2ec",
-          "size_bytes": 1187551
+          "sha256": "4f43f236dcaa9423e95fb2aece30d026ddb6f45f42fc20547f2a335d0bc437e9",
+          "size_bytes": 1185490
         }
       ]
     },
@@ -13981,13 +13981,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_caribbean.utcef",
-          "sha256": "2c943eba9287040fdceed3cf814579d37847f8a9a4808e6eff011bba431ffc12",
-          "size_bytes": 8407552
+          "sha256": "54867ef9788ce5ac95d8dba1deea4a80a622f5a89326aa2b5139cae8095cb24b",
+          "size_bytes": 8399911
         }
       ]
     },
@@ -14044,13 +14044,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_central_caribbean.utcef",
-          "sha256": "d3f3d6494289e9389c03eebb2ec5b02da1298f4cf597002ddca63eef91274bd9",
-          "size_bytes": 333932
+          "sha256": "969c9b5cb1e6c0397acecc1501aefb8e575094b70dd483a9e26ba94d7aff8f64",
+          "size_bytes": 334111
         }
       ]
     },
@@ -14107,13 +14107,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_equatorial_east.utcef",
-          "sha256": "c9e69855320476bc7bd2874d534d1366dc94c42b49070a6c45ddee1dd2481192",
-          "size_bytes": 747611
+          "sha256": "adcce8c0df2898c196f6ab326d60389a7b3073434f6219176edaf8d86ce872ed",
+          "size_bytes": 746769
         }
       ]
     },
@@ -14170,13 +14170,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_equatorial_west.utcef",
-          "sha256": "d3da87e912c8814a0d7d72f21cff607614ddf0ec9c8deb358a0698f07f677cb6",
-          "size_bytes": 564284
+          "sha256": "878a9d686587db060260a501eab42bbbac5d395592cccc74808d74f075ffc36e",
+          "size_bytes": 563342
         }
       ]
     },
@@ -14233,13 +14233,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_gulf_of_mexico.utcef",
-          "sha256": "4f9bf22875043bf855c29c8f898076a30af773e9e80324ed7e3d10e10f2870d8",
-          "size_bytes": 4550604
+          "sha256": "a0cdf78ef2e4412405018fb45acd64c1ea1e065a76d60c665528b7a43b304cac",
+          "size_bytes": 4547641
         }
       ]
     },
@@ -14296,13 +14296,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atc_us_east_coast.utcef",
-          "sha256": "a4b56cc214ef106c6742d1d67d86886db7d6fb2099490503ca87ae6537ad1a1c",
-          "size_bytes": 4080352
+          "sha256": "f4f016841c303f3525bd420a55815030321adce6a7f3313d31a582318739d7e9",
+          "size_bytes": 4075898
         }
       ]
     },
@@ -14359,13 +14359,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_azores_madeira.utcef",
-          "sha256": "d19054c73d4dd76f50e0eb1f6ef31366d4ce123c6b80995c7dc6757d7f669304",
-          "size_bytes": 1153567
+          "sha256": "0b0c508e413cb8c6fabfbe4eecef13b2fcc6f567e19507d9a6d45e21cbb074b5",
+          "size_bytes": 1151920
         }
       ]
     },
@@ -14422,13 +14422,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_bay_of_biscay.utcef",
-          "sha256": "974aa2e5ad8bfa91dec03349b700f961d47e72944c1657911d1f5b1574453592",
-          "size_bytes": 380703
+          "sha256": "85ce2f178ceecbbb041c5898e19024d0e12572f0497674adb67cbf12b3f634a8",
+          "size_bytes": 380259
         }
       ]
     },
@@ -14485,13 +14485,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_british_isles.utcef",
-          "sha256": "a9cce14d6c38f90f8aa8100ed0b85269ef7c00e674ff7459032448a229c401aa",
-          "size_bytes": 1917982
+          "sha256": "d9f73c94249cbb8e44845b9bd9e25f50e2b2eee7617e1c8ca74dc1064c3dcbdd",
+          "size_bytes": 1911085
         }
       ]
     },
@@ -14548,13 +14548,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_canada_east.utcef",
-          "sha256": "81ab1dc78a97f1c90a35a3e4662981a356ab58c94a721fbd738bebc4f4e4ed18",
-          "size_bytes": 1285259
+          "sha256": "410a9ab446699d77c8843a2217fa1d1a46ec89ac11f294e4d72f9f60518a5c3a",
+          "size_bytes": 1285777
         }
       ]
     },
@@ -14611,13 +14611,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_central_east.utcef",
-          "sha256": "d7e023885d69002efdfa88f6035f9f6ba7ea38050d0fe4e8dd13b843cbb36d83",
-          "size_bytes": 449518
+          "sha256": "501e1057fc3bfb863867f7038bcea3dc19688d42246b8f42c83723ac7b4b5bb6",
+          "size_bytes": 448917
         }
       ]
     },
@@ -14674,13 +14674,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_central_west.utcef",
-          "sha256": "df048f682b3b676c513ad7a22126559228f50e32bd6ae7e3a0301fe1b970049c",
-          "size_bytes": 434013
+          "sha256": "423b93ce805b6ad24bcff1352c41a2dd2dcf4605cceb4d6f8e703407fddec99d",
+          "size_bytes": 433310
         }
       ]
     },
@@ -14737,13 +14737,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_iberian_coast.utcef",
-          "sha256": "557759f2c0a5bbe5f22d4b927c26a0d625f4591f636e19eb2315317141b3afab",
-          "size_bytes": 763223
+          "sha256": "f5969c27e9b554ebb53246b98e10802f2333ec830921879546b2d8de3c39aa6d",
+          "size_bytes": 762009
         }
       ]
     },
@@ -14800,13 +14800,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_labrador.utcef",
-          "sha256": "0a4768b91d521b1ec4af80248c3f11f8dbaff892ac7c384085f3eaa521c64f61",
-          "size_bytes": 1683691
+          "sha256": "85b6e84b6893c8a86b62f19b36b5a17b1a8aa684db37d5f50ff63e81d105b7fe",
+          "size_bytes": 1680453
         }
       ]
     },
@@ -14863,13 +14863,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_north_sea.utcef",
-          "sha256": "4a0fb7a9ed695e7213870d177bc4348ba62b9113b3a8a55b9503eb614adeefce",
-          "size_bytes": 2475907
+          "sha256": "b88ab276c22aa8243523661eb313f8f624ca68a712e897889cc671d5a22e85f2",
+          "size_bytes": 2473926
         }
       ]
     },
@@ -14926,13 +14926,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/atn_scandinavia.utcef",
-          "sha256": "b912f74388866621493bdefcad8ce7b1cf1054753eb27fbd23b87e8ed5bc7619",
-          "size_bytes": 1310752
+          "sha256": "9e43c731bf91ae2a5275fbe359bc83ed16aad38d99ab5d937568f97f299f4fd3",
+          "size_bytes": 1310167
         }
       ]
     },
@@ -14989,13 +14989,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_angola_namibia.utcef",
-          "sha256": "3c1abae688a73c8d0c065b9b5a4c00765333b75cf31df1c1d4d39bdcc08221c0",
-          "size_bytes": 2019135
+          "sha256": "dabfa75fe207396043e25c9080b2f7a3686d9aa9685549ae1d0e67aef6e9068f",
+          "size_bytes": 2015581
         }
       ]
     },
@@ -15052,13 +15052,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_argentina.utcef",
-          "sha256": "4c80d991df3e89fa6c2df05eb54494f7228e87218bc870564168711aafceb0e2",
-          "size_bytes": 2511240
+          "sha256": "25de9acc266256bfecfe4de3ed3832208555ee87019310825c37c54e67e09e20",
+          "size_bytes": 2508032
         }
       ]
     },
@@ -15115,13 +15115,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_gulf_guinea.utcef",
-          "sha256": "b3f1c9cc52162632555eab6a2334b546586bc4e3d1b19aecf40eac9a97221fdf",
-          "size_bytes": 2187149
+          "sha256": "13ca5b68bb9fbcaf15a611ad0494b1f8bc10626f36ad0dfa99c6b9ee3f8d8f05",
+          "size_bytes": 2183478
         }
       ]
     },
@@ -15178,13 +15178,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_south_africa.utcef",
-          "sha256": "706e2b7d2f7560efca1427e7015eea3c6bb8bc5cbda741df43b07f8c47d1ec13",
-          "size_bytes": 1413960
+          "sha256": "5bb22532280d265a48d2942a061590bd45a5eab4baefaf4c5c1519e4337911b3",
+          "size_bytes": 1411232
         }
       ]
     },
@@ -15241,13 +15241,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_south_america.utcef",
-          "sha256": "a576c8dfbc78c5619c4bad4147b37065712620eda769c743b587990fb27125e1",
-          "size_bytes": 4122092
+          "sha256": "f651c07dea0ba1d6bdf63088794a50f408e01b5b928620036b315b126d0f6744",
+          "size_bytes": 4116552
         }
       ]
     },
@@ -15304,13 +15304,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_south_atlantic_east.utcef",
-          "sha256": "1f4318d83dacef1931c041f638f64cbc7b5a379717bc2aec549240896e082ae4",
-          "size_bytes": 1415079
+          "sha256": "2184e467b7d061ec4db842bad12c4401cbfd90188bb9a0669fdf66554961b90b",
+          "size_bytes": 1410988
         }
       ]
     },
@@ -15367,13 +15367,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_south_atlantic_west.utcef",
-          "sha256": "8f39ee1b620763c5e5755fe787f6329b8b63d0004607d5d46ee3e4de2ad70b6c",
-          "size_bytes": 1131754
+          "sha256": "2f2604b74092155b2aeed9926ac79ec7ff2925c5cfcdca3f34736317f3b8efa6",
+          "size_bytes": 1125394
         }
       ]
     },
@@ -15430,13 +15430,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/atlantic/ats_west_africa.utcef",
-          "sha256": "542756c35e110028acb628bd1fa3421a0b3517094be137baf06c441e6ea96c43",
-          "size_bytes": 1802557
+          "sha256": "9acb29036b0153c4249c687c400a1cbea8afcd07d679c67fba0212bf3aa3908a",
+          "size_bytes": 1799362
         }
       ]
     },
@@ -15496,7 +15496,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -15559,13 +15559,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/europe/english_channel.utcef",
-          "sha256": "cfa3d1b3429432efdb41125b1f1ad14f4a36d1deb529ceb31504fbcbc2923b3e",
-          "size_bytes": 157291
+          "sha256": "65af12d5ce35584d71f76d27faba25d6960246437dc0b22072fc41ec66f23abe",
+          "size_bytes": 158663
         }
       ]
     },
@@ -15622,13 +15622,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/europe/netherlands.utcef",
-          "sha256": "b1cc3a3b3f348503063f111f96a214630f9a470f4f6ea6690f76c71ce28b4430",
-          "size_bytes": 203952
+          "sha256": "a9c8118df7f5fcc1bb41fc0d2965dde44f6ee823d6a3a048d993473bf340f911",
+          "size_bytes": 212184
         }
       ]
     },
@@ -15689,7 +15689,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -15752,13 +15752,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/europe/north_sea.utcef",
-          "sha256": "c6a058b9c6876b567f99e5b6bb6b05e1288a2c21b9668e1c861dd2afb0c1ef00",
-          "size_bytes": 168145
+          "sha256": "bb04b563bfdfac968cc874f208f56de8fe3aee9888998b52e01151327fb5e875",
+          "size_bytes": 168179
         }
       ]
     },
@@ -15818,7 +15818,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -15881,13 +15881,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_andaman_sea.utcef",
-          "sha256": "f72c5f69410414a4c978da1e90a1bf4cabc185ad770ae1a59e4f855356093168",
-          "size_bytes": 340233
+          "sha256": "8c9ba1859b0a9f10f1dbd81dbc45e6f61581aae547e4e1545b04463bbf109596",
+          "size_bytes": 339626
         }
       ]
     },
@@ -15944,13 +15944,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_arabian_sea.utcef",
-          "sha256": "1f4d99321d235b57cc352a66666106df6a20d97c2f939153d92149a21127f185",
-          "size_bytes": 2574318
+          "sha256": "6c0f22d14b06aa7f5559c9ccddbb934ceb861dd7ac986176361d075e912956f1",
+          "size_bytes": 2567647
         }
       ]
     },
@@ -16007,13 +16007,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_bay_bengal.utcef",
-          "sha256": "51b2c418a4c84ef670c1db5061c763b453275efca9ff9b6431f32c22bcd6f394",
-          "size_bytes": 1524823
+          "sha256": "56ac6b867f511b57dda06528434ee95bbdd8ef4395c4b69a08509bba01ec2269",
+          "size_bytes": 1521692
         }
       ]
     },
@@ -16070,13 +16070,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_central_indian_north.utcef",
-          "sha256": "8c5ed20469b2d9eb7d10103de1d445ca1d730a71a46720c1daa40ead72e7a9dc",
-          "size_bytes": 1177459
+          "sha256": "673d178a36b7f490414a1364f9c1c22374046f78321610c4832ac5b9e8520c99",
+          "size_bytes": 1173927
         }
       ]
     },
@@ -16133,13 +16133,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_central_indian_south.utcef",
-          "sha256": "931ca3054a5403ef57726b3dac9e9e8f455b5d56bd308b0a80aa7eff35ced1c8",
-          "size_bytes": 1371672
+          "sha256": "ec8720433141ea5d288601583c3d2e8c882a3975c14178e61faf1eb5e959ff5f",
+          "size_bytes": 1364126
         }
       ]
     },
@@ -16196,13 +16196,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_east_africa_north.utcef",
-          "sha256": "f21ba66d7e4ea3a349e07b93c28d4ea025b655f2600f723a0edd5327f4651dec",
-          "size_bytes": 2038114
+          "sha256": "37a1a4881717dfe82b647130674f9624a7fc0e22a330c0a5d5069ee8327d92d4",
+          "size_bytes": 2035209
         }
       ]
     },
@@ -16259,13 +16259,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_mozambique_channel.utcef",
-          "sha256": "c8a4fd8adc97e0c51dd922b54dfa407bbf1cb0c174824031ebf8388d15bb3901",
-          "size_bytes": 2233673
+          "sha256": "1876a7cf6f34d2d8c1f4e1420273af6930c2fca765a691481fe0b2a4ce6a9460",
+          "size_bytes": 2217426
         }
       ]
     },
@@ -16322,13 +16322,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_persian_gulf.utcef",
-          "sha256": "2d22a9d18007187b26b79fe889f892239d2d6509914c8ca9dca4a3ab23922b49",
-          "size_bytes": 1033844
+          "sha256": "3e2370f865b011a5dea57df78849fd44ab9d2c12d5f81e611b1a78884a25d3bf",
+          "size_bytes": 1032245
         }
       ]
     },
@@ -16385,13 +16385,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_red_sea.utcef",
-          "sha256": "6db2f9a8c693d15218a2fc39dc2cdec5cb484ef66d9ac68c7cafc91e2bd0d633",
-          "size_bytes": 346022
+          "sha256": "b10149b7591105a657486e104afca27a31b455ffb489dc9d599d1b77544c1127",
+          "size_bytes": 345079
         }
       ]
     },
@@ -16448,13 +16448,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_sri_lanka.utcef",
-          "sha256": "453b3416a65326f19cb446a9a55ea8cfc0e3b181ef981e7eeb523616e6aa3374",
-          "size_bytes": 749672
+          "sha256": "3d2256b137ebb0d918b3ccabb6b76a9099c5e23d957fb1d5cc744ad050057498",
+          "size_bytes": 748046
         }
       ]
     },
@@ -16511,13 +16511,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/indian_ocean/ion_strait_malacca.utcef",
-          "sha256": "2980f0efe187d654bf6d7db07a8aa7f79f5e5f9f39c0ba0bd00d9bb5e2e05692",
-          "size_bytes": 918543
+          "sha256": "82cb4eaca4452997956a36fa212eb25492b6e5152386076372edf0deb4ab65a0",
+          "size_bytes": 917177
         }
       ]
     },
@@ -16574,13 +16574,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/mediterranean/atn_iceland.utcef",
-          "sha256": "56a357e8e3104b4587a5e7a65bf32089cfc7b795ff75c3e305cf3b94e23593c7",
-          "size_bytes": 1735041
+          "sha256": "da557cc5847a576c5ed39be1fead06a4508ec257b0047842333054096c4a96af",
+          "size_bytes": 1734510
         }
       ]
     },
@@ -16637,13 +16637,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/mediterranean/med_baltic.utcef",
-          "sha256": "82a8d1571a17627423d8663656681c011ebef2e7888605df2e22546d3a2b71e7",
-          "size_bytes": 697867
+          "sha256": "bd5c257b319a9e9eb168b0aade07fecd3ba1604f8426dd4b5abedcaa3ce8d911",
+          "size_bytes": 698331
         }
       ]
     },
@@ -16700,13 +16700,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/mediterranean/med_black_sea.utcef",
-          "sha256": "fc2b0a0ba2419487702b9806495d40966bd9ab6f9d54be29875b8603e8b5fd84",
-          "size_bytes": 373791
+          "sha256": "47451410a1aad3974c39e220cb0056bdf78120a6d6d652a543de129722773037",
+          "size_bytes": 373770
         }
       ]
     },
@@ -16763,13 +16763,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/mediterranean/med_mediterranean.utcef",
-          "sha256": "1ead32d305abb031cf7a8df2e6b9713f4f54f8a33104a7f20911a73523b460d1",
-          "size_bytes": 9207741
+          "sha256": "50a687a5d126a45c174740b4d05a852ef482fb8c1a325558f39f708d20d3ce45",
+          "size_bytes": 9202149
         }
       ]
     },
@@ -16829,7 +16829,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -16895,7 +16895,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -16960,7 +16960,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17025,7 +17025,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17090,7 +17090,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17155,7 +17155,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17220,7 +17220,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17285,7 +17285,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17348,13 +17348,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_china_east_taiwan.utcef",
-          "sha256": "716db3e3ee84734c79b08d57c60c5cbb586f14c58f1097fc3fea9f826bd9917c",
-          "size_bytes": 1055780
+          "sha256": "df43265ae16774dfe10126c2f5670290f982e2f351974244dfa7e6fb090744c5",
+          "size_bytes": 1054132
         }
       ]
     },
@@ -17411,13 +17411,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_gulf_california.utcef",
-          "sha256": "5697056f3cd5ff8994edb8ead13959c9487c3624f96a5d35f20faad33e919abf",
-          "size_bytes": 558537
+          "sha256": "831f71bcac392542cca024d06be2998b9d19b576e326ecfb153f55616727cd7c",
+          "size_bytes": 558482
         }
       ]
     },
@@ -17474,13 +17474,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_gulf_tonkin.utcef",
-          "sha256": "0f98e0655bd532d62124e6af5d70a140592d8a92b416cb50e4ba3cd326306473",
-          "size_bytes": 288787
+          "sha256": "d45edd47c0e33be78fedd85ab8edbc26e77cc27043490143ee5881d752f19670",
+          "size_bytes": 289245
         }
       ]
     },
@@ -17537,13 +17537,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_philippines_indonesia.utcef",
-          "sha256": "bb82a3508d9e7fbaefa612ddd14eab4bfea6679eef54ba574ed19f601e77a759",
-          "size_bytes": 21234904
+          "sha256": "ee17d8d77a676641e3095238344883ad32f2557ada7fda72acb8e9c26dd49e1d",
+          "size_bytes": 21018886
         }
       ]
     },
@@ -17600,13 +17600,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_south_china_sea.utcef",
-          "sha256": "bf8d43b9b5f22925c63aeb8a3ca78df4d24ca7d366f6d717ec7eb420de91bd64",
-          "size_bytes": 1840979
+          "sha256": "bacd9b1ab6c253eceebdac812cdbfc2915d153d534a17cfde2fc99f91d5b7a25",
+          "size_bytes": 1837717
         }
       ]
     },
@@ -17663,13 +17663,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptc_western_indonesia.utcef",
-          "sha256": "6e0305bc9553e74baab783af2d5dbcbc4db891a9d0d3394c619a18f3648d0d41",
-          "size_bytes": 2166330
+          "sha256": "a8eab346b3c827621870df078c5ba8175f8f4a4759d0a2dd9cd1dba83ac7acd4",
+          "size_bytes": 2162808
         }
       ]
     },
@@ -17726,13 +17726,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_aleutian_chain.utcef",
-          "sha256": "bd3737e837da71a4be4ce93836395fc7ea80bbaa195446b41ee23dd71937e5de",
-          "size_bytes": 778300
+          "sha256": "b7fc293d31dbddd7eadd27a75c9f5d090f9f2dadd55c7213e4995536e2d60935",
+          "size_bytes": 779661
         }
       ]
     },
@@ -17789,7 +17789,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -17852,13 +17852,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_california_bight.utcef",
-          "sha256": "6a5284f9c1ad7b8b07925237b0bffb663be91b8b07ab795e1b6138ca9c9fa8b1",
-          "size_bytes": 1514498
+          "sha256": "752664560d35227a0afcd899f34f8e823a2b118ee6b3d5016b66a408be234858",
+          "size_bytes": 1518962
         }
       ]
     },
@@ -17915,13 +17915,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_canada_west.utcef",
-          "sha256": "26cbdf6da135da58be0547f9ac0c531b8d45451e07b5929d51c1e851211a3b28",
-          "size_bytes": 744226
+          "sha256": "74e1aeb58a26d534c6debf6cc3127be2a3f7a87a9082eb6c95dfd6ed151f48e2",
+          "size_bytes": 743313
         }
       ]
     },
@@ -17978,13 +17978,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_gulf_alaska.utcef",
-          "sha256": "da1998dc3ef307a84dc0c935ca3a60ab75d676a8d62107bec135b02e121faa40",
-          "size_bytes": 2066020
+          "sha256": "9764fdb176ed0935a92e07ee101426b30153fa2de78dab46ec007c8266cba35b",
+          "size_bytes": 2067226
         }
       ]
     },
@@ -18041,13 +18041,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_japan_korea.utcef",
-          "sha256": "11e14b5432a7a86ef45276608d339548ab496d241ce48628584f6f4c5cc6b5cf",
-          "size_bytes": 6641764
+          "sha256": "30fcf6241e75b56e31fe0fa5fcf7823da27a9cc54a3cd7603648f0ad5f33b9c8",
+          "size_bytes": 6615632
         }
       ]
     },
@@ -18104,13 +18104,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_north_pacific_east.utcef",
-          "sha256": "6366c19a063a19603e259f24fd5bf06f9ca2eeb9e21013509d7fc3d7a0ce6f21",
-          "size_bytes": 1113549
+          "sha256": "d41720d671c5ba3ac9cce149dd766c5e0c408d3eecbd8428529cdfece7b4e9d6",
+          "size_bytes": 1112962
         }
       ]
     },
@@ -18167,13 +18167,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_north_pacific_west.utcef",
-          "sha256": "b6911a777774b9af0e08fd5ded19a79bb871839b14c8579b9ee604465134252d",
-          "size_bytes": 821256
+          "sha256": "dc55b738e0c6a8102e40f41554ecdc57a3818ebd754742b7d5fa73f4d4ecb825",
+          "size_bytes": 820470
         }
       ]
     },
@@ -18230,13 +18230,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_northwest_pacific.utcef",
-          "sha256": "403d6dae16dba6b8406c79dd4a63f62b637f7e00960cb10ccdc466fe60bdffde",
-          "size_bytes": 2509776
+          "sha256": "026d42500357a08c9c49a2e0205d3a9d5bf388452aa50fe4d39c72e24bfa04f0",
+          "size_bytes": 2504563
         }
       ]
     },
@@ -18293,13 +18293,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_sea_okhotsk.utcef",
-          "sha256": "39d681fd725fc4a5fd89850532a649491b797eebff63139c0dba273da93361b4",
-          "size_bytes": 2285438
+          "sha256": "b4359b43ae9b785d0638fe1a0f77a2455f257d85ec1abc17de63d5e03119a3c1",
+          "size_bytes": 2284484
         }
       ]
     },
@@ -18356,13 +18356,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_asia/ptn_us_west_coast.utcef",
-          "sha256": "536ad36882ef97a1a664413c9bf26b84524c5caa005e371d3e073bab3c85c863",
-          "size_bytes": 6922265
+          "sha256": "954603c98f6737bd28b2aaead5931b51de942d3292a4039d1bf2b42d19cf9a65",
+          "size_bytes": 6923705
         }
       ]
     },
@@ -18419,13 +18419,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/ptc_central_america_pacific.utcef",
-          "sha256": "518ed5c1ef0cbc4b7c9558b9b7fad1004aa69f58339733ce7b1178bd3b4ff63b",
-          "size_bytes": 3545066
+          "sha256": "d62b8eb5520260e613a9554201d34ae9f66bde788dc002bc60a12531a02968a4",
+          "size_bytes": 3530321
         }
       ]
     },
@@ -18482,13 +18482,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/ptc_hawaii.utcef",
-          "sha256": "c6813ff0f164e51539b5c108a58e65460da15f26a4d770c379df156f1538c6e6",
-          "size_bytes": 726299
+          "sha256": "4fcad16dd7ab8a260c5808790abac7525ae695a7750c7869a335ec1cbbec720d",
+          "size_bytes": 728081
         }
       ]
     },
@@ -18545,13 +18545,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/ptc_melanesia.utcef",
-          "sha256": "f0e124b74dd53df2e2f787512b21166cc6e68f321d0eface04b7179ef5b55509",
-          "size_bytes": 9079254
+          "sha256": "0b572dd554314d5e8c1c306763ad5e9933b5bd60e4c280d276d76d00146ae442",
+          "size_bytes": 9060443
         }
       ]
     },
@@ -18608,7 +18608,7 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
@@ -18671,13 +18671,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_east_australia_nz.utcef",
-          "sha256": "0029a620da1646d2c0da5a7bb8dc487a7bb6177c1ac7d8967830fafa4a2cbef6",
-          "size_bytes": 8298511
+          "sha256": "ffe4b4aca9f5326c68631efb57ad16e9e41342460780eb349342c0e3b7ad79ef",
+          "size_bytes": 8253101
         }
       ]
     },
@@ -18734,13 +18734,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_south_america_pacific.utcef",
-          "sha256": "b37f2807118a4adde199db2ef641dd9d885338b7182ecf99452d522aeaea8095",
-          "size_bytes": 7523482
+          "sha256": "d4c7fa561d7a83887f2fb2630b788533d09e71fa4a94bc7f4afef791b604e12b",
+          "size_bytes": 7521000
         }
       ]
     },
@@ -18797,13 +18797,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_south_pacific_central.utcef",
-          "sha256": "0bdadb97ebe1ebbf38524846033f428aa011ef12a03f532336331b58005f5512",
-          "size_bytes": 11421858
+          "sha256": "dcf790d97918656724c3010503798699c09e87bc0af0f7ea7048519c22e43070",
+          "size_bytes": 11350429
         }
       ]
     },
@@ -18860,13 +18860,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_south_pacific_east.utcef",
-          "sha256": "df62b6e72ac803cb90afdfbab86a06493f6c0b3aee77b1f0bfb47741e7b21a24",
-          "size_bytes": 7631665
+          "sha256": "2afdbf0b3c8befdbef951e02a0eae75285cffe56102164b326c129ce077a6200",
+          "size_bytes": 7560482
         }
       ]
     },
@@ -18923,13 +18923,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_tasmania_strait.utcef",
-          "sha256": "1bbbee0aa374f29d06f68010fe90bc57fa725524a7e3d4a9d59d1df2fdb2731c",
-          "size_bytes": 276346
+          "sha256": "9a0f827a8932ec65bddca35daf9f99cee5dbe3adcdd35f7cdfad4d0464d3e908",
+          "size_bytes": 274964
         }
       ]
     },
@@ -18986,13 +18986,13 @@
       },
       "update_check": {
         "method": "sha256",
-        "last_checked": "2026-12-22T19:20:10Z"
+        "last_checked": "2026-12-23T11:53:28Z"
       },
       "files": [
         {
           "filename": "regions/pacific_oceania/pts_west_south_australia.utcef",
-          "sha256": "48719e59086885bfb326e700a61b92610aef857f44033ee605d984b5bb77be93",
-          "size_bytes": 6327688
+          "sha256": "30937eedf6ef96d86fa93a250a8a7f639d8b5484ddc69ba4553b9402b3b3e5f0",
+          "size_bytes": 6288331
         }
       ]
     }
