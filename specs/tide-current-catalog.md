@@ -152,8 +152,7 @@ of a region travel inside its existing currents file, so the source keeps its `i
 - A consumer that does not know a value of these fields ignores the field, not the
   file. The refusal rules of sections 9.2 and 9.3 are for `grib2-waterlevel` files.
 - A source whose file holds a height grid has the tag `water-level`.
-- Planned, before the first file with a height grid is published: the UTCEF collector
-  (`sources/utcef_regions.py`) fills the fields and the tag from the file and checks the
+- The UTCEF collector (`sources/utcef_regions.py`) fills the fields and the tag from the file and checks the
   member summary against the height grid. On a mismatch `generate_index.py` reports the
   file, keeps the source without these fields, and exits 1, so no index is committed.
 
