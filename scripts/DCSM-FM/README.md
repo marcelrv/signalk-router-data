@@ -82,11 +82,11 @@ No published file has one yet. `dcsm_to_utcef.py` writes files without heights, 
   tide off the Wadden side of the islands. Flats without such a channel within 5 km, or hardly
   ever afloat, are left out.
 - **Weak places.** In the inner Dollard, between Terschelling and Ameland (5.55°E, 53.3°N) and on the
-  Groningen flats (6.6°E, 53.47°N) the low water given is still too high: most cells there are cut off at the
-  ground, the ones taken for channels too. In a 48-day build the tide at 244 Wadden nodes, 24 of
-  them without the flag, never comes below 0.35 m above LAT. The mean level in the inner Dollard rests on Nieuwe Statenzijl alone, the
-  gauge that fits worst. Near the Haringvliet dam
-  NLLAT2018 itself changes by more than a metre over a few nodes.
+  Groningen flats (6.6°E, 53.47°N) the low water given is still too high: most cells there are cut off at
+  the ground, the ones taken for channels too. In a 48-day build the tide at 218 Wadden nodes, 25 of them
+  without the flag, never comes below 0.35 m above LAT during the record and the year after it. The mean
+  level in the inner Dollard rests on Nieuwe Statenzijl alone, the gauge that fits worst. Near the
+  Haringvliet dam NLLAT2018 itself changes by more than a metre over a few nodes.
 - **NU2, 2N2, K2 and P1** cannot be separated in a short record. They follow N2, S2 and K1 with the median
   ratio of the gauges. Without NU2 and 2N2 the error over a full year was 0.12 instead of 0.10 m
   (Wadden) and 0.18 instead of 0.15 m (Delta).

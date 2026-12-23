@@ -23,14 +23,14 @@
   no height support yet, so the constants are given to it as a current; it needs
   a build that knows every constituent in the file.
 - "gauges" (with --rws-cache of rws_gauges.py): against Rijkswaterstaat's hourly
-  astronomical tide over its full year. At the gauges the file does not list as
-  "not represented", the mean level is within 0.05 m and the RMS difference at
-  most 0.25 m.
+  astronomical tide over its full year. At every gauge of the region that the file
+  does not list as "not represented", there is a node within 1 km, the mean level
+  is within 0.05 m and the RMS difference at most 0.25 m.
 
 Exits 1 when a check fails.
 
-Usage: validate_heights.py dist/wadden_dcsm_hd.utcef --fit dist/wadden_heights_diag.npz
-           --plugin-dist <plugin>/dist [--currents regions/europe/wadden_dcsm_hd.utcef] [--rws-cache DIR]
+Usage: validate_heights.py dist-heights/wadden_dcsm_hd.utcef --fit dist-heights/wadden_heights_diag.npz
+           --plugin-dist <plugin>/dist [--currents dist/wadden_dcsm_hd.utcef] [--rws-cache DIR]
 """
 import argparse
 import json
@@ -164,15 +164,22 @@ def compare_gauges(doc, h0, constants, cache, xy):
     nodes, box = xy(lon, lat), doc["metadata"]["region"]["bbox"]
     surface = msl_lat_surface.read(HERE.parents[1] / "datums" / "msl-lat.gz")[1]
     print("  gauge                                  level error m   tide RMS m   range ratio   p1 / p99 error m")
-    rows, bad = [], []
+    rows, bad, checked = [], [], 0
     not_represented = doc["metadata"]["vertical"].get("validation", {}).get("gauges_not_represented", [])
+    # by region: a gauge can lie outside the box because the nodes around it are missing
+    regions = {g["region"] for g in table["gauges"].values()
+               if box[0] <= g["lon"] <= box[2] and box[1] <= g["lat"] <= box[3]}
     for code, g in table["gauges"].items():
-        if not (box[0] <= g["lon"] <= box[2] and box[1] <= g["lat"] <= box[3]):
+        if g["region"] not in regions:
             continue
         k, w = at_position(grid, index, g["lon"], g["lat"])
         if not len(k):
             d = np.hypot(*(nodes - xy([g["lon"]], [g["lat"]])[0]).T)
             if d.min() > GAUGE_NODE_M:
+                print(f"  {code:38s} no node within {GAUGE_NODE_M} m")
+                if code not in not_represented:
+                    checked += 1
+                    bad.append(code)
                 continue
             k, w = np.array([int(d.argmin())]), np.array([1.0])
         s = np.load(series_file(cache, code, table["year"]))
@@ -181,15 +188,17 @@ def compare_gauges(doc, h0, constants, cache, xy):
         sep = float(msl_lat_surface.separation(surface, lat[k], lon[k]) @ w)
         err = h0[k] @ w + (basis(s["t"], constants) @ z).real - (s["h"] + sep)
         pred = err + s["h"]
-        if code not in not_represented and not (abs(err.mean()) <= LEVEL_LIMIT and err.std() <= TIDE_LIMIT):
-            bad.append(code)
+        if code not in not_represented:
+            checked += 1
+            if not (abs(err.mean()) <= LEVEL_LIMIT and err.std() <= TIDE_LIMIT):
+                bad.append(code)
         rows.append((err.mean(), err.std(), np.ptp(pred) / np.ptp(s["h"])))
         print(f"  {code:38s} {err.mean():+10.3f} {err.std():13.3f} {rows[-1][2]:12.2f} "
               f"{np.percentile(err, 1):+12.2f} / {np.percentile(err, 99):+.2f}")
     r = np.array(rows).reshape(-1, 3)
-    ok = len(r) > len(not_represented) and not bad
-    print(f"{'PASS' if ok else 'FAIL'} [gauges]: {', '.join(bad) or 'none'} over the limits; not represented: "
-          f"{', '.join(not_represented) or 'none'}")
+    ok = checked > 0 and not bad
+    print(f"{'PASS' if ok else 'FAIL'} [gauges]: {', '.join(bad) or 'none'} of {checked} over the limits or without a node; "
+          f"not represented: {', '.join(not_represented) or 'none'}")
     if not len(r):
         return False
     print(f"  median of {len(r)}: level {np.median(r[:, 0]):+.3f}, |level| {np.median(np.abs(r[:, 0])):.3f}, "
@@ -208,6 +217,8 @@ def main():
     args = ap.parse_args()
     if args.n < 1:
         ap.error("-n must be positive")
+    if args.currents and args.currents.resolve() == args.utcef.resolve():
+        ap.error("--currents must be the file from before the heights were added")
 
     try:
         doc = height_grid.read(args.utcef)
