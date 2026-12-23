@@ -195,6 +195,11 @@ def test_the_gate_compares_with_the_model():
             "cell_level": dh.millimetres(level)}
     h0 = np.full(n, 1.0)
     assert vh.check_model(h0, {"M2": m2}, diag)
+    lowest = np.argsort(level[:, 0])
+    for dry, ok in ((8, True), (60, False)):  # a channel may miss a few samples, not dry
+        cells = diag["cell_level"].copy()
+        cells[lowest[:dry], 0] = dh.DRY
+        assert vh.check_model(h0, {"M2": m2}, {**diag, "cell_level": cells}) == ok
     for node, z in ((1, 0.3), (1, np.exp(-0.9j)), (5, np.exp(-0.9j)), (6, np.exp(-0.9j))):
         other = m2.copy()
         other[node] = z  # the tide of another water: smaller, or as high at another time

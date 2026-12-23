@@ -51,6 +51,7 @@ from dcsm_to_utcef import LocalXY, design_matrix  # noqa: E402
 from rws_gauges import TABLE, series_file  # noqa: E402
 
 MODEL_LIMIT, SHARED_LIMIT = 0.5, 0.15
+WET_ENOUGH = 0.9
 LEVEL_LIMIT, TIDE_LIMIT = 0.05, 0.25
 FIT_LIMIT, PLUGIN_LIMIT = 0.010, 0.005  # m, specs/utcef-specification.md 5.4
 
@@ -95,8 +96,13 @@ def check_model(h0, constants, diag):
     level, *m2 = np.linalg.lstsq(design_matrix(diag["level_minutes"].astype(float), ["M2"], {}, {}), weather, rcond=None)[0]
     shared = max(abs(level), np.hypot(*m2))
     flat = (diag["flags"] & height_grid.FLAG_DRIES) != 0
-    (low, high), (m_low, m_high) = levels(tide, np.ones(len(h0))), levels(model, np.mean(np.isfinite(model), axis=0))
-    d_low = np.abs(low - m_low)[~flat]  # NaN where the model cell dries: is over the limit
+    wet = np.isfinite(model)
+    high, m_high = levels(tide, np.ones(len(h0)))[1], levels(model, wet.mean(axis=0))[1]
+    # low water over the samples the model has; the build allows a channel a few dry
+    # ones, and among every 5th hour that can be a larger part. One that dries is over the limit
+    both = np.where(wet, tide, np.nan)[:, ~flat], model[:, ~flat]
+    low, m_low = (np.nanpercentile(x, 2, axis=0) for x in both)
+    d_low = np.where(wet[:, ~flat].mean(axis=0) >= WET_ENOUGH, np.abs(low - m_low), np.nan)
     far = int(np.sum(~(d_low <= MODEL_LIMIT)))
     seen = np.isfinite(m_high)  # a cell that is hardly ever wet has no high water in these samples
     d_high = np.abs(high - m_high)[seen]
