@@ -9,6 +9,7 @@ on:
       - 'scripts/CHS/**'
       - 'scripts/DCSM-FM/**'
       - 'scripts/NorKyst/**'
+      - 'regions/**/*.utcef'
       - '.github/workflows/test-tide-current.yml'
   push:
     branches: [main]
