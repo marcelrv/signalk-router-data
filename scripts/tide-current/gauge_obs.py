@@ -152,13 +152,23 @@ def read_insitu_file(data):
         slev = ds["SLEV"]
         datum = getattr(slev, "sea_level_datum", None)
         v = np.ma.filled(slev[:].astype(np.float64), np.nan)
+        qc = np.ma.filled(ds["SLEV_QC"][:], 9) if "SLEV_QC" in ds.variables else None
+        if qc is not None and qc.ndim == 2 and (v.ndim == 1 or qc.shape[1] != v.shape[1]):
+            qc = qc[:, 0]  # QC on one depth level only: it applies to the series
         if v.ndim == 2:
-            v = v[:, 0]
+            # Some files (DGT Cascais, Lagos) hold SLEV on several DEPTH levels,
+            # with the data in one of them: take the one with most good samples.
+            if qc is not None and qc.ndim == 1:
+                qc = np.repeat(qc[:, None], v.shape[1], axis=1)
+            ok = np.isfinite(v) if qc is None else np.isfinite(v) & (qc == 1)
+            if "TIME_QC" in ds.variables:
+                ok &= np.isin(np.ma.filled(ds["TIME_QC"][:], 9), (1, 2))[:, None]
+            j = int(np.argmax(ok.sum(axis=0)))
+            v = v[:, j]
+            if qc is not None:
+                qc = qc[:, j]
         good = np.isfinite(v)
-        if "SLEV_QC" in ds.variables:
-            qc = np.ma.filled(ds["SLEV_QC"][:], 9)
-            if qc.ndim == 2:
-                qc = qc[:, 0]
+        if qc is not None:
             good &= qc == 1
         if "TIME_QC" in ds.variables:
             tqc = np.ma.filled(ds["TIME_QC"][:], 9)

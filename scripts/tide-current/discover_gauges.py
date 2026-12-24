@@ -13,8 +13,9 @@ of datum_separation.json, with their datum.
   - Shom REFMAR (New Caledonia): stations inside the bounds; state OLD
     (stopped) gets use = false. Heights are above the hydrographic zero.
 
-A gauge already in the existing file keeps its use, reason and
-to_chart_datum_m, so hand edits survive a rerun.
+A gauge already in the existing file keeps its hand-edited fields
+(HAND_KEYS: use, reason, to_chart_datum_m, accept_low, max_km), so hand
+edits survive a rerun.
 
 Usage:
     python discover_gauges.py [--month YYYYMM] [--out gauges.json] [--cache DIR]
@@ -34,7 +35,22 @@ import gauge_obs
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Region source -> where its gauges come from.
 INSITU_FOR = {"cmems_ibi": ("IBI", "NWS"), "cmems_nws": ("NWS", "IBI")}
-SHOM_FOR = {"noaa_stofs"}
+SHOM_FOR = {"noaa_stofs"}  # Shom gauges elsewhere (BayonneBoucau) are added by hand and kept
+# Fields set by hand that a rerun keeps; the optional ones are dropped when
+# the existing entry has none.
+HAND_KEYS = ("use", "reason", "to_chart_datum_m", "accept_low", "max_km")
+OPTIONAL_HAND_KEYS = {"reason", "accept_low", "max_km"}
+
+
+def keep_hand_edits(g, prev):
+    """Copy the hand-edited fields of the existing entry `prev` onto the
+    freshly drafted entry `g`."""
+    for k in HAND_KEYS:
+        if k in prev:
+            g[k] = prev[k]
+        elif k in OPTIONAL_HAND_KEYS:
+            g.pop(k, None)
+    return g
 
 
 def inside(b, lat, lon):
@@ -119,11 +135,7 @@ def main():
         for g in gauges:
             prev = old.get((rid, g["id"]))
             if prev:
-                for k in ("use", "reason", "to_chart_datum_m"):
-                    if k in prev:
-                        g[k] = prev[k]
-                    elif k == "reason":
-                        g.pop("reason", None)
+                keep_hand_edits(g, prev)
         # Keep gauges this month's lists do not show (no file that month, or
         # dropped from Shom's list) with their hand edits; a gauge that
         # vanished upstream is for a person to remove.
@@ -138,7 +150,7 @@ def main():
 
     with open(a.out, "w") as f:
         json.dump({"comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py "
-                              f"(month {a.month}), then edited by hand: use/reason/to_chart_datum_m.",
+                              f"(month {a.month}), then edited by hand: {'/'.join(HAND_KEYS)}.",
                    "regions": regions}, f, indent=1, ensure_ascii=False)
         f.write("\n")
 
