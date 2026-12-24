@@ -27,7 +27,11 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
+      # The latest main, not the commit that started the run: runs wait for
+      # each other (concurrency above), and a waiting run's commit is stale.
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - uses: actions/setup-python@v7
         with:
@@ -63,6 +67,19 @@ jobs:
 
       - name: Generate interactive coverage GeoJSON
         run: python scripts/tide-current/generate_coverage_geojson.py --index tide-current-index.json --output tide-current-coverage.geojson
+
+      # Main may have moved while the index was built (a merge, or another run
+      # in this concurrency group); without this the push is rejected as
+      # non-fast-forward. If main changed the generated files themselves, the
+      # autostash does not apply cleanly (git still exits 0): fail rather than
+      # commit conflict markers; a re-run builds on the new main.
+      - name: Update to the latest main
+        run: |
+          git pull --rebase --autostash origin main
+          if [ -n "$(git stash list)" ] || [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "::error::main changed the generated files during the run; re-run the workflow."
+            exit 1
+          fi
 
       - name: Commit updates
         uses: stefanzweifel/git-auto-commit-action@v5
