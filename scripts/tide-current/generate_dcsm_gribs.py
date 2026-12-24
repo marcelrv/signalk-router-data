@@ -98,7 +98,8 @@ from grib2_writer import (
     CATEGORY_SURFACE_PROPERTIES, PARAM_SEA_LEVEL_DEVIATION,
     encode_grib2, encode_scalar_grib2, retry,
 )
-from waterlevel import WL_BITS_PER_VALUE, check_waterlevel, mask_above_local, mask_ponded, regrid_wet, wl_filename
+from waterlevel import (WL_BITS_PER_VALUE, check_waterlevel, mask_above_local, mask_ponded,
+                        mask_still_raised, regrid_wet, wl_filename)
 
 _SOURCES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources")
 if _SOURCES_DIR not in sys.path:
@@ -563,6 +564,11 @@ def write_waterlevel(rid, r, src, analysis, slots, out_dir, crop, wet, mat, vali
         hours.append(lead)
         fracs.append(float(wet_t.sum()) / float(wet.sum()))
 
+    # Flats that keep a stagnant level above the water for hours survive both
+    # filters above; they need the whole run to be seen (#53).
+    still_removed = [0] * len(hours)
+    if r.get("still_raised_filter"):
+        valids, still_removed = mask_still_raised(fields, valids, hours, **r["still_raised_filter"])
     problems += check_waterlevel(fields, valids, hours, currents_valid=[valid] * len(hours),
                                  currents_hours=hours, cfg=r)
     eta = np.concatenate([f[m] for f, m in zip(fields, valids)])
@@ -571,7 +577,8 @@ def write_waterlevel(rid, r, src, analysis, slots, out_dir, crop, wet, mat, vali
           f"cells; pond filter removed {min(removed)}-{max(removed)} cells per step "
           f"and dropped {tiles_dropped} tile(s) without enough tidal cells; above-local filter "
           f"removed {min(spikes)}/{int(np.median(spikes))}/{max(spikes)} output cells per step "
-          f"(min/median/max); eta {eta_txt}", file=sys.stderr)
+          f"(min/median/max); still-raised filter removed {sum(still_removed)} cell-steps "
+          f"(max {max(still_removed)} per step); eta {eta_txt}", file=sys.stderr)
     if problems:
         print(f"  {rid}: water level failed checks, not written:", file=sys.stderr)
         for p in problems:

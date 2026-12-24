@@ -388,3 +388,101 @@ def test_above_local_threshold_is_strict():
     assert wl.mask_above_local(z, ok, max_above_m=0.5, min_neighbours=1)[1] == 0
     z[3, 3] = 0.5001
     assert wl.mask_above_local(z, ok, max_above_m=0.5, min_neighbours=1)[1] == 1
+
+
+# ---- mask_still_raised ----
+
+def _tide_run(n_steps=12, n=30, rate=0.3):
+    """Open water falling `rate` m per hour everywhere (the region's tide runs)."""
+    t = np.arange(n_steps, dtype=float)
+    fields = [np.full((n, n), 1.0 - rate * k) for k in range(n_steps)]
+    return fields, [np.ones((n, n), dtype=bool) for _ in t], list(range(n_steps))
+
+
+def test_still_raised_removes_pond_while_tide_falls():
+    fields, valids, hours = _tide_run()
+    for k, f in enumerate(fields):
+        # a 3x3 flat keeps 0.5 m from +3 h on while the water falls past it
+        if k >= 3:
+            f[10:13, 10:13] = 0.5
+    out, removed = wl.mask_still_raised(fields, valids, hours)
+    # still from +3 h on and 0.4-2.8 m above the falling water: gone at every one of those steps
+    assert all(not out[k][10:13, 10:13].any() for k in range(3, 12))
+    assert out[2][10:13, 10:13].all()  # before it stood still
+    assert sum(removed) == 9 * 9
+    assert all(o[:5, :5].all() for o in out)  # open water untouched
+
+
+def test_still_raised_keeps_slack_water():
+    # the whole region stands still (slack): no cell is judged
+    fields = [np.zeros((20, 20)) for _ in range(8)]
+    for f in fields:
+        f[5:8, 5:8] = 0.5
+    valids = [np.ones((20, 20), bool) for _ in fields]
+    out, removed = wl.mask_still_raised(fields, valids, list(range(8)))
+    assert sum(removed) == 0 and all(o.all() for o in out)
+
+
+def test_still_raised_needs_a_long_enough_still_run():
+    fields, valids, hours = _tide_run()
+    fields[5][10, 10] = fields[6][10, 10] = fields[7][10, 10] = 0.9  # still for 2 h only
+    out, removed = wl.mask_still_raised(fields, valids, hours, min_still_hours=3)
+    assert sum(removed) == 0
+
+
+def test_still_raised_hours_must_be_contiguous():
+    fields, valids, hours = _tide_run(n_steps=8)
+    for k in range(2, 8):
+        fields[k][10, 10] = 0.9
+    gapped = [0, 1, 2, 4, 5, 7, 8, 9]  # no run of 3 one-hour steps
+    out, removed = wl.mask_still_raised(fields, valids, gapped)
+    assert sum(removed) == 0
+    _, removed = wl.mask_still_raised(fields, valids, hours)  # the same cell, hours contiguous
+    assert sum(removed) > 0
+
+
+def test_still_raised_never_adds_cells_and_ignores_nan():
+    fields, valids, hours = _tide_run()
+    valids[4][0:3, 0:3] = False
+    fields[4][0:3, 0:3] = np.nan
+    for k in range(3, 12):
+        fields[k][10:13, 10:13] = 0.5
+    out, _ = wl.mask_still_raised(fields, valids, hours)
+    for o, v in zip(out, valids):
+        assert not (o & ~v).any()
+
+
+def test_still_raised_too_few_steps_is_a_no_op():
+    fields, valids, hours = _tide_run(n_steps=3)
+    out, removed = wl.mask_still_raised(fields, valids, hours)
+    assert removed == [0, 0, 0] and all(o.all() for o in out)
+
+
+def test_still_raised_drops_an_isolated_still_remnant():
+    fields, valids, hours = _tide_run()
+    for k in range(len(fields)):
+        valids[k][:, :] = False  # dry flats everywhere but:
+        valids[k][0:5, 0:5] = True  # open water, far away
+        valids[k][16, 15:18] = True  # three cells, two neighbours each
+        if k >= 3:
+            fields[k][16, 15:18] = 1.55  # stuck at 1.55 m from +3 h on
+    out, removed = wl.mask_still_raised(fields, valids, hours)
+    assert all(not out[k][16, 15:18].any() for k in range(3, 12))
+    assert out[2][16, 15:18].all()
+    assert all(o[0:5, 0:5].all() for o in out)
+
+
+def test_still_raised_run_spans_low_water_slack():
+    # a 2 m sinusoidal tide; a flat holds 0.3 m whenever the water is below it.
+    # The slack hour at low water must not split the still run (review of #53).
+    n = 25
+    w = [np.cos(2 * np.pi * k / 12.42) for k in range(n)]
+    fields = [np.full((30, 30), x) for x in w]
+    for f, x in zip(fields, w):
+        if x < 0.3:
+            f[10:13, 10:13] = 0.3
+    valids = [np.ones((30, 30), bool) for _ in fields]
+    out, _ = wl.mask_still_raised(fields, valids, list(range(n)))
+    for k, x in enumerate(w):
+        if x < 0.3 - 0.2 and 0 < k < n - 1:
+            assert not out[k][10:13, 10:13].any(), (k, x)

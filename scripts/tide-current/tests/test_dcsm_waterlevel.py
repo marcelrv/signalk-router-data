@@ -343,3 +343,30 @@ def test_dcsm_waterlevel_description():
     out = emit(wl(), rws_dcsm.REGIONS, rws_dcsm.GITHUB_RELEASE_BASE, True, rws_dcsm.WATERLEVEL_ATTRIBUTION)
     desc = next(s for s in out if s["type"] == "grib2-waterlevel")["description"]
     assert "Not for official navigation" in desc and "CC0" in desc
+
+
+def test_still_raised_filter_runs_once_per_run_when_configured(tmp_path, monkeypatch):
+    calls = []
+    real = gen.mask_still_raised
+
+    def spy(fields, valids, hours, **cfg):
+        calls.append((len(fields), list(hours), cfg))
+        return real(fields, valids, hours, **cfg)
+
+    monkeypatch.setattr(gen, "mask_still_raised", spy)
+    cfg = {"window": 11, "max_above_m": 0.2, "still_m": 0.01, "min_still_hours": 3,
+           "region_moving_m": 0.10, "min_neighbours": 3, "max_passes": 3}
+    on, off = tmp_path / "on", tmp_path / "off"
+    on.mkdir(), off.mkdir()
+    gen.process_region(RID, dict(REGION, still_raised_filter=cfg), _src(), ANALYSIS, SLOTS, str(on))
+    assert calls == [(NT, list(range(NT)), cfg)]
+    calls.clear()
+    gen.process_region(RID, REGION, _src(), ANALYSIS, SLOTS, str(off))  # not configured: not run
+    assert calls == []
+
+
+def test_dcsm_regions_configure_the_still_raised_filter():
+    for r in gen.REGIONS.values():
+        f = r["still_raised_filter"]
+        assert f["max_above_m"] < r["above_local_filter"]["max_above_m"]
+        assert f["min_still_hours"] >= 3

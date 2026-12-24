@@ -271,7 +271,9 @@ def test_surface_source_names():
 # another network fails. This checks the form, not the value or station number.
 REDMAR = re.compile(r"\bPuertos del Estado REDMAR report GLOB_\d_\d_\d{4}\b")
 MARINE_INSTITUTE = re.compile(r"\bMarine Institute ERDDAP (IrishNationalTideGaugeNetwork|imiTidePrediction)\b")
+NLLAT2018 = re.compile(r"\bNSGI NLGEO2018 minus NLLAT2018\b")
 OFFSET_SOURCES = {
+    "NAP": (NLLAT2018,),
     "Harbour Local Datum": (REDMAR,),
     "Ordnance Datum Malin Head": (MARINE_INSTITUTE,),
     "Malin Head OSGM15 Ordnance Datum": (MARINE_INSTITUTE,),
