@@ -277,9 +277,9 @@ OFFSET_SOURCES = {
     "Malin Head OSGM15 Ordnance Datum": (MARINE_INSTITUTE,),
 }
 NOT_AN_OFFSET = re.compile(r"\b(unknown|not known|needs?|missing|tbd|todo|to be determined|placeholder"
-                           r"|pending|unverified)\b|\?", re.IGNORECASE)
+                           r"|pending|unverified|not from)\b|\?", re.IGNORECASE)
 # A datum quoted in an excluded gauge's reason, as in "datum 'Harbour Local Datum' needs ...".
-QUOTED_DATUM = re.compile(r"\bdatum\s*'", re.IGNORECASE)
+QUOTED_DATUM = re.compile(r"\bdatum\s*'(?!s\b)", re.IGNORECASE)  # not the possessive "datum's"
 OFFSET_PREFIX = "offset = "
 MAX_OFFSET_M = 4.0  # largest real one is 3.0 m (KilrushLough); catches most centimetre slips
 
@@ -386,6 +386,7 @@ EXCLUDED = {"id": "X", "datum": "Harbour Local Datum", "to_chart_datum_m": 0.0, 
     {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False,
      "reason": "offset is documented; sensor replacement required"},
     {**EXCLUDED, "reason": NEEDS + "."},
+    {**EXCLUDED, "reason": "The datum's offset is not documented"},
     {**EXCLUDED, "datum": "King's Datum", "reason": "datum 'King's Datum' needs an offset to chart datum"},
     {**EXCLUDED, "datum": "Mariners' Datum", "reason": "datum 'Mariners' Datum' needs an offset to chart datum"},
 ])
@@ -413,6 +414,8 @@ def test_gauge_entry_valid(entry):
     ({**GOOD_LOCAL, "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork"},
      "not chart datum"),  # a source for another datum
     ({**GOOD_LOCAL, "datum": "Geodetic Datum"}, "not chart datum"),  # no source listed for it
+    ({**GOOD_LOCAL, "reason": "offset = IHM chart datum not from Puertos del Estado REDMAR report GLOB_2_3_3114"},
+     "not chart datum"),
     ({**GOOD_LOCAL, "to_chart_datum_m": None}, "metres"),
     ({**GOOD_LOCAL, "to_chart_datum_m": True}, "metres"),
     ({**GOOD_LOCAL, "to_chart_datum_m": float("inf")}, "metres"),
@@ -436,6 +439,7 @@ def test_gauge_entry_valid(entry):
     ({**EXCLUDED, "reason": "Datum 'Harbour Local' Needs an offset"}, "quotes a datum"),
     ({**EXCLUDED, "reason": "datum  'Geodetic Datum' needs an offset to chart datum"}, "quotes a datum"),
     ({**EXCLUDED, "reason": "datum 'Geodetic Datum': needs an offset to chart datum"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum'Geodetic Datum' needs an offset"}, "quotes a datum"),
     ({**EXCLUDED, "reason": "datum 'Harbour Local Datum's predecessor' needs an offset"}, "quotes a datum"),
     ({**EXCLUDED, "reason": "datum 'Geodetic Datum' needs offset to chart datum"}, "quotes a datum"),
     ({**EXCLUDED, "reason": "datum 'Geodetic Datum' needs an offset to chart datum; no offset available"},
