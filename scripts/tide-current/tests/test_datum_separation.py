@@ -5,6 +5,7 @@
 files' datum_conversions it gives, the MSL-LAT surface and the grid maths."""
 
 import copy
+import hashlib
 import importlib
 import json
 import os
@@ -14,6 +15,7 @@ import sys
 import pytest
 
 import datum_separation as ds
+import generate_datum_separation as gds
 import generate_index as gi
 from datum_vocab import DATUM_TAGS
 
@@ -26,7 +28,7 @@ if SOURCES_DIR not in sys.path:
 SURFACE = os.path.abspath(os.path.join(TC, "..", "..", "datums", "msl-lat.gz"))
 # Collectors whose water levels have a separation grid for every region.
 WITH_GRIDS = {"cmems_ibi": "model_native", "cmems_nws": "model_native",
-              "noaa_stofs": "msl"}
+              "noaa_stofs": "msl", "rws_dcsm": "model_native"}
 
 
 def collector_output(name, capsys):
@@ -46,14 +48,25 @@ def test_committed_grids_are_well_formed():
     keys = [(g["currents_source_id"], g["region_id"], g["from_datum"]) for g in grids]
     assert len(keys) == len(set(keys))
     for g in grids:
-        assert g["to_datum"] == "lat" and g["datum_method"] == "tide_model_grid"
+        offsets = g["currents_source_id"] in gds.GAUGE_OFFSETS
+        assert g["to_datum"] == "lat"
+        assert g["datum_method"] == ("official_grid" if offsets else "tide_model_grid")
         assert g["filename"] == (f"{g['region_id']}_sep_{DATUM_TAGS[g['from_datum']]}_lat_"
                                  f"{g['sha256'][:12]}.grb2")
         assert re.fullmatch(r"[0-9a-f]{64}", g["sha256"]) and g["size_bytes"] > 0
         b = g["bounds"]
         assert -90 <= b["min_lat"] < b["max_lat"] <= 90 and -180 <= b["min_lon"] < b["max_lon"] <= 180
-        # a model level needs the model's MDT, a level about MSL does not
-        assert (g["mdt"] is not None) == (g["from_datum"] == "model_native")
+        if offsets:
+            # an official surface plus gauge offsets: no MDT, and the list names
+            # the exact offsets file the grid was built from
+            _, path, table = gds.offsets_table(g["currents_source_id"])
+            with open(path, "rb") as f:
+                assert g["gauge_offsets"] == {"file": os.path.basename(path),
+                                              "sha256": hashlib.sha256(f.read()).hexdigest()}
+            assert g["mdt"] is None and len(table["regions"][g["region_id"]]["gauges"]) >= 3
+        else:
+            # a model level needs the model's MDT, a level about MSL does not
+            assert (g["mdt"] is not None) == (g["from_datum"] == "model_native")
 
 
 @pytest.mark.parametrize("name", sorted(WITH_GRIDS))
@@ -308,3 +321,83 @@ def test_version_problems_need_the_same_version_everywhere():
     assert len(gds.version_problems(m, ok + listing("x-ssh_2D_PT1H-m_202611"))) == 1
     assert len(gds.version_problems(m, listing("x_static_202511"))) == 1
     assert all(gds.mdt_url(c).endswith(c["file"]) for c in gds.CMEMS_MDT.values())
+
+
+# --- DCSM: official surface plus gauge offsets --------------------------------------
+
+def test_dcsm_note_only_with_a_gauge_offset_grid():
+    grids = manifest()["grids"]
+    with_dcsm = ds.source({**manifest(), "grids": grids}, validation={"regions": {}})
+    without = ds.source({**manifest(), "grids": [g for g in grids if not g.get("gauge_offsets")]},
+                        validation={"regions": {}})
+    assert ds.DCSM_NOTE in with_dcsm["description"]
+    assert ds.DCSM_NOTE not in without["description"]
+
+
+def test_idw_reproduces_a_constant_and_leans_to_the_nearest():
+    import numpy as np
+    gx, gy = np.array([0.0, 10_000.0, 0.0]), np.array([0.0, 0.0, 10_000.0])
+    assert np.allclose(gds.idw(gx, gy, [0.2, 0.2, 0.2], [5000.0, -3000.0], [1.0, 9000.0]), 0.2)
+    v = gds.idw(gx, gy, [0.0, 1.0, 1.0], [100.0], [100.0])[0]
+    assert 0.0 <= v < 0.1  # within the 1 km floor of the first gauge, which dominates
+    # all nodes in one call or in pieces give the same
+    q = np.linspace(-5000, 15000, 200_001)
+    assert np.allclose(gds.idw(gx, gy, [0.0, 1.0, 2.0], q, q * 0.5)[::50_000],
+                       [gds.idw(gx, gy, [0.0, 1.0, 2.0], [x], [x * 0.5])[0] for x in q[::50_000]])
+
+
+def test_gauge_offset_grid_is_the_surface_plus_the_offsets_and_clipped():
+    import numpy as np
+    import msl_lat_surface
+    _, surface = msl_lat_surface.read(SURFACE)
+    # a row across the Ems: Dutch side inside NLLAT2018, the German side not
+    lats = np.full((1, 3), 53.30)
+    lons = np.array([[6.80, 7.00, 7.30]])
+    names = msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel())
+    table = {"regions": {"r": {"gauges": [{"lat": 53.3, "lon": 6.9, "offset_m": -0.1},
+                                          {"lat": 53.4, "lon": 6.9, "offset_m": -0.1},
+                                          {"lat": 53.4, "lon": 6.8, "offset_m": -0.1}]}}}
+    sep = gds.gauge_offset_grid(lats, lons, surface, "netherlands", table, "r")
+    inside = names == "netherlands"
+    assert inside.any() and not inside.all()
+    base = msl_lat_surface.separation(surface, lats.ravel()[inside], lons.ravel()[inside])
+    assert np.allclose(sep.ravel()[inside], base - 0.1)
+    assert np.isnan(sep.ravel()[~inside]).all()
+    with pytest.raises(ValueError):
+        gds.gauge_offset_grid(lats, lons, surface, "netherlands",
+                              {"regions": {"r": {"gauges": table["regions"]["r"]["gauges"][:2]}}}, "r")
+
+
+def test_no_separation_in_the_inner_ems_dollard():
+    import numpy as np
+    import msl_lat_surface
+    _, surface = msl_lat_surface.read(SURFACE)
+    # Delfzijl and the Dollard, both inside NLLAT2018; the Dollard is cut out
+    lats, lons = np.array([[53.328, 53.27]]), np.array([[6.931, 7.10]])
+    assert (msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel()) == "netherlands").all()
+    table = {"regions": {"dcsm_wadden": {"gauges": [{"lat": 53.3, "lon": 6.9, "offset_m": -0.1},
+                                                    {"lat": 53.4, "lon": 6.9, "offset_m": -0.1},
+                                                    {"lat": 53.4, "lon": 6.8, "offset_m": -0.1}]}}}
+    sep = gds.gauge_offset_grid(lats, lons, surface, "netherlands", table, "dcsm_wadden")
+    assert np.isfinite(sep[0, 0]) and np.isnan(sep[0, 1])
+
+
+def test_no_separation_behind_the_haringvliet_sluices():
+    import numpy as np
+    import msl_lat_surface
+    _, surface = msl_lat_surface.read(SURFACE)
+    # seaward of the dam, Haringvliet, Hollandsch Diep, the tidal Spui, and a
+    # lake node as eccodes gives it (meant at 51.8325 N 4.05 E, on two box edges)
+    lats = np.array([[51.860, 51.780, 51.700, 51.850, 51.83249999999943]])
+    lons = np.array([[4.000, 4.190, 4.400, 4.380, 4.049999999999951]])
+    assert (msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel()) == "netherlands").all()
+    table = {"regions": {"dcsm_delta": {"gauges": [{"lat": 51.6, "lon": 3.7, "offset_m": -0.1},
+                                                   {"lat": 51.5, "lon": 4.0, "offset_m": -0.1},
+                                                   {"lat": 51.98, "lon": 4.12, "offset_m": -0.1}]}}}
+    sep = gds.gauge_offset_grid(lats, lons, surface, "netherlands", table, "dcsm_delta")
+    assert list(np.isfinite(sep[0])) == [True, False, False, True, False]
+
+
+def test_offset_grid_needs_as_many_gauges_as_the_validation():
+    import validate_datum
+    assert gds.MIN_OFFSET_GAUGES == validate_datum.MIN_GAUGES

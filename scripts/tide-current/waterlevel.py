@@ -182,6 +182,89 @@ def mask_above_local(field, valid, window=11, max_above_m=0.5, min_neighbours=10
     return valid, int(start.sum() - valid.sum())
 
 
+def mask_still_raised(fields, valids, hours, window=11, max_above_m=0.2, still_m=0.02,
+                      min_still_hours=3, region_moving_m=0.10, min_neighbours=3, max_passes=10):
+    """Drop cells that stand still above the water around them: dry flats that
+    keep a stagnant level ("pond") through the falling tide. Returns
+    (valids_out, removed per step).
+
+    fields/valids: per step (nj, ni) arrays, hours: lead hour per step. A cell
+    is still from one hour to the next when it moves less than still_m; only
+    steps one hour apart count. An hour is running when the median of the
+    region's valid cells moves more than region_moving_m (open water moves
+    too). In a still run holding at least min_still_hours running hours
+    (slack hours inside it neither count nor break it), every step of the
+    run where the cell stands more than max_above_m above the median of the
+    OTHER valid cells in its window x window neighbourhood, or has fewer than
+    min_neighbours of them (a remnant on a dry flat), becomes missing.
+    Water is not still for that long while the region's tide runs, and it
+    does not stand above its neighbours; a pond on a flat does both. The neighbours' median is
+    taken again after each pass (max_passes), so a raised patch is peeled
+    from its rim in. Only cells are removed, never added.
+
+    Why: on DCSM runs the pond filter (mask_ponded) and mask_above_local
+    (0.5 m) leave flats standing more than 0.3 m above the water for hours
+    (run 2026-12-24 06Z: 63 Wadden cells, see rws_dcsm.STILL_RAISED_FILTER), which a level above
+    chart datum would turn into water that is not there (#53).
+    """
+    F = np.stack([np.asarray(f, dtype=float) for f in fields])
+    V = np.stack([np.asarray(v, dtype=bool) for v in valids]) & np.isfinite(F)
+    out = V.copy()
+    nt = F.shape[0]
+    removed = [0] * nt
+    if window % 2 != 1 or window < 3:
+        raise ValueError("window must be odd and >= 3")
+    if nt < min_still_hours + 1:
+        return list(out), removed
+    hours = np.asarray(hours, dtype=float)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        region = np.array([np.nanmedian(np.where(V[k], F[k], np.nan)) for k in range(nt)])
+    hourly = np.diff(hours) == 1
+    running = hourly & (np.abs(np.diff(region)) > region_moving_m)
+    # A still run: consecutive hourly transitions in which the cell moves
+    # less than still_m. Slack hours (region not running) neither count nor
+    # break it, so a pond is not let through for a few steps after slack. A
+    # run with >= min_still_hours running transitions marks all its steps.
+    still = V[1:] & V[:-1] & (np.abs(np.diff(F, axis=0)) < still_m) & hourly[:, None, None]
+    nk = still.shape[0]
+    count = np.zeros(still.shape, dtype=int)
+    c = np.zeros(F.shape[1:], dtype=int)
+    for k in range(nk):
+        c = np.where(still[k], c + running[k], 0)
+        count[k] = c
+    total = np.where(still, count, 0)  # running hours of the whole run, carried back
+    for k in range(nk - 2, -1, -1):
+        total[k] = np.where(still[k] & still[k + 1], total[k + 1], total[k])
+    flagged = total >= min_still_hours
+    in_run = np.zeros_like(V)
+    in_run[:-1] |= flagged
+    in_run[1:] |= flagged
+    h = window // 2
+    for k in np.flatnonzero(in_run.any(axis=(1, 2))):
+        for _ in range(max_passes):
+            cand = in_run[k] & out[k]
+            if not cand.any():
+                break
+            vals = np.where(out[k], F[k], np.nan)
+            padded = np.pad(vals, h, constant_values=np.nan)
+            win = np.lib.stride_tricks.sliding_window_view(padded, (window, window))
+            js, is_ = np.nonzero(cand)
+            w = win[js, is_].reshape(len(js), window * window).copy()
+            w[:, (window * window) // 2] = np.nan
+            n = np.isfinite(w).sum(axis=1)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                med = np.nanmedian(w, axis=1)
+            # Too few neighbours: a still remnant with no water around it.
+            bad = (n < min_neighbours) | (F[k, js, is_] - med > max_above_m)
+            if not bad.any():
+                break
+            out[k, js[bad], is_[bad]] = False
+            removed[k] += int(bad.sum())
+    return list(out), removed
+
+
 def _above_local_pass(field, valid, window, max_above_m, min_neighbours, rows_todo=None):
     h = window // 2
     nr, nc = field.shape
