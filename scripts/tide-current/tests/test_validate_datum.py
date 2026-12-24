@@ -139,6 +139,9 @@ def test_accept_low_passes_only_a_below_floor_bias_with_a_reason():
     assert vd.accept_low(_score(-0.80), "reason")["verdict"] == "pass"
     far = vd.accept_low(_score(-0.90), "reason")
     assert far["verdict"] == "fail" and "does not cover" in far["reasons"][-1]
+    row = {"verdict": "fail", "below_floor": True, "reasons": ["bias"], "warnings": [], "min_bias_m": -0.283}
+    assert vd.accept_low({**row, "bias_m": -0.783}, "reason")["verdict"] == "pass"  # exactly 0.5 m
+    assert vd.accept_low({**row, "bias_m": -0.784}, "reason")["verdict"] == "fail"
 
 
 def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
@@ -168,6 +171,30 @@ def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
     assert verdict == "fail"
     verdict, rows = vd.validate_region(grid, gauges[:1], None, start, end, str(tmp_path))
     assert verdict == "pass"
+
+
+def test_cmems_series_uses_the_gauges_max_km(monkeypatch):
+    # The only cell with a separation is ~4.2 km east of the gauge (Ullapool).
+    la = np.round(np.arange(57.85, 57.95, 0.0135), 4)
+    lo = np.round(np.arange(-5.30, -5.00, 0.025), 4)
+    values = np.full((la.size, lo.size), np.nan)
+    j = int(np.argmin(abs(la - 57.8955)))
+    i = int(np.argmin(abs(lo - (-5.1568 + 4.2 / (111.2 * np.cos(np.radians(57.8955)))))))
+    values[j, i] = 3.0
+    t = hours(2)
+    asked = {}
+
+    def box(self, lat, lon, start, end, half_deg=0.1):
+        asked["half_deg"] = half_deg
+        return t, la, lo, np.zeros((t.size, la.size, lo.size))
+
+    monkeypatch.setattr(vd.Cmems, "box", box)
+    c = vd.Cmems.__new__(vd.Cmems)
+    gauge = {"id": "Ullapool", "lat": 57.8955, "lon": -5.1568}
+    assert c.series(gauge, (la, lo, values), None, None) is None
+    got = c.series({**gauge, "max_km": 5}, (la, lo, values), None, None)
+    assert got is not None and got["sep"] == 3.0 and 3.5 < got["km"] < 5
+    assert asked["half_deg"] * 111.2 * np.cos(np.radians(57.9)) >= 5
 
 
 def test_max_km_per_gauge():
@@ -280,13 +307,14 @@ def test_read_insitu_file_takes_the_depth_level_with_data(tmp_path):
     assert v.tolist() == pytest.approx([0.3, 0.4])
 
 
-@pytest.mark.parametrize("layout", ["no qc", "1-D qc", "tie", "time qc"])
+@pytest.mark.parametrize("layout", ["no qc", "1-D qc", "tie", "time qc", "qc on one level"])
 def test_read_insitu_file_depth_levels_other_layouts(tmp_path, layout):
     netCDF4 = pytest.importorskip("netCDF4")
     path = tmp_path / "tg.nc"
     with netCDF4.Dataset(path, "w") as ds:
         ds.createDimension("TIME", 3)
         ds.createDimension("DEPTH", 2)
+        ds.createDimension("ONE", 1)
         tv = ds.createVariable("TIME", "f8", ("TIME",))
         tv.units = "days since 1950-01-01T00:00:00Z"
         tv[:] = 27737.0 + np.arange(3) / 24
@@ -299,12 +327,16 @@ def test_read_insitu_file_depth_levels_other_layouts(tmp_path, layout):
         if layout == "1-D qc":
             q = ds.createVariable("SLEV_QC", "i1", ("TIME",))
             q[:] = [1, 1, 4]
+        if layout == "qc on one level":
+            q = ds.createVariable("SLEV_QC", "i1", ("TIME", "ONE"))
+            q[:, 0] = [1, 4, 1]
         if layout == "time qc":  # column 1 has more samples, but at bad times
             s[:, 0] = [1.0, np.nan, np.nan]
             tq = ds.createVariable("TIME_QC", "i1", ("TIME",))
             tq[:] = [1, 4, 4]
     _, v, _ = gauge_obs.read_insitu_file(path.read_bytes())
-    want = {"no qc": [0.3, 0.4, 0.5], "1-D qc": [0.3, 0.4], "tie": [1.0, 2.0, 3.0], "time qc": [1.0]}[layout]
+    want = {"no qc": [0.3, 0.4, 0.5], "1-D qc": [0.3, 0.4], "tie": [1.0, 2.0, 3.0], "time qc": [1.0],
+            "qc on one level": [0.3, 0.5]}[layout]
     assert v.tolist() == pytest.approx(want)
 
 

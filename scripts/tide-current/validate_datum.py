@@ -213,7 +213,8 @@ def accept_low(row, reason):
     failure and a bias further down still fail."""
     if not reason or row.get("verdict") != "fail" or not row.get("below_floor") or len(row["reasons"]) != 1:
         return row
-    if row["bias_m"] < row["min_bias_m"] - ACCEPT_LOW_MAX_M:
+    # Both are rounded to mm: compare in mm, so exactly ACCEPT_LOW_MAX_M passes.
+    if round(row["bias_m"] - row["min_bias_m"], 3) < -ACCEPT_LOW_MAX_M:
         return {**row, "reasons": row["reasons"] + [f"more than {ACCEPT_LOW_MAX_M:.1f} m below the floor: "
                                                     f"accept_low ({reason}) does not cover it"]}
     low = row["reasons"][0]

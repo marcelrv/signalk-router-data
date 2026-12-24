@@ -142,6 +142,8 @@ def read_insitu_file(data):
         datum = getattr(slev, "sea_level_datum", None)
         v = np.ma.filled(slev[:].astype(np.float64), np.nan)
         qc = np.ma.filled(ds["SLEV_QC"][:], 9) if "SLEV_QC" in ds.variables else None
+        if qc is not None and qc.ndim == 2 and (v.ndim == 1 or qc.shape[1] != v.shape[1]):
+            qc = qc[:, 0]  # QC on one depth level only: it applies to the series
         if v.ndim == 2:
             # Some files (DGT Cascais, Lagos) hold SLEV on several DEPTH levels,
             # with the data in one of them: take the one with most good samples.
