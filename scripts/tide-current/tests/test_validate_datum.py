@@ -278,7 +278,8 @@ OFFSET_SOURCES = {
 }
 NOT_AN_OFFSET = re.compile(r"\b(unknown|not known|needs?|missing|tbd|todo|to be determined|placeholder"
                            r"|pending|unverified)\b|\?", re.IGNORECASE)
-NEEDS_OFFSET = re.compile(r"\bneeds? an offset\b", re.IGNORECASE)
+# A datum quoted in an excluded gauge's reason, as in "datum 'Harbour Local Datum' needs ...".
+QUOTED_DATUM = re.compile(r"\bdatum\s*'", re.IGNORECASE)
 OFFSET_PREFIX = "offset = "
 MAX_OFFSET_M = 4.0  # largest real one is 3.0 m (KilrushLough); catches most centimetre slips
 
@@ -305,8 +306,8 @@ def gauge_entry_problems(g):
       hand-set offset when upstream changes the datum, so a stale offset fails.)
     - A used gauge on any other datum needs an offset sourced for that datum
       (see OFFSET_SOURCES); a datum without a listed source can't be used.
-    - An excluded gauge needs a reason. A reason saying the gauge needs an offset
-      is exactly "datum '<the gauge's datum>' needs an offset to chart datum".
+    - An excluded gauge needs a reason; a datum it quotes as "datum '<name>'" is
+      the gauge's own datum.
     """
     problems = []
     use, off, reason = g.get("use"), g.get("to_chart_datum_m"), g.get("reason")
@@ -326,7 +327,8 @@ def gauge_entry_problems(g):
     elif isinstance(reason, str) and not reason.strip():
         problems.append("reason is empty")
     if use is True:
-        on_cd = datum.strip().lower() in gauge_obs.CHART_DATUM_NAMES or datum == "zero_hydrographique"
+        name = datum.strip().lower()
+        on_cd = name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
         if not on_cd and not sourced_offset(reason, OFFSET_SOURCES.get(datum, ())):
             problems.append(f"datum {datum!r} is not chart datum: the reason must be "
                             f"'offset = <what>, <source>', not {reason!r}")
@@ -335,9 +337,12 @@ def gauge_entry_problems(g):
     elif use is False:
         if reason is None:
             problems.append("an excluded gauge needs a reason")
-        elif (reason and NEEDS_OFFSET.search(reason)
-              and reason != f"datum '{datum}' needs an offset to chart datum"):
-            problems.append(f"reason {reason!r} does not match the gauge's datum {datum!r}")
+        else:
+            # Drop the quotes of the gauge's own datum; any quote left names another one.
+            own = re.compile(r"\bdatum\s*'" + re.escape(datum) + r"'(?![A-Za-z])", re.IGNORECASE)
+            rest = own.sub("", reason) if datum else reason
+            if QUOTED_DATUM.search(rest):
+                problems.append(f"reason {reason!r} quotes a datum other than the gauge's {datum!r}")
     return problems
 
 
@@ -368,6 +373,7 @@ EXCLUDED = {"id": "X", "datum": "Harbour Local Datum", "to_chart_datum_m": 0.0, 
     {**GOOD_LOCAL, "reason": GOOD_LOCAL["reason"] + " (needs a recheck in 2027)"},
     {"id": "X", "datum": "Admiralty Chart Datum", "to_chart_datum_m": 0.0, "use": True},
     {"id": "X", "datum": "zero_hydrographique", "msl_above_cd_m": None, "to_chart_datum_m": 0.0, "use": True},
+    {"id": "X", "datum": " ZERO_HYDROGRAPHIQUE ", "to_chart_datum_m": 0.0, "use": True},
     {"id": "X", "datum": "Ordnance Datum Malin Head", "to_chart_datum_m": 2.949, "use": True,
      "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork"},
     {"id": "X", "datum": "Malin Head OSGM15 Ordnance Datum", "to_chart_datum_m": 0.89, "use": True,
@@ -375,6 +381,13 @@ EXCLUDED = {"id": "X", "datum": "Harbour Local Datum", "to_chart_datum_m": 0.0, 
     EXCLUDED,
     {**EXCLUDED, "datum": "unknown", "reason": "datum 'unknown' needs an offset to chart datum"},
     {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False, "reason": "state OLD"},
+    {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False,
+     "reason": "offset not required; drying harbour the model does not resolve"},
+    {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False,
+     "reason": "offset is documented; sensor replacement required"},
+    {**EXCLUDED, "reason": NEEDS + "."},
+    {**EXCLUDED, "datum": "King's Datum", "reason": "datum 'King's Datum' needs an offset to chart datum"},
+    {**EXCLUDED, "datum": "Mariners' Datum", "reason": "datum 'Mariners' Datum' needs an offset to chart datum"},
 ])
 def test_gauge_entry_valid(entry):
     assert gauge_entry_problems(entry) == []
@@ -419,9 +432,14 @@ def test_gauge_entry_valid(entry):
     ({k: v for k, v in EXCLUDED.items() if k != "reason"}, "needs a reason"),
     ({**EXCLUDED, "reason": ""}, "reason is empty"),
     ({**EXCLUDED, "reason": None}, "needs a reason"),
-    ({**EXCLUDED, "reason": NEEDS.replace("Harbour", "Harbor")}, "does not match"),
-    ({**EXCLUDED, "reason": NEEDS + "."}, "does not match"),
-    ({**EXCLUDED, "reason": "Datum 'Harbour Local' Needs an offset"}, "does not match"),
+    ({**EXCLUDED, "reason": NEEDS.replace("Harbour", "Harbor")}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "Datum 'Harbour Local' Needs an offset"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum  'Geodetic Datum' needs an offset to chart datum"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum 'Geodetic Datum': needs an offset to chart datum"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum 'Harbour Local Datum's predecessor' needs an offset"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum 'Geodetic Datum' needs offset to chart datum"}, "quotes a datum"),
+    ({**EXCLUDED, "reason": "datum 'Geodetic Datum' needs an offset to chart datum; no offset available"},
+     "quotes a datum"),
 ])
 def test_gauge_entry_invalid(entry, problem):
     problems = gauge_entry_problems(entry)
