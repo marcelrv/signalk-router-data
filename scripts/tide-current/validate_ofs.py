@@ -88,8 +88,9 @@ LEAD_SPAN_H = 6
 FILL_ABS = 1e3
 # Range-read block size for the regulargrid files.
 BLOCK_SIZE = 2 ** 19
-# Pooled cells (nearest first) whose native cells are read per gauge.
-CANDIDATES = 9
+# At most this many pooled cells within the radius (nearest first) are read
+# per gauge.
+CANDIDATES = 400
 # Files per process pool: each batch gets fresh workers, so the per-process
 # range-read caches stay small. (ProcessPoolExecutor's max_tasks_per_child
 # hangs on Python 3.12.3, 2026-12-24.)
@@ -260,10 +261,9 @@ def _open(url):
 def read_windows(url, var, windows):
     """Native (field, zeta, u, v, mask, (Latitude, Longitude, h)) of each
     window (j0, j1, i0, i1) of one file, plus its model version; None when the file is missing. The
-    mask is read per file: in CIOFS it follows wetting and drying. (The
-    generator reads it from a cycle's first file; the per-file mask only
-    differs on intertidal cells, which the currents and depth tests drop
-    anyway.) The offset fingerprint is read by OfsGrid (first and last file
+    mask is read per file (in CIOFS it follows wetting and drying);
+    region_series uses that of the cycle's first file read, as the generator
+    uses its cycle's first file. The offset fingerprint is read by OfsGrid (first and last file
     of the window)."""
     try:
         f, h = _open(url)
@@ -384,12 +384,13 @@ class OfsGrid:
         return r
 
     def candidates(self, gauge):
-        """Up to CANDIDATES pooled cells within the radius, nearest first, and
-        the native window (block aligned) that holds them."""
+        """The pooled cells within the radius (at most CANDIDATES), nearest
+        first, and the native window (block aligned) that holds them."""
         d = vd.km(gauge["lat"], gauge["lon"], self.lat_p, self.lon_p)
         r = self.radius(gauge)
-        order = np.argsort(d, axis=None)[:CANDIDATES]
-        cells = [np.unravel_index(k, d.shape) for k in order if d.flat[k] <= r]
+        inside = np.flatnonzero(d.ravel() <= r)
+        order = inside[np.argsort(d.flat[inside], kind="stable")][:CANDIDATES]
+        cells = [np.unravel_index(k, d.shape) for k in order]
         if not cells:
             return None
         bj = [c[0] for c in cells]
@@ -432,13 +433,27 @@ def region_series(mid, grid, gauges, files, workers):
     windows = [cands[i]["window"] for i in ids]
     jobs = [(file_url(mid, day, cyc, lead), var, windows) for day, cyc, lead, _ in files]
     ts, vals, versions, missing, bad = [], {i: [] for i in ids}, {}, 0, 0
-    ref_off, offset_changed, grid_changed = None, 0, 0
+    offset_changed, grid_changed = 0, 0
+    # NOAA's offset in the gauge windows must be that of the first file, whose
+    # fingerprint the report stores.
+    ref_off = [grid.offset[w[0]:w[1], w[2]:w[3]].astype(np.float64) for w in windows]
+    cycle_mask = {}
+
+    def no_value(vt):
+        # A scheduled step without a usable file: NaN, so the share of valid
+        # steps (pick_cell) is over the whole schedule.
+        ts.append(vt)
+        for i in ids:
+            vals[i].append([np.nan] * len(cands[i]["cells"]))
+
     for (day, cyc, lead, vt), got in _read_all(files, jobs, workers):
         if got is None:
             missing += 1
+            no_value(vt)
             continue
         if isinstance(got, str):
             bad += 1
+            no_value(vt)
             print(f"    {mid} {day:%Y%m%d} t{cyc}z f{lead:03d}: {got}", file=sys.stderr)
             continue
         arrays, version = got
@@ -447,16 +462,17 @@ def region_series(mid, grid, gauges, files, workers):
                for a, w in zip(arrays, windows)):
             # Not scored, and the window is not one model state: no pass.
             grid_changed += 1
+            no_value(vt)
             print(f"    {mid} {day:%Y%m%d} t{cyc}z f{lead:03d}: grid differs from the first file", file=sys.stderr)
             continue
-        # NOAA's offset (field - zeta) in the gauge windows must be that of the first file.
         offs = [_clean(a[0]) - _clean(a[1]) for a in arrays]
-        if ref_off is None:
-            ref_off = [o.copy() for o in offs]
-        elif offsets_changed(ref_off, offs):
+        if offsets_changed(ref_off, offs):
             offset_changed += 1
+        # The mask of the cycle's first file read (files come in valid-time
+        # order, so that is its shortest lead), as the generator keeps it.
+        masks = cycle_mask.setdefault((day, cyc), [a[4] for a in arrays])
         ts.append(vt)
-        for i, (fld, z, u, v, mask, _) in zip(ids, arrays):
+        for i, (fld, z, u, v, _, _), mask in zip(ids, arrays, masks):
             c = cands[i]
             j0, j1, i0, i1 = c["window"]
             depth = grid.depth[j0:j1, i0:i1] if grid.depth is not None else None

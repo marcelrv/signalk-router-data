@@ -419,3 +419,79 @@ def test_coops_http_400_raises_with_the_co_ops_reason(monkeypatch):
     with pytest.raises(ValueError, match="supported Datum values are: MSL, NAVD.*HTTP 400"):
         gauge_obs.coops({"station": "8777812", "datum": "MLLW"}, datetime(2026, 11, 24, tzinfo=UTC),
                         datetime(2026, 11, 25, tzinfo=UTC))
+
+
+# ---------------------------------------------------------------------------
+# PR review follow-ups
+# ---------------------------------------------------------------------------
+
+def _fake_grid(ny=4, nx=4, ps=2):
+    g = vo.OfsGrid.__new__(vo.OfsGrid)
+    g.ps, g.min_depth, g.depth = ps, 0.3, None
+    lat = np.repeat(40 + 0.01 * np.arange(ny)[:, None], nx, axis=1)
+    lon = np.repeat(-70 + 0.01 * np.arange(nx)[None, :], ny, axis=0)
+    g.lat_p = lat.reshape(ny // ps, ps, nx // ps, ps).mean(axis=(1, 3))
+    g.lon_p = lon.reshape(ny // ps, ps, nx // ps, ps).mean(axis=(1, 3))
+    g.raw = {"Latitude": lat, "Longitude": lon, "h": np.full((ny, nx), 10.0)}
+    g.offset = np.full((ny, nx), 0.5, dtype=np.float32)
+    return g
+
+
+def _arrays(g, w, off=0.5, mask=None):
+    j0, j1, i0, i1 = w
+    z = np.zeros((j1 - j0, i1 - i0))
+    u = np.ones_like(z)
+    m = np.ones_like(z) if mask is None else mask
+    geo = tuple(g.raw[n][j0:j1, i0:i1] for n in vo.GRID_VARS)
+    return (z + off, z, u, u, m, geo)
+
+
+def test_candidates_include_every_cell_within_the_radius():
+    g = vo.OfsGrid.__new__(vo.OfsGrid)
+    g.ps = 1
+    g.lat_p, g.lon_p = np.meshgrid(38 + 0.01 * np.arange(10), -122 + 0.01 * np.arange(10), indexing="ij")
+    c = g.candidates({"lat": 38.045, "lon": -121.955, "max_km": 3})
+    d = vd.km(38.045, -121.955, g.lat_p, g.lon_p)
+    assert len(c["cells"]) == int((d <= g.radius({"lat": 38.045, "max_km": 3})).sum()) > 9
+    assert [x[2] for x in c["cells"]] == sorted(x[2] for x in c["cells"])
+
+
+def test_region_series_missing_steps_offset_reference_and_cycle_mask(monkeypatch):
+    g = _fake_grid()
+    gauge = {"id": "1", "lat": 40.005, "lon": -69.995}
+    w = g.candidates(gauge)["window"]
+    day = datetime(2026, 12, 1, tzinfo=UTC)
+    files = [(day, "00", k, day.timestamp() + k * 3600) for k in (1, 2, 3, 4)]
+    dry = np.zeros((w[1] - w[0], w[3] - w[2]))
+    results = [([_arrays(g, w, mask=dry)], "v1"),        # cycle's first file: all masked
+               None,                                    # missing file
+               ([_arrays(g, w)], "v1"),                 # wet mask, but the cycle mask is kept
+               ([_arrays(g, w, off=0.6)], "v1")]        # NOAA's offset changed
+    monkeypatch.setattr(vo, "_read_all", lambda f, j, n: zip(f, results))
+    series, versions, counts = vo.region_series("tbofs", g, [gauge], files, 1)
+    v = series["1"]["v"][:, 0]
+    assert series["1"]["t"].size == 4 and np.isnan(v).all()   # masked or missing at every step
+    assert counts["missing"] == 1 and counts["offset_changed"] == 1 and versions == {"v1": 3}
+
+
+def test_region_series_checks_offset_against_the_bound_first_file(monkeypatch):
+    g = _fake_grid()
+    gauge = {"id": "1", "lat": 40.005, "lon": -69.995}
+    w = g.candidates(gauge)["window"]
+    day = datetime(2026, 12, 1, tzinfo=UTC)
+    files = [(day, "00", 1, day.timestamp())]
+    monkeypatch.setattr(vo, "_read_all", lambda f, j, n: zip(f, [([_arrays(g, w, off=0.7)], "v1")]))
+    _, _, counts = vo.region_series("tbofs", g, [gauge], files, 1)
+    assert counts["offset_changed"] == 1                       # first window read differs from grid.offset
+
+
+def test_discover_gauges_keeps_regions_it_does_not_draft(monkeypatch, tmp_path):
+    import discover_gauges
+    import datum_separation
+    out = tmp_path / "gauges.json"
+    ofs = {"cbofs": [{"id": "8636580", "source": "coops", "use": True}]}
+    out.write_text(json.dumps({"comment": "x", "regions": ofs}))
+    monkeypatch.setattr(datum_separation, "load", lambda *a, **k: {"grids": []})
+    monkeypatch.setattr("sys.argv", ["discover_gauges.py", "--out", str(out), "--month", "202611"])
+    discover_gauges.main()
+    assert json.loads(out.read_text())["regions"] == ofs
