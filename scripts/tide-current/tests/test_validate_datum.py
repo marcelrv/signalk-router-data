@@ -122,6 +122,61 @@ def test_score_lower_bound_depends_on_the_surface():
     assert _score(-2.0, surface="eot20", sep=3.0)["verdict"] == "fail"
 
 
+def test_accept_low_passes_only_a_below_floor_bias_with_a_reason():
+    low = _score(-0.40, surface="france")
+    assert low["verdict"] == "fail" and low["below_floor"]
+    ok = vd.accept_low(low, "chart datum below LAT, source X")
+    assert ok["verdict"] == "pass" and ok["reasons"] == []
+    assert ok["accepted_low"] == "chart datum below LAT, source X"
+    assert any(w.startswith("safe side, bias -0.40") for w in ok["warnings"])
+    assert vd.accept_low(low, None)["verdict"] == "fail"
+    assert vd.accept_low(low, "")["verdict"] == "fail"
+    # Too much water is never accepted.
+    high = _score(+0.15)
+    assert vd.accept_low(high, "reason")["verdict"] == "fail"
+    assert vd.accept_low(_score(-0.05), "reason") == _score(-0.05)
+    # Only down to ACCEPT_LOW_MAX_M below the floor (-0.35 on france).
+    assert vd.accept_low(_score(-0.80), "reason")["verdict"] == "pass"
+    far = vd.accept_low(_score(-0.90), "reason")
+    assert far["verdict"] == "fail" and "does not cover" in far["reasons"][-1]
+
+
+def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
+    t = hours(30)
+    obs = tide(t)
+
+    class Model:
+        def series(self, gauge, sep, start, end):
+            off = {"low": -0.6, "high": +0.3}[gauge["id"]]
+            return {"t": t, "v": obs + off, "sep": 0.0, "lat": 48.0, "lon": -4.5, "km": 0.5}
+
+    monkeypatch.setattr(vd, "_download", lambda url, path: str(tmp_path / "x"))
+    monkeypatch.setattr(vd, "_verify_sha256", lambda path, sha: None)
+    monkeypatch.setattr(vd, "read_separation", lambda path: None)
+    monkeypatch.setattr(vd, "model_for", lambda grid, cache: Model())
+    monkeypatch.setattr(gauge_obs, "observations", lambda g, s, e, c: (t, obs, set()))
+    monkeypatch.setattr(msl_lat_surface, "source_names", lambda s, la, lo: ["france"])
+    monkeypatch.setattr(msl_lat_surface, "separation", lambda s, la, lo: np.array([3.0]))
+    start = vd.datetime(2026, 1, 1, tzinfo=vd.timezone.utc)
+    end = start + vd.timedelta(days=30)
+    grid = {"region_id": "r", "filename": "f", "sha256": "s"}
+    gauges = [{"id": "low", "source": "cmems_insitu", "use": True, "accept_low": "a sourced reason here"},
+              {"id": "high", "source": "cmems_insitu", "use": True, "accept_low": "a sourced reason here"}]
+    verdict, rows = vd.validate_region(grid, gauges, None, start, end, str(tmp_path))
+    assert rows[0]["verdict"] == "pass" and rows[0]["accepted_low"]
+    assert rows[1]["verdict"] == "fail"  # too much water is never accepted
+    assert verdict == "fail"
+    verdict, rows = vd.validate_region(grid, gauges[:1], None, start, end, str(tmp_path))
+    assert verdict == "pass"
+
+
+def test_max_km_per_gauge():
+    lats, lons = np.array([57.0, 57.0135]), np.array([-5.0, -4.975])
+    default = vd.max_km(lats, lons)
+    assert default >= vd.MAX_KM and vd.max_km(lats, lons, {"id": "X"}) == default
+    assert vd.max_km(lats, lons, {"max_km": 5}) == 5.0
+
+
 def test_score_no_data_on_low_coverage():
     s = _score(0.0, drop=0.7)
     assert s["verdict"] == "no data"
@@ -205,6 +260,67 @@ def test_read_insitu_file_keeps_good_samples(tmp_path):
     assert t[1] - t[0] == pytest.approx(2 * 3600)
 
 
+def test_read_insitu_file_takes_the_depth_level_with_data(tmp_path):
+    # DGT files (Cascais, Lagos) have SLEV on DEPTH -3, 0, 5 m, data only at 0.
+    netCDF4 = pytest.importorskip("netCDF4")
+    path = tmp_path / "tg.nc"
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("TIME", 3)
+        ds.createDimension("DEPTH", 3)
+        tv = ds.createVariable("TIME", "f8", ("TIME",))
+        tv.units = "days since 1950-01-01T00:00:00Z"
+        tv[:] = 27737.0 + np.arange(3) / 24
+        s = ds.createVariable("SLEV", "f4", ("TIME", "DEPTH"), fill_value=-99999.0)
+        s.sea_level_datum = "Geodetic Datum"
+        s[:, 1] = [0.3, 0.4, 0.5]
+        q = ds.createVariable("SLEV_QC", "i1", ("TIME", "DEPTH"), fill_value=-127)
+        q[:, 1] = [1, 1, 4]
+    t, v, datum = gauge_obs.read_insitu_file(path.read_bytes())
+    assert datum == "Geodetic Datum"
+    assert v.tolist() == pytest.approx([0.3, 0.4])
+
+
+@pytest.mark.parametrize("layout", ["no qc", "1-D qc", "tie", "time qc"])
+def test_read_insitu_file_depth_levels_other_layouts(tmp_path, layout):
+    netCDF4 = pytest.importorskip("netCDF4")
+    path = tmp_path / "tg.nc"
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("TIME", 3)
+        ds.createDimension("DEPTH", 2)
+        tv = ds.createVariable("TIME", "f8", ("TIME",))
+        tv.units = "days since 1950-01-01T00:00:00Z"
+        tv[:] = 27737.0 + np.arange(3) / 24
+        s = ds.createVariable("SLEV", "f4", ("TIME", "DEPTH"), fill_value=-99999.0)
+        if layout == "tie":
+            s[:, 0] = [1.0, 2.0, 3.0]  # column 0 wins a tie
+            s[:, 1] = [7.0, 8.0, 9.0]
+        else:
+            s[:, 1] = [0.3, 0.4, 0.5]
+        if layout == "1-D qc":
+            q = ds.createVariable("SLEV_QC", "i1", ("TIME",))
+            q[:] = [1, 1, 4]
+        if layout == "time qc":  # column 1 has more samples, but at bad times
+            s[:, 0] = [1.0, np.nan, np.nan]
+            tq = ds.createVariable("TIME_QC", "i1", ("TIME",))
+            tq[:] = [1, 4, 4]
+    _, v, _ = gauge_obs.read_insitu_file(path.read_bytes())
+    want = {"no qc": [0.3, 0.4, 0.5], "1-D qc": [0.3, 0.4], "tie": [1.0, 2.0, 3.0], "time qc": [1.0]}[layout]
+    assert v.tolist() == pytest.approx(want)
+
+
+def test_discover_keeps_hand_edits():
+    import discover_gauges
+    prev = {"id": "X", "use": True, "to_chart_datum_m": 2.0, "reason": "offset = ...",
+            "accept_low": "a sourced reason", "max_km": 5}
+    g = discover_gauges.keep_hand_edits({"id": "X", "use": False, "to_chart_datum_m": 0.0,
+                                         "reason": "drafted"}, prev)
+    assert {k: g[k] for k in discover_gauges.HAND_KEYS} == {k: prev[k] for k in discover_gauges.HAND_KEYS}
+    g = discover_gauges.keep_hand_edits({"id": "X", "use": False, "to_chart_datum_m": 0.0, "reason": "drafted",
+                                         "accept_low": "stale", "max_km": 9}, {"id": "X", "use": True,
+                                                                               "to_chart_datum_m": 0.0})
+    assert "reason" not in g and "accept_low" not in g and "max_km" not in g and g["use"] is True
+
+
 # ---------------------------------------------------------------------------
 # ARCO chunk reader
 # ---------------------------------------------------------------------------
@@ -270,11 +386,13 @@ def test_surface_source_names():
 # source here when a new one is used, so that a typo or a source copied from
 # another network fails. This checks the form, not the value or station number.
 REDMAR = re.compile(r"\bPuertos del Estado REDMAR report GLOB_\d_\d_\d{4}\b")
+INSTITUTO_HIDROGRAFICO = re.compile(r"\bInstituto Hidrografico, ZH note 2023\b")
 MARINE_INSTITUTE = re.compile(r"\bMarine Institute ERDDAP (IrishNationalTideGaugeNetwork|imiTidePrediction)\b")
 OFFSET_SOURCES = {
     "Harbour Local Datum": (REDMAR,),
     "Ordnance Datum Malin Head": (MARINE_INSTITUTE,),
     "Malin Head OSGM15 Ordnance Datum": (MARINE_INSTITUTE,),
+    "Geodetic Datum": (INSTITUTO_HIDROGRAFICO,),  # DGT gauges on Cascais 1938
 }
 NOT_AN_OFFSET = re.compile(r"\b(unknown|not known|needs?|missing|tbd|todo|to be determined|placeholder"
                            r"|pending|unverified|not from)\b|\?", re.IGNORECASE)
@@ -306,11 +424,23 @@ def gauge_entry_problems(g):
       hand-set offset when upstream changes the datum, so a stale offset fails.)
     - A used gauge on any other datum needs an offset sourced for that datum
       (see OFFSET_SOURCES); a datum without a listed source can't be used.
+    - `accept_low` (a used gauge's reason why a low bias is safe) is a few words;
+      `max_km` is a distance in km, at most 10.
     - An excluded gauge needs a reason; a datum it quotes as "datum '<name>'" is
       the gauge's own datum.
     """
     problems = []
     use, off, reason = g.get("use"), g.get("to_chart_datum_m"), g.get("reason")
+    if "accept_low" in g:
+        low = g["accept_low"]
+        if not isinstance(low, str) or len(low.split()) < 5:
+            problems.append(f"accept_low must give the reason in a few words, not {low!r}")
+        if use is not True:
+            problems.append("accept_low only on a used gauge")
+    if "max_km" in g:
+        mk = g["max_km"]
+        if isinstance(mk, bool) or not isinstance(mk, (int, float)) or not 0 < mk <= 10:
+            problems.append(f"max_km must be a distance in km (0-10], not {mk!r}")
     datum = g.get("datum") or ""
     if not isinstance(datum, str) or not datum.strip():
         problems.append("datum is missing")
@@ -379,6 +509,10 @@ EXCLUDED = {"id": "X", "datum": "Harbour Local Datum", "to_chart_datum_m": 0.0, 
     {"id": "X", "datum": "Malin Head OSGM15 Ordnance Datum", "to_chart_datum_m": 0.89, "use": True,
      "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP imiTidePrediction at this site"},
     EXCLUDED,
+    {"id": "X", "datum": "Geodetic Datum", "to_chart_datum_m": 2.0, "use": True,
+     "reason": "offset = ZH 2.00 m below NMA Cascais 1938, Instituto Hidrografico, ZH note 2023"},
+    {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": True,
+     "accept_low": "ZH below LAT on this coast, per the source", "max_km": 5},
     {**EXCLUDED, "datum": "unknown", "reason": "datum 'unknown' needs an offset to chart datum"},
     {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False, "reason": "state OLD"},
     {"id": "X", "datum": "chart datum", "to_chart_datum_m": 0.0, "use": False,
@@ -413,10 +547,15 @@ def test_gauge_entry_valid(entry):
      "not chart datum"),
     ({**GOOD_LOCAL, "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork"},
      "not chart datum"),  # a source for another datum
-    ({**GOOD_LOCAL, "datum": "Geodetic Datum"}, "not chart datum"),  # no source listed for it
     ({**GOOD_LOCAL, "reason": "offset = IHM chart datum not from Puertos del Estado REDMAR report GLOB_2_3_3114"},
      "not chart datum"),
     ({**GOOD_LOCAL, "to_chart_datum_m": None}, "metres"),
+    ({**GOOD_LOCAL, "accept_low": ""}, "accept_low must"),
+    ({**GOOD_LOCAL, "accept_low": "ok"}, "accept_low must"),
+    ({**EXCLUDED, "accept_low": "a reason of a few words here"}, "only on a used gauge"),
+    ({**GOOD_LOCAL, "max_km": 50}, "max_km must"),
+    ({**GOOD_LOCAL, "max_km": "5"}, "max_km must"),
+    ({**GOOD_LOCAL, "datum": "Geodetic Datum"}, "not chart datum"),  # REDMAR is not a source for it
     ({**GOOD_LOCAL, "to_chart_datum_m": True}, "metres"),
     ({**GOOD_LOCAL, "to_chart_datum_m": float("inf")}, "metres"),
     ({**GOOD_LOCAL, "reason": 5}, "must be text"),

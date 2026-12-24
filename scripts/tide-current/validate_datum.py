@@ -38,6 +38,11 @@ Gate per gauge (#28 E with the lower bound split by surface, 2026-12-18):
     is EOT20, which keeps a safety margin and so reads low by design (the
     floor also leaves room for a chart datum a little below LAT and a model
     mean level a little low; decided 2026-12-18 after the first run).
+  A gauge whose only failure is a bias below that bound, by at most
+  ACCEPT_LOW_MAX_M, passes "on the safe side" when gauges.json gives it a
+  sourced `accept_low` reason (the water left out is explained, e.g. a chart
+  datum below LAT); the shortfall stays in the report as a warning
+  (2026-12-24).
   p95 (outside storm days) > P95_MAX is a warning, not a failure: on
   macro-tidal coasts it mostly reflects the model's tide timing, which no
   separation grid can fix (2026-12-18). The report does not assign a cause;
@@ -90,6 +95,9 @@ OFFICIAL_MIN_M = 0.35
 P95_MAX = 0.15
 MARGIN_FLOOR_SCALE = 1 / 3
 MARGIN_FLOOR_M = 0.25
+# accept_low lowers a gauge's floor by at most this much, so a later gross
+# fault at an accepted gauge (a sensor jump, a wrong grid) still fails.
+ACCEPT_LOW_MAX_M = 0.5
 OFFICIAL_SURFACES = {"france", "denmark", "netherlands", "ram"}
 STORM_M = 0.15
 MAX_STORM_FRACTION = 0.2
@@ -192,8 +200,25 @@ def score(tm, vm, to, vo, window_hours, surface_name, sep_surface):
         warnings.append(f"p95 {p95_calm:+.2f} m > +{P95_MAX:.2f}")
     if out["bias_m"] < out["min_bias_m"]:
         reasons.append(f"bias {out['bias_m']:+.2f} m < {out['min_bias_m']:+.2f}")
+        out["below_floor"] = True
     out.update(verdict="fail" if reasons else "pass", reasons=reasons, warnings=warnings)
     return out
+
+
+def accept_low(row, reason):
+    """A gauge whose only failure is a bias below the lower bound, by at most
+    ACCEPT_LOW_MAX_M, passes on the safe side when gauges.json gives a
+    sourced reason (`accept_low`): the water left out is explained. The
+    shortfall stays in the report as a warning. Too much water, any other
+    failure and a bias further down still fail."""
+    if not reason or row.get("verdict") != "fail" or not row.get("below_floor") or len(row["reasons"]) != 1:
+        return row
+    if row["bias_m"] < row["min_bias_m"] - ACCEPT_LOW_MAX_M:
+        return {**row, "reasons": row["reasons"] + [f"more than {ACCEPT_LOW_MAX_M:.1f} m below the floor: "
+                                                    f"accept_low ({reason}) does not cover it"]}
+    low = row["reasons"][0]
+    return {**row, "verdict": "pass", "reasons": [], "accepted_low": reason,
+            "warnings": row.get("warnings", []) + [f"safe side, {low}, accepted: {reason}"]}
 
 
 def datum_mismatch(gauge, datums):
@@ -259,7 +284,11 @@ def km(lat1, lon1, lat2, lon2):
     return np.hypot((lat2 - lat1) * 111.2, (lon2 - lon1) * 111.2 * np.cos(np.radians(lat1)))
 
 
-def max_km(lats, lons):
+def max_km(lats, lons, gauge=None):
+    """Search radius for a gauge's cell; gauges.json can set it per gauge
+    (`max_km`, e.g. a gauge up a loch the grid does not reach)."""
+    if gauge and gauge.get("max_km"):
+        return float(gauge["max_km"])
     dlat = abs(lats[1] - lats[0]) * 111.2
     dlon = abs(lons[1] - lons[0]) * 111.2 * math.cos(math.radians(float(np.mean(lats))))
     return max(MAX_KM, MAX_CELLS * math.hypot(dlat, dlon))
@@ -387,7 +416,11 @@ class Cmems:
 
     def series(self, gauge, sep, start, end):
         lats, lons, values = sep
-        got = self.box(gauge["lat"], gauge["lon"], start, end)
+        # The box must hold every cell within the search radius (in longitude
+        # degrees, which shrink with latitude); 0.1 deg covers the default.
+        radius = max_km(lats, lons, gauge)
+        half_deg = max(0.1, 1.1 * radius / (111.2 * math.cos(math.radians(gauge["lat"]))))
+        got = self.box(gauge["lat"], gauge["lon"], start, end, half_deg=half_deg)
         if got is None:
             return None
         t, la, lo, z = got
@@ -402,7 +435,7 @@ class Cmems:
                (np.abs(lons[i] - LO) < 0.1 * abs(lons[1] - lons[0]))
         s = np.where(same, values[j, i], np.nan)
         d = km(gauge["lat"], gauge["lon"], LA, LO)
-        ok = (frac >= MIN_VALID_FRACTION) & np.isfinite(s) & (d <= max_km(lats, lons))
+        ok = (frac >= MIN_VALID_FRACTION) & np.isfinite(s) & (d <= max_km(lats, lons, gauge))
         if not ok.any():
             return None
         jj, ii = np.unravel_index(np.argmin(np.where(ok, d, np.inf)), d.shape)
@@ -460,7 +493,7 @@ class Stofs:
         g = self.g
         lats, lons, values = sep
         d = km(gauge["lat"], gauge["lon"], *np.meshgrid(lats, lons, indexing="ij"))
-        ok = np.isfinite(values) & (d <= max_km(lats, lons))
+        ok = np.isfinite(values) & (d <= max_km(lats, lons, gauge))
         if not ok.any():
             return None
         runs = []
@@ -598,6 +631,7 @@ def validate_region(grid, gauges, surface, start, end, cache_dir):
             name = msl_lat_surface.source_names(surface, ms["lat"], ms["lon"])[0]
             sep_surface = float(msl_lat_surface.separation(surface, np.array([ms["lat"]]), np.array([ms["lon"]]))[0])
             row.update(score(ms["t"], ms["v"] + ms["sep"], to, vo, hours, name, sep_surface))
+            row = accept_low(row, gauge.get("accept_low"))
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
                        separation_m=round(ms["sep"], 3), obs_datums=sorted(datums))
         except Exception as e:

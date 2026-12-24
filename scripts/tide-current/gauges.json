@@ -1,5 +1,5 @@
 {
- "comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py (month 202611), then edited by hand: use/reason/to_chart_datum_m.",
+ "comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py (month 202611), then edited by hand: use/reason/to_chart_datum_m/accept_low/max_km.",
  "regions": {
   "ibi_biscay": [
    {
@@ -39,7 +39,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6270 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24"
    },
    {
     "id": "SocoaTG",
@@ -64,7 +64,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6274 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24; also upriver (Nive/Adour)"
    },
    {
     "id": "SantanderTG",
@@ -90,7 +90,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6273 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24"
    },
    {
     "id": "BayonneQuaiDeLessepsTG",
@@ -103,7 +103,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6272 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24"
    },
    {
     "id": "UrtTG",
@@ -116,7 +116,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6275 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24; also upriver (Nive/Adour)"
    },
    {
     "id": "AngletConvergentTG",
@@ -129,7 +129,19 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 6271 (Vigicrues) gives no chart-datum status for its sensor zero (check 2026-12-24); BayonneBoucau, 0.2 km away, is used instead"
+   },
+   {
+    "id": "BayonneBoucau",
+    "source": "shom_refmar",
+    "station": 94,
+    "lat": 43.52732,
+    "lon": -1.51483,
+    "institution": "Shom",
+    "datum": "zero_hydrographique",
+    "msl_above_cd_m": "2.53",
+    "to_chart_datum_m": 0.0,
+    "use": true
    },
    {
     "id": "ArcachonEyracTG",
@@ -154,7 +166,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 308 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24"
    },
    {
     "id": "PontSeudreTG",
@@ -179,7 +191,7 @@
     "datum": "chart datum (provisional)",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'chart datum (provisional)' needs an offset to chart datum"
+    "reason": "Shom REFMAR station 736 (Vigicrues): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-24"
    },
    {
     "id": "LaRochelleTG",
@@ -439,7 +451,7 @@
     "datum": "Geodetic Datum",
     "to_chart_datum_m": 0.0,
     "use": false,
-    "reason": "datum 'Geodetic Datum' needs an offset to chart datum"
+    "reason": "tide damped in the inlet: model/gauge amplitude 1.97, lag +90 min, dRMSE 0.61 m (check 2026-12-24); its offset would be +2.00 m (ZH below NMA Cascais 1938)"
    },
    {
     "id": "HuelvaTG",
@@ -464,7 +476,8 @@
     "institution": "Hydrographic Institute",
     "datum": "Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "accept_low": "Portuguese chart datum ZH (2.00 m below NMA Cascais 1938, Instituto Hidrografico) lies about 0.4 m below LAT; the whole coast reads 0.4-0.5 m low beyond the EOT20 margin (check 2026-12-24)"
    },
    {
     "id": "CascaisTG",
@@ -475,9 +488,9 @@
     "lon": -9.4167,
     "institution": "Directorate-General for Territorial Development",
     "datum": "Geodetic Datum",
-    "to_chart_datum_m": 0.0,
-    "use": false,
-    "reason": "datum 'Geodetic Datum' needs an offset to chart datum"
+    "to_chart_datum_m": 2.0,
+    "use": true,
+    "reason": "offset = ZH 2.00 m below the adopted mean level NMA Cascais 1938 (the DGT geodetic datum), Instituto Hidrografico, ZH note 2023 (20230915_ZH_portal_hidrografico)"
    },
    {
     "id": "NazareTG",
@@ -489,7 +502,8 @@
     "institution": "Hydrographic Institute",
     "datum": "Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "accept_low": "Portuguese chart datum ZH (2.00 m below NMA Cascais 1938, Instituto Hidrografico) lies about 0.4 m below LAT; the whole coast reads 0.4-0.5 m low beyond the EOT20 margin (check 2026-12-24)"
    },
    {
     "id": "LeixoesTG",
@@ -652,7 +666,8 @@
     "datum": "Ordnance Datum Malin Head",
     "to_chart_datum_m": 2.949,
     "use": true,
-    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)",
+    "accept_low": "EOT20 surface about 0.7 m low in inner Galway Bay: same mean level above LAT as RossaveelPier (Marine Institute), 0.6 m less separation (check 2026-12-24)"
    },
    {
     "id": "Ballyglass",
@@ -665,7 +680,8 @@
     "datum": "Ordnance Datum Malin Head",
     "to_chart_datum_m": 2.109,
     "use": true,
-    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)"
+    "reason": "offset = LAT - OD Malin from Marine Institute ERDDAP IrishNationalTideGaugeNetwork (constant Nov-Dec 2026)",
+    "accept_low": "EOT20 surface about 0.55 m low in Broadhaven Bay against the neighbouring Marine Institute gauges (check 2026-12-24)"
    },
    {
     "id": "Sligo",
@@ -1217,7 +1233,9 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "max_km": 5,
+    "reason": "max_km 5: the grid has no separation inside Loch Broom; the cell 4.2 km out matches the gauge: amplitude 1.02, lag +10 min, dRMSE 0.13 m (check 2026-12-24)"
    },
    {
     "id": "Kinlochbervie",
@@ -1243,7 +1261,8 @@
     "institution": "Hydrographic and oceanographic service of the French navy",
     "datum": "chart datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "accept_low": "Shom BathyElli gives NM-ZH 4.99 m here, the port's own NM is 5.49 m above ZH (Shom REFMAR station 628): the official grid leaves out 0.5 m (check 2026-12-24)"
    },
    {
     "id": "CherbourgTG",
@@ -1303,7 +1322,8 @@
     "institution": "South West Coastal Monitoring",
     "datum": "Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "accept_low": "EOT20 surface low in Lyme Bay; the region reads 0.3-0.5 m low beyond the EOT20 margin (check 2026-12-24)"
    },
    {
     "id": "Bournemouth",
@@ -1315,7 +1335,8 @@
     "institution": "National Oceanography Centre",
     "datum": "Admiralty Chart Datum",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": true,
+    "accept_low": "EOT20 surface low in Poole Bay; the region reads 0.3-0.5 m low beyond the EOT20 margin (check 2026-12-24)"
    },
    {
     "id": "Portsmouth",
