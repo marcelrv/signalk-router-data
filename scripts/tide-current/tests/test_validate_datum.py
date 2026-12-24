@@ -201,7 +201,10 @@ def test_max_km_per_gauge():
     lats, lons = np.array([57.0, 57.0135]), np.array([-5.0, -4.975])
     default = vd.max_km(lats, lons)
     assert default >= vd.MAX_KM and vd.max_km(lats, lons, {"id": "X"}) == default
-    assert vd.max_km(lats, lons, {"max_km": 5}) == 5.0
+    assert vd.max_km(lats, lons, {"max_km": 5}) == max(5.0, default)
+    assert vd.max_km(lats, lons, {"max_km": default + 3}) == default + 3
+    # never narrower than the grid's own radius
+    assert vd.max_km(lats, lons, {"max_km": 0.1}) == default
 
 
 def test_score_no_data_on_low_coverage():

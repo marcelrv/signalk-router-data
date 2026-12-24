@@ -221,7 +221,7 @@ def score(tm, vm, to, vo, window_hours, surface_name, sep_surface):
     if out["bias_m"] > BIAS_MAX:
         reasons.append(f"bias {out['bias_m']:+.2f} m > +{BIAS_MAX:.2f} (too much water)")
     if not (p95_calm <= P95_MAX):
-        warnings.append(f"p95 {p95_calm:+.2f} m > +{P95_MAX:.2f}")
+        warnings.append(f"p95 {out['p95_calm_m']:+.2f} m > +{P95_MAX:.2f}")
     if out["bias_m"] < out["min_bias_m"]:
         reasons.append(f"bias {out['bias_m']:+.2f} m < {out['min_bias_m']:+.2f}")
         out["below_floor"] = True
@@ -310,13 +310,15 @@ def km(lat1, lon1, lat2, lon2):
 
 
 def max_km(lats, lons, gauge=None):
-    """Search radius for a gauge's cell; gauges.json can set it per gauge
-    (`max_km`, e.g. a gauge up a loch the grid does not reach)."""
-    if gauge and gauge.get("max_km"):
-        return float(gauge["max_km"])
+    """Search radius for a gauge's cell. gauges.json can widen it per gauge
+    (`max_km`, e.g. a gauge up a loch the grid does not reach), never narrow
+    it: a smaller radius could turn a failing gauge into "no cell"."""
     dlat = abs(lats[1] - lats[0]) * 111.2
     dlon = abs(lons[1] - lons[0]) * 111.2 * math.cos(math.radians(float(np.mean(lats))))
-    return max(MAX_KM, MAX_CELLS * math.hypot(dlat, dlon))
+    radius = max(MAX_KM, MAX_CELLS * math.hypot(dlat, dlon))
+    if gauge and gauge.get("max_km"):
+        radius = max(radius, float(gauge["max_km"]))
+    return radius
 
 
 # ---------------------------------------------------------------------------
