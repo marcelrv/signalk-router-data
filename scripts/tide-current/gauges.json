@@ -490,7 +490,8 @@
     "datum": "Geodetic Datum",
     "to_chart_datum_m": 2.0,
     "use": true,
-    "reason": "offset = ZH 2.00 m below the adopted mean level NMA Cascais 1938 (the DGT geodetic datum), Instituto Hidrografico, ZH note 2023 (20230915_ZH_portal_hidrografico)"
+    "reason": "offset = ZH 2.00 m below the adopted mean level NMA Cascais 1938 (the DGT geodetic datum), Instituto Hidrografico, ZH note 2023 (20230915_ZH_portal_hidrografico)",
+    "accept_low": "Portuguese chart datum ZH (2.00 m below NMA Cascais 1938, Instituto Hidrografico) lies about 0.4 m below LAT; the whole coast reads 0.4-0.5 m low beyond the EOT20 margin (check 2026-12-24)"
    },
    {
     "id": "NazareTG",

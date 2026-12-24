@@ -604,7 +604,7 @@ class Dcsm:
         import netCDF4
         lats, lons, values = sep
         d = km(gauge["lat"], gauge["lon"], self.lat, self.lon)
-        rows, cols = np.nonzero(np.isfinite(d) & (d <= max_km(lats, lons)))
+        rows, cols = np.nonzero(np.isfinite(d) & (d <= max_km(lats, lons, gauge)))
         if rows.size == 0:
             return None
         r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1

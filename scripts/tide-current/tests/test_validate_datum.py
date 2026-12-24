@@ -156,7 +156,7 @@ def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
     monkeypatch.setattr(vd, "_download", lambda url, path: str(tmp_path / "x"))
     monkeypatch.setattr(vd, "_verify_sha256", lambda path, sha: None)
     monkeypatch.setattr(vd, "read_separation", lambda path: None)
-    monkeypatch.setattr(vd, "model_for", lambda grid, cache: Model())
+    monkeypatch.setattr(vd, "model_for", lambda grid, cache, *args, **kwargs: Model())
     monkeypatch.setattr(gauge_obs, "observations", lambda g, s, e, c: (t, obs, set()))
     monkeypatch.setattr(msl_lat_surface, "source_names", lambda s, la, lo: ["france"])
     monkeypatch.setattr(msl_lat_surface, "separation", lambda s, la, lo: np.array([3.0]))
