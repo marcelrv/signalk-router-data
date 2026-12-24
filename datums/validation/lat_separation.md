@@ -253,3 +253,54 @@
 | OUINNE | 3.1 | ram | 720 | +0.01 | -0.35 | +0.02 | 0.05 | +0.09 | 0 | 0.96 | +10 | pass |
 | OUVEA | 1.1 | ram | 720 | -0.02 | -0.35 | -0.02 | 0.05 | +0.06 | 0 | 0.94 | +10 | pass |
 | THIO | – | – | 0 | – | – | – | – | – | – | – | – | excluded: state OLD |
+
+### dcsm_delta: pass
+
+2026-11-06 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+The gauge offsets were fitted on this same window (00Z runs, leads 0-23 h), so this table is in-sample; the leave-one-out in scripts/tide-current/dcsm_datum_offsets.json is the check on a gauge the offsets did not see. Leads beyond 23 h are not in it. Re-check on new data, with longer leads, due February 2027.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| breskens.veerhaven | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24) |
+| cadzand.2 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24) |
+| hansweert | 0.1 | netherlands | 1152 | -0.13 | -0.35 | -0.13 | 0.10 | +0.01 | 0 | 1.03 | +0 | pass |
+| oosterschelde.roompotsluis.buiten | 0.1 | netherlands | 1147 | -0.14 | -0.35 | -0.15 | 0.06 | -0.04 | 0 | 1.02 | +0 | pass |
+| rilland.bath | 0.1 | netherlands | 1152 | -0.12 | -0.35 | -0.13 | 0.11 | +0.05 | 0 | 1.04 | +0 | pass |
+| stavenisse | 0.1 | netherlands | 1152 | -0.14 | -0.35 | -0.14 | 0.06 | -0.03 | 0 | 1.01 | +0 | pass |
+| terneuzen | 0.2 | netherlands | 1152 | -0.12 | -0.35 | -0.14 | 0.12 | +0.07 | 1 | 0.99 | +0 | pass |
+| vlissingen | 0.1 | netherlands | 1144 | -0.13 | -0.35 | -0.14 | 0.06 | -0.03 | 0 | 1.01 | +0 | pass |
+| westkapelle | 0.1 | netherlands | 1152 | -0.16 | -0.35 | -0.17 | 0.06 | -0.06 | 0 | 1.00 | +0 | pass |
+| yerseke | 0.1 | netherlands | 1152 | -0.14 | -0.35 | -0.13 | 0.08 | -0.02 | 0 | 1.02 | +0 | pass |
+| hoekvanholland | 0.1 | netherlands | 1150 | -0.16 | -0.35 | -0.16 | 0.06 | -0.05 | 0 | 1.02 | +0 | pass |
+| maassluis | 0.4 | netherlands | 1152 | -0.21 | -0.35 | -0.21 | 0.07 | -0.09 | 0 | 1.02 | +0 | pass |
+| vlaardingen | 0.2 | netherlands | 1152 | -0.27 | -0.35 | -0.27 | 0.07 | -0.13 | 0 | 1.00 | +0 | pass |
+| spijkenisse.oudemaas | – | – | 0 | – | – | – | – | – | – | – | – | excluded: DCSM does not follow this gauge (Oude Maas): 2026-11-06..12-24 amplitude ratio 1.27, dRMSE 0.38 m, model plus separation 0.69 m below the water (the safe side), so it cannot check the grid |
+| brouwershavensche.gat.08 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has quality-00 measurements for about 40% of the window, 2026-11-06..12-24 |
+| zuidland.spui | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has no astronomical tide here, so no SA term for the seasonal margin (checked 2026-12-24) |
+
+### dcsm_wadden: pass
+
+2026-11-06 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+The gauge offsets were fitted on this same window (00Z runs, leads 0-23 h), so this table is in-sample; the leave-one-out in scripts/tide-current/dcsm_datum_offsets.json is the check on a gauge the offsets did not see. Leads beyond 23 h are not in it. Re-check on new data, with longer leads, due February 2027.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ameland.nes | 0.3 | netherlands | 1152 | -0.21 | -0.35 | -0.22 | 0.08 | -0.08 | 1 | 1.00 | +0 | pass |
+| delfzijl | 0.2 | netherlands | 1152 | -0.17 | -0.35 | -0.17 | 0.10 | -0.01 | 0 | 1.03 | +0 | pass |
+| denhelder.marsdiep | 0.1 | netherlands | 1152 | -0.20 | -0.35 | -0.21 | 0.06 | -0.10 | 0 | 0.99 | +0 | pass |
+| denoever.waddenzee.voorhaven | – | – | 0 | – | – | – | – | – | – | – | – | excluded: harbour behind the Afsluitdijk sluices: the model cell is a pond (amplitude ratio 0.00), and ddapi20 has measurements only from 2026-11-26 |
+| eemshaven.haven | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24) |
+| harlingen.waddenzee | 0.0 | netherlands | 1152 | -0.21 | -0.35 | -0.22 | 0.08 | -0.08 | 0 | 1.00 | +0 | pass |
+| holwerd.veersteiger | – | – | 0 | – | – | – | – | – | – | – | – | excluded: ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24) |
+| huibertgat | 0.3 | netherlands | 1135 | -0.20 | -0.35 | -0.20 | 0.07 | -0.07 | 0 | 1.01 | +0 | pass |
+| kornwerderzand.waddenzee.buitenhaven | 0.1 | netherlands | 1152 | -0.20 | -0.35 | -0.20 | 0.07 | -0.08 | 0 | 1.02 | +0 | pass |
+| lauwersoog.waddenzee | 0.2 | netherlands | 1152 | -0.19 | -0.35 | -0.19 | 0.08 | -0.06 | 1 | 0.99 | +0 | pass |
+| nieuwestatenzijl.dollard | – | – | 0 | – | – | – | – | – | – | – | – | excluded: inner Dollard, which the model does not resolve: no model cell within 2 km has the gauge's tide (amplitude ratio 0.71 at the nearest) |
+| schiermonnikoog.waddenzee | 0.1 | netherlands | 1152 | -0.21 | -0.35 | -0.22 | 0.10 | -0.09 | 4 | 0.97 | +0 | pass |
+| terschelling.noordzee | 0.1 | netherlands | 1152 | -0.19 | -0.35 | -0.19 | 0.06 | -0.08 | 0 | 0.99 | +0 | pass |
+| terschelling.west | 0.5 | netherlands | 1152 | -0.23 | -0.35 | -0.24 | 0.14 | -0.08 | 4 | 0.95 | +10 | pass |
+| texel.oudeschild | 0.2 | netherlands | 1152 | -0.21 | -0.35 | -0.21 | 0.06 | -0.10 | 0 | 1.02 | +0 | pass |
+| vlieland.haven | 0.2 | netherlands | 1152 | -0.21 | -0.35 | -0.21 | 0.08 | -0.07 | 0 | 1.03 | +10 | pass |
+| wierumergronden | 0.1 | netherlands | 1149 | -0.19 | -0.35 | -0.20 | 0.06 | -0.08 | 0 | 1.01 | +0 | pass |

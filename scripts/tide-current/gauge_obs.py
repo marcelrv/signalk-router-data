@@ -14,6 +14,10 @@ Readers:
   - shom_refmar: Shom REFMAR / data.shom.fr, public API, heights above the
     hydrographic zero (chart datum). Raw real-time data (source 1), not
     quality-controlled, so it goes through despike().
+  - rws_ddapi: Rijkswaterstaat WaterWebservices (ddapi20), public API, CC0:
+    measured water level (WATHTE, ProcesType "meting", 10 min) in cm above
+    NAP. Recent data are not yet validated by RWS ("Ongecontroleerd"); only
+    quality code 00 is kept, and despike() runs as for every reader.
 
 Every reader's result goes through despike() as well, so one stuck or
 spiking sample cannot dominate a percentile.
@@ -41,6 +45,13 @@ INSITU_PRODUCTS = {
 CHART_DATUM_NAMES = {"admiralty chart datum", "chart datum", "chart datum 2025"}
 
 SHOM_API = "https://services.data.shom.fr/maregraphie"
+RWS_API = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
+# One ddapi20 request per this many days (a 49-day request of 10-min data
+# answered fine on 2026-12-24; shorter pieces keep each answer small).
+RWS_CHUNK_DAYS = 16
+# A chunk is cached only once it ended this long ago: RWS checks and corrects
+# recent measurements ("Ongecontroleerd") in the weeks after.
+RWS_CACHE_AFTER_DAYS = 30
 SHOM_SOURCE = 1
 
 # despike(): a sample further than this from the median of its window is dropped.
@@ -244,7 +255,88 @@ def shom_refmar(gauge, start, end, cache_dir=None):
     return t[sel], v[sel], {"zero_hydrographique"}
 
 
-READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar}
+# ---------------------------------------------------------------------------
+# Rijkswaterstaat ddapi20
+# ---------------------------------------------------------------------------
+
+def parse_rws(payload):
+    """(t, v metres, datums) of the measured water level in a ddapi20
+    OphalenWaarnemingen answer: ProcesType "meting" only (an answer also holds
+    the forecast and the astronomical tide), quality code 00, no fill values."""
+    t, v, datums = [], [], set()
+    if not isinstance(payload, dict):  # not an answer: no data
+        payload = {}
+    for w in payload.get("WaarnemingenLijst") or []:
+        meta = w.get("AquoMetadata") or {}
+        if meta.get("ProcesType") != "meting":
+            continue
+        ref = (meta.get("Hoedanigheid") or {}).get("Code")
+        if ref:
+            datums.add(ref)
+        for m in w.get("MetingenLijst") or []:
+            x = (m.get("Meetwaarde") or {}).get("Waarde_Numeriek")
+            if x is None or abs(x) >= 900 or (m.get("WaarnemingMetadata") or {}).get("Kwaliteitswaardecode") != "00":
+                continue  # 999999999 = no value
+            when = datetime.fromisoformat(m["Tijdstip"])
+            if when.tzinfo is None:  # ddapi20 gives an offset; without one it is not local time
+                when = when.replace(tzinfo=timezone.utc)
+            t.append(when.timestamp())
+            v.append(x / 100.0)
+    t, v = np.array(t, dtype=np.float64), np.array(v, dtype=np.float64)
+    order = np.argsort(t, kind="stable")
+    t, idx = np.unique(t[order], return_index=True)
+    return t, v[order][idx], datums
+
+
+def _post_json(url, body, timeout=240):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"User-Agent": USER_AGENT, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def rws_ddapi(gauge, start, end, cache_dir=None):
+    """Measured water level (m above NAP) of the RWS location gauge["code"]."""
+    start, end = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+    ts, vs, datums = [np.zeros(0)], [np.zeros(0)], set()
+    a = start
+    while a < end:
+        b = min(a + timedelta(days=RWS_CHUNK_DAYS), end)
+        name = f"rws/{gauge['code']}_{a:%Y%m%d%H}_{b:%Y%m%d%H}.json"
+        path = os.path.join(cache_dir, name) if cache_dir else None
+        if path and os.path.exists(path):
+            with open(path, "rb") as f:
+                raw = f.read()
+        else:
+            body = {"Locatie": {"Code": gauge["code"]},
+                    "AquoPlusWaarnemingMetadata": {"AquoMetadata": {
+                        "Compartiment": {"Code": "OW"}, "Grootheid": {"Code": "WATHTE"},
+                        "Hoedanigheid": {"Code": "NAP"}}},
+                    "Periode": {"Begindatumtijd": a.strftime("%Y-%m-%dT%H:%M:%S.000+00:00"),
+                                "Einddatumtijd": b.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")}}
+            raw = _post_json(RWS_API, body) or b"{}"  # an empty answer: no data
+            # Cache only a complete, successful answer: not an error, and not a
+            # chunk whose last day may still be filling in.
+            final = b < datetime.now(timezone.utc) - timedelta(days=RWS_CACHE_AFTER_DAYS)
+            doc = json.loads(raw)
+            if path and final and isinstance(doc, dict) and doc.get("Succesvol"):
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(f"{path}.{os.getpid()}.tmp", "wb") as f:
+                    f.write(raw)
+                os.replace(f"{path}.{os.getpid()}.tmp", path)
+        t, v, d = parse_rws(json.loads(raw))
+        ts.append(t)
+        vs.append(v)
+        datums |= d
+        a = b
+    t, v = np.concatenate(ts), np.concatenate(vs)
+    t, idx = np.unique(t, return_index=True)
+    v = v[idx]
+    sel = (t >= start.timestamp()) & (t < end.timestamp())
+    return t[sel], v[sel], datums
+
+
+READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar, "rws_ddapi": rws_ddapi}
 
 
 def drop_stuck(t, v, min_s=STUCK_S):

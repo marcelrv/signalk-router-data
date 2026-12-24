@@ -1,0 +1,497 @@
+{
+ "comment": "Offsets of DCSM-FM sep from NAP at RWS gauges, with a seasonal margin; made by dcsm_datum_offsets.py, used by generate_datum_separation.py (#53).",
+ "window": {
+  "start": "2026-11-06T00:00:00+00:00",
+  "end": "2026-12-24T00:00:00+00:00",
+  "model": "matroos-collector archive, 00Z runs, leads 0-23 h",
+  "observations": "RWS ddapi20 WATHTE NAP meting, quality code 00"
+ },
+ "offset": "offset_m = -bias_m - (sa_window_m + sa_amp_m)",
+ "regions": {
+  "dcsm_wadden": {
+   "gauges": [
+    {
+     "id": "ameland.nes",
+     "lat": 53.42977,
+     "lon": 5.75945,
+     "cell": [
+      53.4306,
+      5.76345
+     ],
+     "km": 0.28,
+     "n": 1152,
+     "bias_m": -0.078,
+     "sa_window_m": 0.104,
+     "sa_amp_m": 0.116,
+     "offset_m": -0.141
+    },
+    {
+     "id": "delfzijl",
+     "lat": 53.328,
+     "lon": 6.931,
+     "cell": [
+      53.32771,
+      6.92755
+     ],
+     "km": 0.23,
+     "n": 1152,
+     "bias_m": -0.146,
+     "sa_window_m": 0.078,
+     "sa_amp_m": 0.092,
+     "offset_m": -0.024
+    },
+    {
+     "id": "denhelder.marsdiep",
+     "lat": 52.96436,
+     "lon": 4.74499,
+     "cell": [
+      52.96301,
+      4.74496
+     ],
+     "km": 0.15,
+     "n": 1152,
+     "bias_m": -0.045,
+     "sa_window_m": 0.098,
+     "sa_amp_m": 0.109,
+     "offset_m": -0.162
+    },
+    {
+     "id": "harlingen.waddenzee",
+     "lat": 53.17563,
+     "lon": 5.40934,
+     "cell": [
+      53.17562,
+      5.4087
+     ],
+     "km": 0.04,
+     "n": 1152,
+     "bias_m": -0.112,
+     "sa_window_m": 0.1,
+     "sa_amp_m": 0.111,
+     "offset_m": -0.099
+    },
+    {
+     "id": "huibertgat",
+     "lat": 53.57375,
+     "lon": 6.39843,
+     "cell": [
+      53.57564,
+      6.40102
+     ],
+     "km": 0.27,
+     "n": 1135,
+     "bias_m": -0.091,
+     "sa_window_m": 0.089,
+     "sa_amp_m": 0.105,
+     "offset_m": -0.104
+    },
+    {
+     "id": "kornwerderzand.waddenzee.buitenhaven",
+     "lat": 53.07459,
+     "lon": 5.33476,
+     "cell": [
+      53.07531,
+      5.3359
+     ],
+     "km": 0.11,
+     "n": 1152,
+     "bias_m": -0.111,
+     "sa_window_m": 0.095,
+     "sa_amp_m": 0.105,
+     "offset_m": -0.089
+    },
+    {
+     "id": "lauwersoog.waddenzee",
+     "lat": 53.40833,
+     "lon": 6.19605,
+     "cell": [
+      53.40849,
+      6.19866
+     ],
+     "km": 0.17,
+     "n": 1152,
+     "bias_m": -0.031,
+     "sa_window_m": 0.092,
+     "sa_amp_m": 0.106,
+     "offset_m": -0.167
+    },
+    {
+     "id": "schiermonnikoog.waddenzee",
+     "lat": 53.46894,
+     "lon": 6.20291,
+     "cell": [
+      53.46942,
+      6.20207
+     ],
+     "km": 0.08,
+     "n": 1152,
+     "bias_m": -0.073,
+     "sa_window_m": 0.098,
+     "sa_amp_m": 0.111,
+     "offset_m": -0.135
+    },
+    {
+     "id": "terschelling.noordzee",
+     "lat": 53.44249,
+     "lon": 5.33303,
+     "cell": [
+      53.44293,
+      5.33274
+     ],
+     "km": 0.05,
+     "n": 1152,
+     "bias_m": -0.018,
+     "sa_window_m": 0.088,
+     "sa_amp_m": 0.103,
+     "offset_m": -0.172
+    },
+    {
+     "id": "terschelling.west",
+     "lat": 53.36304,
+     "lon": 5.22003,
+     "cell": [
+      53.35858,
+      5.21787
+     ],
+     "km": 0.52,
+     "n": 1152,
+     "bias_m": -0.029,
+     "sa_window_m": 0.105,
+     "sa_amp_m": 0.117,
+     "offset_m": -0.193
+    },
+    {
+     "id": "texel.oudeschild",
+     "lat": 53.03883,
+     "lon": 4.85019,
+     "cell": [
+      53.03804,
+      4.85242
+     ],
+     "km": 0.17,
+     "n": 1152,
+     "bias_m": -0.073,
+     "sa_window_m": 0.098,
+     "sa_amp_m": 0.11,
+     "offset_m": -0.135
+    },
+    {
+     "id": "vlieland.haven",
+     "lat": 53.29613,
+     "lon": 5.09146,
+     "cell": [
+      53.29411,
+      5.09231
+     ],
+     "km": 0.23,
+     "n": 1152,
+     "bias_m": -0.044,
+     "sa_window_m": 0.098,
+     "sa_amp_m": 0.11,
+     "offset_m": -0.164
+    },
+    {
+     "id": "wierumergronden",
+     "lat": 53.51583,
+     "lon": 5.95826,
+     "cell": [
+      53.51673,
+      5.95703
+     ],
+     "km": 0.13,
+     "n": 1149,
+     "bias_m": -0.071,
+     "sa_window_m": 0.088,
+     "sa_amp_m": 0.102,
+     "offset_m": -0.119
+    }
+   ],
+   "skipped": [],
+   "leave_one_out": [
+    {
+     "id": "ameland.nes",
+     "offset_loo_m": -0.138,
+     "bias_window_m": -0.216,
+     "worst_no_season_m": 0.004
+    },
+    {
+     "id": "delfzijl",
+     "offset_loo_m": -0.131,
+     "bias_window_m": -0.277,
+     "worst_no_season_m": -0.107
+    },
+    {
+     "id": "denhelder.marsdiep",
+     "offset_loo_m": -0.132,
+     "bias_window_m": -0.177,
+     "worst_no_season_m": 0.03
+    },
+    {
+     "id": "harlingen.waddenzee",
+     "offset_loo_m": -0.124,
+     "bias_window_m": -0.236,
+     "worst_no_season_m": -0.025
+    },
+    {
+     "id": "huibertgat",
+     "offset_loo_m": -0.133,
+     "bias_window_m": -0.224,
+     "worst_no_season_m": -0.03
+    },
+    {
+     "id": "kornwerderzand.waddenzee.buitenhaven",
+     "offset_loo_m": -0.119,
+     "bias_window_m": -0.23,
+     "worst_no_season_m": -0.03
+    },
+    {
+     "id": "lauwersoog.waddenzee",
+     "offset_loo_m": -0.132,
+     "bias_window_m": -0.163,
+     "worst_no_season_m": 0.035
+    },
+    {
+     "id": "schiermonnikoog.waddenzee",
+     "offset_loo_m": -0.154,
+     "bias_window_m": -0.227,
+     "worst_no_season_m": -0.018
+    },
+    {
+     "id": "terschelling.noordzee",
+     "offset_loo_m": -0.174,
+     "bias_window_m": -0.192,
+     "worst_no_season_m": -0.001
+    },
+    {
+     "id": "terschelling.west",
+     "offset_loo_m": -0.157,
+     "bias_window_m": -0.186,
+     "worst_no_season_m": 0.036
+    },
+    {
+     "id": "texel.oudeschild",
+     "offset_loo_m": -0.152,
+     "bias_window_m": -0.225,
+     "worst_no_season_m": -0.017
+    },
+    {
+     "id": "vlieland.haven",
+     "offset_loo_m": -0.168,
+     "bias_window_m": -0.212,
+     "worst_no_season_m": -0.004
+    },
+    {
+     "id": "wierumergronden",
+     "offset_loo_m": -0.141,
+     "bias_window_m": -0.212,
+     "worst_no_season_m": -0.022
+    }
+   ]
+  },
+  "dcsm_delta": {
+   "gauges": [
+    {
+     "id": "hansweert",
+     "lat": 51.44567,
+     "lon": 3.99744,
+     "cell": [
+      51.44587,
+      3.99545
+     ],
+     "km": 0.14,
+     "n": 1152,
+     "bias_m": -0.123,
+     "sa_window_m": 0.061,
+     "sa_amp_m": 0.071,
+     "offset_m": -0.009
+    },
+    {
+     "id": "oosterschelde.roompotsluis.buiten",
+     "lat": 51.619,
+     "lon": 3.68,
+     "cell": [
+      51.61946,
+      3.68058
+     ],
+     "km": 0.06,
+     "n": 1147,
+     "bias_m": -0.022,
+     "sa_window_m": 0.063,
+     "sa_amp_m": 0.08,
+     "offset_m": -0.121
+    },
+    {
+     "id": "rilland.bath",
+     "lat": 51.39878,
+     "lon": 4.21014,
+     "cell": [
+      51.3992,
+      4.21042
+     ],
+     "km": 0.05,
+     "n": 1152,
+     "bias_m": -0.17,
+     "sa_window_m": 0.055,
+     "sa_amp_m": 0.065,
+     "offset_m": 0.049
+    },
+    {
+     "id": "stavenisse",
+     "lat": 51.598,
+     "lon": 4.004,
+     "cell": [
+      51.5974,
+      4.00493
+     ],
+     "km": 0.09,
+     "n": 1152,
+     "bias_m": -0.065,
+     "sa_window_m": 0.059,
+     "sa_amp_m": 0.077,
+     "offset_m": -0.071
+    },
+    {
+     "id": "terneuzen",
+     "lat": 51.33621,
+     "lon": 3.81981,
+     "cell": [
+      51.33683,
+      3.82235
+     ],
+     "km": 0.19,
+     "n": 1152,
+     "bias_m": -0.088,
+     "sa_window_m": 0.054,
+     "sa_amp_m": 0.067,
+     "offset_m": -0.033
+    },
+    {
+     "id": "vlissingen",
+     "lat": 51.442,
+     "lon": 3.6,
+     "cell": [
+      51.44262,
+      3.60007
+     ],
+     "km": 0.07,
+     "n": 1144,
+     "bias_m": -0.04,
+     "sa_window_m": 0.06,
+     "sa_amp_m": 0.074,
+     "offset_m": -0.094
+    },
+    {
+     "id": "westkapelle",
+     "lat": 51.52145,
+     "lon": 3.44003,
+     "cell": [
+      51.52164,
+      3.43874
+     ],
+     "km": 0.09,
+     "n": 1152,
+     "bias_m": -0.018,
+     "sa_window_m": 0.063,
+     "sa_amp_m": 0.08,
+     "offset_m": -0.125
+    },
+    {
+     "id": "yerseke",
+     "lat": 51.50615,
+     "lon": 4.07513,
+     "cell": [
+      51.50695,
+      4.07381
+     ],
+     "km": 0.13,
+     "n": 1152,
+     "bias_m": -0.068,
+     "sa_window_m": 0.058,
+     "sa_amp_m": 0.076,
+     "offset_m": -0.066
+    },
+    {
+     "id": "hoekvanholland",
+     "lat": 51.9769,
+     "lon": 4.1198,
+     "cell": [
+      51.97643,
+      4.12059
+     ],
+     "km": 0.08,
+     "n": 1150,
+     "bias_m": -0.109,
+     "sa_window_m": 0.072,
+     "sa_amp_m": 0.083,
+     "offset_m": -0.047
+    }
+   ],
+   "skipped": [
+    {
+     "id": "maassluis",
+     "reason": "validation only: in the rivers DCSM reads 0.15-0.2 m below the water (2026-11-06..12-24); an offset from here would pull the sea gauges' offsets the wrong way"
+    },
+    {
+     "id": "vlaardingen",
+     "reason": "validation only: in the rivers DCSM reads 0.15-0.2 m below the water (2026-11-06..12-24); an offset from here would pull the sea gauges' offsets the wrong way"
+    }
+   ],
+   "leave_one_out": [
+    {
+     "id": "hansweert",
+     "offset_loo_m": -0.043,
+     "bias_window_m": -0.166,
+     "worst_no_season_m": -0.034
+    },
+    {
+     "id": "oosterschelde.roompotsluis.buiten",
+     "offset_loo_m": -0.086,
+     "bias_window_m": -0.108,
+     "worst_no_season_m": 0.035
+    },
+    {
+     "id": "rilland.bath",
+     "offset_loo_m": -0.042,
+     "bias_window_m": -0.212,
+     "worst_no_season_m": -0.092
+    },
+    {
+     "id": "stavenisse",
+     "offset_loo_m": -0.049,
+     "bias_window_m": -0.114,
+     "worst_no_season_m": 0.022
+    },
+    {
+     "id": "terneuzen",
+     "offset_loo_m": -0.036,
+     "bias_window_m": -0.124,
+     "worst_no_season_m": -0.003
+    },
+    {
+     "id": "vlissingen",
+     "offset_loo_m": -0.089,
+     "bias_window_m": -0.129,
+     "worst_no_season_m": 0.005
+    },
+    {
+     "id": "westkapelle",
+     "offset_loo_m": -0.09,
+     "bias_window_m": -0.108,
+     "worst_no_season_m": 0.035
+    },
+    {
+     "id": "yerseke",
+     "offset_loo_m": -0.019,
+     "bias_window_m": -0.087,
+     "worst_no_season_m": 0.047
+    },
+    {
+     "id": "hoekvanholland",
+     "offset_loo_m": -0.071,
+     "bias_window_m": -0.18,
+     "worst_no_season_m": -0.025
+    }
+   ]
+  }
+ }
+}

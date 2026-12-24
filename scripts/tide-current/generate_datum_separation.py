@@ -14,6 +14,16 @@ the region's water-level file that turns its level into a level above LAT:
   - from `model_native` (CMEMS `zos`, above the model geoid): the level about
     mean sea level is zos minus the model's mean dynamic topography (MDT, in
     the product's static files), so separation = MSL-LAT - MDT.
+  - from `model_native` (RWS DCSM-FM `sep`, near NAP): separation = NAP-LAT
+    from the `netherlands` layer of the surface (NLGEO2018 - NLLAT2018, the
+    surface of the Dutch charts) plus a per-gauge offset of sep from NAP,
+    spread by inverse distance (GAUGE_OFFSETS, made by dcsm_datum_offsets.py,
+    which also states the seasonal margin). `official_grid`: only nodes inside
+    NLLAT2018 get a value (up to a few cells past its raster edge, as
+    msl_lat_surface samples it; no German Ems, Belgian coast west of ~3.3 E
+    or Scheldt beyond the border), none in NO_SEPARATION (inner Ems/Dollard,
+    Haringvliet/Hollandsch Diep),
+    so coverage is judged against MIN_COVERAGE_CLIPPED there.
 
 The grid is read from the region's published water-level file, so the two
 agree node for node. A grid is written only where both parts have a value at
@@ -53,6 +63,7 @@ import cmems_ibi  # noqa: E402
 import cmems_nws  # noqa: E402
 import msl_lat_surface  # noqa: E402
 import noaa_stofs  # noqa: E402
+import rws_dcsm  # noqa: E402
 from datum_vocab import DATUM_TAGS, wl_filename  # noqa: E402
 from grib2_writer import (  # noqa: E402
     CATEGORY_SURFACE_PROPERTIES,
@@ -67,6 +78,41 @@ TO_DATUM = "lat"
 DATUM_METHOD = "tide_model_grid"
 # Share of a water-level file's wet cells that must get a separation.
 MIN_COVERAGE = 0.98
+# The same for a grid clipped to an official surface: the share of wet cells
+# inside it is fixed by the surface's extent and NO_SEPARATION (DCSM
+# 2026-12-24: 89.9 % Wadden, 89.3 % Delta), so this catches a broken grid,
+# not the clip.
+MIN_COVERAGE_CLIPPED = 0.85
+# Water-level sources whose separation is an official surface plus a
+# per-gauge offset of the model level from that surface's height datum:
+# currents source id -> (surface layer in msl-lat.gz, offsets file beside this script).
+GAUGE_OFFSETS = {"rws_dcsm": ("netherlands", "dcsm_datum_offsets.json")}
+MIN_OFFSET_GAUGES = 3  # as validate_datum.MIN_GAUGES, which dcsm_datum_offsets.py also requires
+# Boxes left without a separation although NLLAT2018 covers them. Inner
+# Ems/Dollard (east of Delfzijl): DCSM-FM does not resolve it, its tide at
+# Nieuwestatenzijl is 0.71 of the observed amplitude, so at low water it shows
+# water that is not there, and no gauge there can check an offset (#53).
+# Haringvliet/Hollandsch Diep (behind the Haringvliet sluices): a lake with a
+# damped tide (0.5 m range in the model) set by how the sluices are run, LAT
+# meaningless there and NLLAT2018 clamped at NAP, no gauge. The three boxes
+# take the whole sluice complex (where the surface blends sea and lake, so
+# also its tidal outer harbour) and stop south of the tidal Spui; on the runs
+# of 2026-12-23 12Z and 24 06Z no wet node with < 0.6 m range keeps a value in
+# the Delta. Edges are matched with a margin (NO_SEPARATION_EDGE_DEG). Other lakes (Grevelingen,
+# Volkerak, Veerse Meer, IJsselmeer) have no water level in the files.
+NO_SEPARATION_EDGE_DEG = 1e-6
+NO_SEPARATION = {
+    "dcsm_wadden": [{"name": "inner Ems/Dollard", "min_lon": 6.98, "max_lon": 90.0,
+                     "min_lat": -90.0, "max_lat": 53.40}],
+    "dcsm_delta": [{"name": "Haringvliet sluices", "min_lat": 51.69, "max_lat": 51.852,
+                    "min_lon": 4.035, "max_lon": 4.068},
+                   {"name": "Haringvliet", "min_lat": 51.69, "max_lat": 51.845, "min_lon": 4.05, "max_lon": 4.34},
+                   {"name": "Hollandsch Diep", "min_lat": 51.69, "max_lat": 51.82, "min_lon": 4.34, "max_lon": 4.43}],
+}
+# Inverse distance: the IDW_K nearest gauges, weight 1 / max(d, IDW_FLOOR_M)^2
+# (as the DCSM height grids, scripts/DCSM-FM/dcsm_heights.py).
+IDW_K = 4
+IDW_FLOOR_M = 1000.0
 # 1 cm steps over the +-20 m a separation can span.
 SEP_BITS_PER_VALUE = 12
 # A separation has no time. A fixed reference date makes a rebuild from the
@@ -102,6 +148,7 @@ SOURCES = [
     (cmems_ibi, "cmems_ibi", mdt_url(CMEMS_MDT["cmems_ibi"])),
     (cmems_nws, "cmems_nws", mdt_url(CMEMS_MDT["cmems_nws"])),
     (noaa_stofs, "noaa_stofs", None),
+    (rws_dcsm, "rws_dcsm", None),
 ]
 
 
@@ -218,6 +265,55 @@ def separation_grid(lats, lons, surface, mdt=None):
     return sep
 
 
+def local_xy(lats, lons, lat0):
+    """Metres east and north of (lat0, 0) on a local equirectangular plane."""
+    k = 111_195.0
+    return (np.asarray(lons, float) * k * np.cos(np.radians(lat0)), np.asarray(lats, float) * k)
+
+
+def idw(gx, gy, values, qx, qy, k=IDW_K, floor_m=IDW_FLOOR_M):
+    """Inverse-distance mean of `values` at the points (gx, gy), at (qx, qy)."""
+    gx, gy, v = (np.asarray(a, float) for a in (gx, gy, values))
+    qx, qy = np.asarray(qx, float).ravel(), np.asarray(qy, float).ravel()
+    k = min(k, v.size)
+    out = np.empty(qx.size)
+    for a in range(0, qx.size, 65536):
+        d = np.hypot(qx[a:a + 65536, None] - gx[None], qy[a:a + 65536, None] - gy[None])
+        near = np.argpartition(d, k - 1, axis=1)[:, :k]
+        w = 1.0 / np.maximum(np.take_along_axis(d, near, axis=1), floor_m) ** 2
+        out[a:a + 65536] = (w * v[near]).sum(axis=1) / w.sum(axis=1)
+    return out
+
+
+def offsets_table(source_id):
+    """(surface layer, path, parsed) of a source's gauge-offset table."""
+    layer, name = GAUGE_OFFSETS[source_id]
+    path = os.path.join(HERE, name)
+    with open(path) as f:
+        return layer, path, json.load(f)
+
+
+def gauge_offset_grid(lats, lons, surface, layer, table, rid):
+    """Separation = surface layer (where it is the first with a value) plus the
+    region's gauge offsets spread by inverse distance; NaN elsewhere."""
+    gauges = table["regions"][rid]["gauges"]
+    if len(gauges) < MIN_OFFSET_GAUGES:
+        raise ValueError(f"{rid}: {len(gauges)} gauge offsets, need at least {MIN_OFFSET_GAUGES}")
+    sep = np.full(lats.shape, np.nan)
+    inside = msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel()).reshape(lats.shape) == layer
+    for b in NO_SEPARATION.get(rid, []):
+        # edges inclusive, with a margin: eccodes gives a node meant at 4.05 as 4.04999999995
+        e = NO_SEPARATION_EDGE_DEG
+        inside &= ~((lats >= b["min_lat"] - e) & (lats <= b["max_lat"] + e)
+                    & (lons >= b["min_lon"] - e) & (lons <= b["max_lon"] + e))
+    base = msl_lat_surface.separation(surface, lats[inside], lons[inside])
+    lat0 = float(np.mean([g["lat"] for g in gauges]))
+    gx, gy = local_xy([g["lat"] for g in gauges], [g["lon"] for g in gauges], lat0)
+    qx, qy = local_xy(lats[inside], lons[inside], lat0)
+    sep[inside] = base + idw(gx, gy, [g["offset_m"] for g in gauges], qx, qy)
+    return sep
+
+
 def write_grid(path, grid, sep):
     # Every node with a value, not only those wet in the water-level file
     # read: a node that dries now and then (STOFS wets and dries its mesh)
@@ -240,7 +336,8 @@ def regions_to_do(only=None):
             if r.get("waterlevel", True) is False:
                 continue
             datum = r.get("vertical_datum")
-            known = datum == "msl" or (datum == "model_native" and mdt_url is not None)
+            known = datum == "msl" or (datum == "model_native" and (
+                mdt_url is not None or source_id in GAUGE_OFFSETS))
             if not known:
                 print(f"  {rid}: no separation from {datum!r}, skipped", file=sys.stderr)
                 continue
@@ -255,19 +352,30 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
     grid, lats, lons, wet = read_grid(wl_path)
 
     mdt = None
-    if datum == "model_native":
+    if datum == "model_native" and source_id not in GAUGE_OFFSETS:
         if mdt_url not in mdt_cache:
             path = os.path.join(work_dir, f"mdt_{len(mdt_cache)}.nc")
             download(mdt_url, path)
             mdt_cache[mdt_url] = path
         mdt = mdt_at(mdt_cache[mdt_url], lats, lons)
 
-    sep = separation_grid(lats, lons, surface, mdt)
+    extra = {"datum_method": DATUM_METHOD, "mdt": mdt_url}
+    min_coverage = MIN_COVERAGE
+    if source_id in GAUGE_OFFSETS:
+        layer, table_path, table = offsets_table(source_id)
+        sep = gauge_offset_grid(lats, lons, surface, layer, table, rid)
+        with open(table_path, "rb") as f:
+            table_sha = hashlib.sha256(f.read()).hexdigest()
+        extra = {"datum_method": "official_grid", "mdt": None,
+                 "gauge_offsets": {"file": os.path.basename(table_path), "sha256": table_sha}}
+        min_coverage = MIN_COVERAGE_CLIPPED
+    else:
+        sep = separation_grid(lats, lons, surface, mdt)
     covered = int((np.isfinite(sep) & wet).sum())
     n_wet = int(wet.sum())
-    if n_wet == 0 or covered / n_wet < MIN_COVERAGE:
+    if n_wet == 0 or covered / n_wet < min_coverage:
         raise ValueError(f"separation known at {covered} of {n_wet} wet cells "
-                         f"(needs {100 * MIN_COVERAGE:.0f}%)")
+                         f"(needs {100 * min_coverage:.0f}%)")
 
     tmp = os.path.join(work_dir, f"{rid}.grb2")
     valid = write_grid(tmp, grid, sep)
@@ -288,8 +396,7 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
         "size_bytes": os.path.getsize(path),
         "from_datum": datum,
         "to_datum": TO_DATUM,
-        "datum_method": DATUM_METHOD,
-        "mdt": mdt_url,
+        **extra,
     }
 
 

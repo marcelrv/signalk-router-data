@@ -48,6 +48,17 @@ _CMEMS_DOI = {
 }
 
 
+# Description of the grids made from an official surface plus gauge offsets
+# (generate_datum_separation.GAUGE_OFFSETS, scripts/tide-current/dcsm_datum_offsets.py).
+DCSM_NOTE = ("RWS DCSM-FM (Wadden, Delta): NAP-LAT from NSGI NLLAT2018 and NLGEO2018, the surface "
+             "of the Dutch charts, plus the offset of the model level from NAP measured at "
+             "Rijkswaterstaat gauges (CC0). That offset keeps a seasonal margin: in winter the "
+             "level reads 0.1-0.3 m below the water now (all year if the model has the seasonal cycle). "
+             "No value outside NLLAT2018 (German Ems, most of the Belgian coast, Scheldt beyond the "
+             "border), nor in the inner Ems/Dollard, which the model does not resolve, or behind the "
+             "Haringvliet sluices.")
+
+
 def published() -> bool:
     return PUBLISH_TO_CATALOG and os.environ.get(RELEASED_ENV) == "1"
 
@@ -138,6 +149,8 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
     if dois:
         parts.append("Mean dynamic topography of the model water levels: Generated using E.U. "
                      f"Copernicus Marine Service Information ({', '.join(dois)}).")
+    if any(g.get("gauge_offsets") for g in grids):
+        parts.append(DCSM_NOTE)
     return {
         "id": SOURCE_ID,
         "source": "signalk-router-data",

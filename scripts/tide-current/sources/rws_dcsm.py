@@ -107,6 +107,23 @@ PONDED_FILTER = {"block": 16, "quantile": 20, "max_above_m": 0.3, "min_block_cel
 # repeats (max_passes); on the 2026-12-14 09Z run it was stable after 5 extra
 # passes.
 ABOVE_LOCAL_FILTER = {"window": 11, "max_above_m": 0.5, "min_neighbours": 3, "max_passes": 10}
+# Still-cell filter on the regridded output, after the spike filter
+# (waterlevel.mask_still_raised): a cell that moves < still_m per hour through
+# >= min_still_hours hours in which the region's median moves > region_moving_m
+# (slack hours in between do not break the run) is dropped at those hours when
+# it stands > max_above_m above the median of its window x window neighbours,
+# or has fewer than min_neighbours of them (a remnant on a dry flat; one in
+# the Dollard stood at 1.55 m for 4 h with 2 neighbours, run 2026-12-22 12Z).
+# Dry flats keep a stagnant level that way through the falling tide (run
+# 2026-12-24 06Z: 63 Wadden cells > 0.3 m above the water around them, still
+# < 1 cm/h for >= 3 h, after both filters above). still_m is 2 cm/h, twice
+# the dry-flat check's 1 cm/h: a flat that drains at ~1 cm/h (Ems, run
+# 2026-12-21 12Z) slipped past 1 cm/h here and then read as still in the
+# 12-bit file. With it, runs 2026-12-23 12Z and 2026-12-24 06Z: no still cell
+# more than 0.2 m above its neighbours in either region, no removed cell
+# within 2.4 km of a gauge (dry-flat check of #53).
+STILL_RAISED_FILTER = {"window": 11, "max_above_m": 0.2, "still_m": 0.02, "min_still_hours": 3,
+                       "region_moving_m": 0.10, "min_neighbours": 3, "max_passes": 10}
 # Tidal cells are found from the temporal range, which needs a full tide:
 # 13 hourly steps (+0..+12 h) cover one period of ~12.4 h. With fewer steps
 # (e.g. a --forecast-hours 3 smoke run) water level is skipped.
@@ -133,6 +150,7 @@ REGIONS = {
         "min_wet_fraction": MIN_WET_FRACTION,
         "ponded_filter": PONDED_FILTER,
         "above_local_filter": ABOVE_LOCAL_FILTER,
+        "still_raised_filter": STILL_RAISED_FILTER,
         "min_wl_steps": MIN_WL_STEPS,
         # forecast_hours: guaranteed minimum (shorter runs are rejected);
         # max_forecast_hours: written when the run has it.
@@ -151,6 +169,7 @@ REGIONS = {
         "min_wet_fraction": MIN_WET_FRACTION,
         "ponded_filter": PONDED_FILTER,
         "above_local_filter": ABOVE_LOCAL_FILTER,
+        "still_raised_filter": STILL_RAISED_FILTER,
         "min_wl_steps": MIN_WL_STEPS,
         # forecast_hours: guaranteed minimum (shorter runs are rejected);
         # max_forecast_hours: written when the run has it.

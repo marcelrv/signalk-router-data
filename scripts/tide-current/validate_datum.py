@@ -19,6 +19,16 @@ Model water level:
   - NOAA STOFS: every 6-hourly run of the window, leads +0..+5 h, read from
     the run's fields.cwl.nc by range requests and interpolated on the
     model's triangles onto the cell, as generate_stofs_gribs.py does.
+  - RWS DCSM-FM: Matroos keeps only about a week of runs, so the level comes
+    from a local matroos-collector archive (--dcsm-archive): per UTC day the
+    00Z run, leads 0-23 h, hourly, on the model's own (ZUNO) cells. So the
+    check covers leads 0-23 h, not only +0..+6 h. The cell is the nearest
+    native cell whose tide is that of open water (temporal std at least
+    DCSM_TIDAL_SHARE of the largest among the valid cells around the gauge):
+    a dry flat or a harbour basin keeps a damped "pond" level, and the gauge
+    stands at the channel; cells whose mean is far from that of the cells
+    around (dikes, land) are left out first. Its separation is that of the nearest node of the
+    separation grid.
 
 Cell: the separation grid's node nearest the gauge that has a separation and
 a model value at >= MIN_VALID_FRACTION of the steps, within
@@ -53,9 +63,13 @@ min(MIN_GAUGES, gauges listed) were evaluated.
 Usage:
     python validate_datum.py [--regions r1,r2] [--end YYYY-MM-DD] [--days 30]
         [--out DIR] [--cache DIR] [--gauges gauges.json]
+        [--manifest datum_separation.json --grid-dir DIR] [--dcsm-archive DIR]
+
+--manifest / --grid-dir check grids built locally (generate_datum_separation.py
+--output-dir) before they are on the release.
 
 Requires: numpy, xarray, eccodes, numcodecs (CMEMS),
-h5py + scipy (STOFS), netCDF4 (In Situ gauges).
+h5py + scipy (STOFS), netCDF4 (In Situ gauges, DCSM archive).
 """
 
 import argparse
@@ -67,6 +81,7 @@ import sys
 import traceback
 import urllib.error
 import urllib.request
+import warnings
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -103,6 +118,15 @@ STORM_M = 0.15
 MAX_STORM_FRACTION = 0.2
 MIN_GAUGES = 3
 LAGS_MIN = range(-90, 91, 10)
+# DCSM cell choice: a native cell is open water when its temporal std is at
+# least this share of the largest std among the valid cells near the gauge.
+# Without it Terschelling West took a pond cell 0.3 km away (amplitude ratio
+# 0.43); with it, a cell 0.5 km away (0.96), 2026-12-24.
+DCSM_TIDAL_SHARE = 0.85
+# ... after dropping cells whose mean level is further than this from the
+# median of the valid cells around the gauge: dike and land cells report a
+# stagnant 3-9 m (Bath, Harlingen, Den Helder, 2026-12-24).
+DCSM_MAX_MEAN_OFF_M = 0.5
 
 STAC = "https://stac.marine.copernicus.eu/metadata"
 
@@ -552,13 +576,85 @@ class Stofs:
                 "lat": float(lats[jj]), "lon": float(lons[ii]), "km": float(d[jj, ii])}
 
 
-def model_for(grid, cache_dir):
+class Dcsm:
+    """Point series of DCSM-FM `sep` from a matroos-collector archive:
+    <archive>/grid.nc (lat, lon of the ZUNO cells) and
+    <archive>/YYYY/dcsm100m_nl_YYYYMMDD.nc (time in minutes since the epoch,
+    sep int16 mm, dry = fill), one file per UTC day."""
+
+    def __init__(self, archive):
+        import netCDF4
+        if not archive:
+            raise ValueError("DCSM needs --dcsm-archive (a matroos-collector data directory)")
+        self.archive = archive
+        with netCDF4.Dataset(os.path.join(archive, "grid.nc")) as g:
+            self.lat = np.ma.filled(g["lat"][:], np.nan).astype(np.float64)
+            self.lon = np.ma.filled(g["lon"][:], np.nan).astype(np.float64)
+
+    def _files(self, start, end):
+        out, day = [], start.replace(hour=0, minute=0, second=0, microsecond=0)
+        while day < end:
+            f = os.path.join(self.archive, f"{day:%Y}", f"dcsm100m_nl_{day:%Y%m%d}.nc")
+            if os.path.exists(f):
+                out.append(f)
+            day += timedelta(days=1)
+        return out
+
+    def series(self, gauge, sep, start, end):
+        import netCDF4
+        lats, lons, values = sep
+        d = km(gauge["lat"], gauge["lon"], self.lat, self.lon)
+        rows, cols = np.nonzero(np.isfinite(d) & (d <= max_km(lats, lons)))
+        if rows.size == 0:
+            return None
+        r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+        ts, zs = [], []
+        for f in self._files(start, end):
+            with netCDF4.Dataset(f) as ds:
+                t = np.asarray(ds["time"][:], dtype=np.float64) * 60.0
+                z = np.ma.filled(ds["sep"][:, r0:r1, c0:c1].astype(np.float64), np.nan)
+            ts.append(t)
+            zs.append(z[:, rows - r0, cols - c0])
+        if not ts:
+            return None
+        t, z = np.concatenate(ts), np.concatenate(zs)
+        sel = (t >= start.timestamp()) & (t < end.timestamp())
+        t, z = t[sel], z[sel]
+        if t.size == 0:
+            return None
+        # Separation at the nearest node of the separation grid, within half a cell.
+        cl, co = self.lat[rows, cols], self.lon[rows, cols]
+        j = np.clip(np.rint((cl - lats[0]) / (lats[1] - lats[0])).astype(int), 0, lats.size - 1)
+        i = np.clip(np.rint((co - lons[0]) / (lons[1] - lons[0])).astype(int), 0, lons.size - 1)
+        near = (np.abs(lats[j] - cl) <= 0.5 * abs(lats[1] - lats[0])) & \
+               (np.abs(lons[i] - co) <= 0.5 * abs(lons[1] - lons[0]))
+        s = np.where(near, values[j, i], np.nan)
+        valid = np.isfinite(z).mean(axis=0) >= MIN_VALID_FRACTION
+        if not valid.any():
+            return None
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            mean, std = np.nanmean(z, axis=0), np.nanstd(z, axis=0)
+        # Cells on dikes and land report a level metres above the water.
+        valid &= np.abs(mean - np.median(mean[valid])) <= DCSM_MAX_MEAN_OFF_M
+        std = np.where(valid, std, 0.0)
+        ok = valid & np.isfinite(s) & (std >= DCSM_TIDAL_SHARE * std.max())
+        if not ok.any():
+            return None
+        k = int(np.argmin(np.where(ok, d[rows, cols], np.inf)))
+        return {"t": t, "v": z[:, k], "sep": float(s[k]), "lat": float(cl[k]), "lon": float(co[k]),
+                "km": float(d[rows[k], cols[k]])}
+
+
+def model_for(grid, cache_dir, dcsm_archive=None):
     src = grid["currents_source_id"]
     if src in ("cmems_ibi", "cmems_nws"):
         return Cmems(src)
     if src == "noaa_stofs":
         import generate_stofs_gribs as g
         return Stofs((grid["region_id"], g.REGIONS[grid["region_id"]]), cache_dir)
+    if src == "rws_dcsm":
+        return Dcsm(dcsm_archive)
     raise ValueError(f"no model reader for {src}")
 
 
@@ -601,13 +697,17 @@ def _verify_sha256(path, expected):
         raise RuntimeError(f"{os.path.basename(path)}: sha256 {got} != expected {expected}")
 
 
-def validate_region(grid, gauges, surface, start, end, cache_dir):
+def validate_region(grid, gauges, surface, start, end, cache_dir, grid_dir=None, dcsm_archive=None):
     rid = grid["region_id"]
-    path = _download(f"{datum_separation.RELEASE_BASE}/{grid['filename']}",
-                     os.path.join(cache_dir, "sep", grid["filename"]))
+    local = os.path.join(grid_dir, grid["filename"]) if grid_dir else None
+    if local and os.path.exists(local):
+        path = local
+    else:
+        path = _download(f"{datum_separation.RELEASE_BASE}/{grid['filename']}",
+                         os.path.join(cache_dir, "sep", grid["filename"]))
     _verify_sha256(path, grid["sha256"])
     sep = read_separation(path)
-    model = model_for(grid, cache_dir)
+    model = model_for(grid, cache_dir, dcsm_archive)
     hours = (end - start).total_seconds() / 3600
     rows = []
     for gauge in gauges:
@@ -657,7 +757,13 @@ def main():
     p.add_argument("--cache", default="/tmp/validate_datum/cache")
     p.add_argument("--gauges", default=DEFAULT_GAUGES)
     p.add_argument("--surface", default=DEFAULT_SURFACE)
+    p.add_argument("--manifest", help="list of grids (default: the committed datum_separation.json)")
+    p.add_argument("--grid-dir", help="take the grids from this directory when they are there")
+    p.add_argument("--dcsm-archive", help="matroos-collector data directory (DCSM regions)")
     a = p.parse_args()
+    if a.manifest and not os.path.exists(a.manifest):
+        sys.exit(f"{a.manifest}: no such manifest")
+    manifest = datum_separation.load(a.manifest)
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     end = (datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=timezone.utc) if a.end
@@ -668,19 +774,20 @@ def main():
     _, surface = msl_lat_surface.read(a.surface)
     wanted = set(a.regions.split(",")) if a.regions else None
     if wanted:
-        known = {g["region_id"] for g in datum_separation.load()["grids"]} & set(all_gauges)
+        known = {g["region_id"] for g in manifest["grids"]} & set(all_gauges)
         if wanted - known:
             p.error(f"unknown region(s) or no gauges: {', '.join(sorted(wanted - known))}")
     os.makedirs(a.out, exist_ok=True)
 
     summary, md = {}, [f"## Gauge check of the LAT separation grids ({start:%Y-%m-%d} to {end:%Y-%m-%d})", ""]
-    for grid in datum_separation.load()["grids"]:
+    for grid in manifest["grids"]:
         rid = grid["region_id"]
         if (wanted and rid not in wanted) or rid not in all_gauges:
             continue
         print(f"=== {rid}", file=sys.stderr)
         try:
-            verdict, rows = validate_region(grid, all_gauges[rid], surface, start, end, a.cache)
+            verdict, rows = validate_region(grid, all_gauges[rid], surface, start, end, a.cache,
+                                            a.grid_dir, a.dcsm_archive)
         except Exception as e:
             traceback.print_exc()
             verdict, rows = f"error: {type(e).__name__}: {e}", []

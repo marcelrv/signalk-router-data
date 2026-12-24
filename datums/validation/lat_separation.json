@@ -3540,6 +3540,814 @@
      ]
     }
    ]
+  },
+  "dcsm_delta": {
+   "start": "2026-11-06T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "verdict": "pass",
+   "sha256": "7d4910086438c9cc6e4af782edf09bd1351355c6398f3f37a06d1cf20390bb1f",
+   "gauges": [
+    {
+     "id": "breskens.veerhaven",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24)"
+     ]
+    },
+    {
+     "id": "cadzand.2",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24)"
+     ]
+    },
+    {
+     "id": "hansweert",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 2.814,
+     "bias_m": -0.134,
+     "median_m": -0.132,
+     "rmse_m": 0.165,
+     "drmse_m": 0.096,
+     "amp_ratio": 1.032,
+     "lag_min": 0,
+     "p95_m": 0.005,
+     "p95_calm_m": 0.005,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.14,
+     "cell": [
+      51.44587,
+      3.99545
+     ],
+     "separation_m": 2.803,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "oosterschelde.roompotsluis.buiten",
+     "source": "rws_ddapi",
+     "n": 1147,
+     "coverage": 0.996,
+     "surface": "netherlands",
+     "sep_surface_m": 1.87,
+     "bias_m": -0.145,
+     "median_m": -0.148,
+     "rmse_m": 0.158,
+     "drmse_m": 0.064,
+     "amp_ratio": 1.019,
+     "lag_min": 0,
+     "p95_m": -0.037,
+     "p95_calm_m": -0.037,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.06,
+     "cell": [
+      51.61946,
+      3.68058
+     ],
+     "separation_m": 1.767,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "rilland.bath",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 2.982,
+     "bias_m": -0.123,
+     "median_m": -0.127,
+     "rmse_m": 0.168,
+     "drmse_m": 0.114,
+     "amp_ratio": 1.037,
+     "lag_min": 0,
+     "p95_m": 0.049,
+     "p95_calm_m": 0.049,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.05,
+     "cell": [
+      51.3992,
+      4.21042
+     ],
+     "separation_m": 3.029,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "stavenisse",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.81,
+     "bias_m": -0.137,
+     "median_m": -0.138,
+     "rmse_m": 0.15,
+     "drmse_m": 0.062,
+     "amp_ratio": 1.014,
+     "lag_min": 0,
+     "p95_m": -0.034,
+     "p95_calm_m": -0.034,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.09,
+     "cell": [
+      51.5974,
+      4.00493
+     ],
+     "separation_m": 1.739,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "terneuzen",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 2.683,
+     "bias_m": -0.12,
+     "median_m": -0.136,
+     "rmse_m": 0.172,
+     "drmse_m": 0.123,
+     "amp_ratio": 0.994,
+     "lag_min": 0,
+     "p95_m": 0.079,
+     "p95_calm_m": 0.069,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.19,
+     "cell": [
+      51.33683,
+      3.82235
+     ],
+     "separation_m": 2.65,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "vlissingen",
+     "source": "rws_ddapi",
+     "n": 1144,
+     "coverage": 0.993,
+     "surface": "netherlands",
+     "sep_surface_m": 2.528,
+     "bias_m": -0.134,
+     "median_m": -0.139,
+     "rmse_m": 0.149,
+     "drmse_m": 0.064,
+     "amp_ratio": 1.006,
+     "lag_min": 0,
+     "p95_m": -0.03,
+     "p95_calm_m": -0.03,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.07,
+     "cell": [
+      51.44262,
+      3.60007
+     ],
+     "separation_m": 2.433,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "westkapelle",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 2.228,
+     "bias_m": -0.163,
+     "median_m": -0.171,
+     "rmse_m": 0.174,
+     "drmse_m": 0.061,
+     "amp_ratio": 0.998,
+     "lag_min": 0,
+     "p95_m": -0.064,
+     "p95_calm_m": -0.064,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.09,
+     "cell": [
+      51.52164,
+      3.43874
+     ],
+     "separation_m": 2.09,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "yerseke",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.993,
+     "bias_m": -0.136,
+     "median_m": -0.13,
+     "rmse_m": 0.158,
+     "drmse_m": 0.08,
+     "amp_ratio": 1.016,
+     "lag_min": 0,
+     "p95_m": -0.019,
+     "p95_calm_m": -0.019,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.13,
+     "cell": [
+      51.50695,
+      4.07381
+     ],
+     "separation_m": 1.927,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "hoekvanholland",
+     "source": "rws_ddapi",
+     "n": 1150,
+     "coverage": 0.998,
+     "surface": "netherlands",
+     "sep_surface_m": 0.92,
+     "bias_m": -0.156,
+     "median_m": -0.157,
+     "rmse_m": 0.169,
+     "drmse_m": 0.064,
+     "amp_ratio": 1.024,
+     "lag_min": 0,
+     "p95_m": -0.047,
+     "p95_calm_m": -0.047,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.08,
+     "cell": [
+      51.97643,
+      4.12059
+     ],
+     "separation_m": 0.873,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "maassluis",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 0.828,
+     "bias_m": -0.209,
+     "median_m": -0.212,
+     "rmse_m": 0.221,
+     "drmse_m": 0.071,
+     "amp_ratio": 1.017,
+     "lag_min": 0,
+     "p95_m": -0.093,
+     "p95_calm_m": -0.093,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.41,
+     "cell": [
+      51.91446,
+      4.24649
+     ],
+     "separation_m": 0.775,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "vlaardingen",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 0.75,
+     "bias_m": -0.266,
+     "median_m": -0.27,
+     "rmse_m": 0.276,
+     "drmse_m": 0.075,
+     "amp_ratio": 1.003,
+     "lag_min": 0,
+     "p95_m": -0.133,
+     "p95_calm_m": -0.133,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.16,
+     "cell": [
+      51.89917,
+      4.35124
+     ],
+     "separation_m": 0.693,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "spijkenisse.oudemaas",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "DCSM does not follow this gauge (Oude Maas): 2026-11-06..12-24 amplitude ratio 1.27, dRMSE 0.38 m, model plus separation 0.69 m below the water (the safe side), so it cannot check the grid"
+     ]
+    },
+    {
+     "id": "brouwershavensche.gat.08",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has quality-00 measurements for about 40% of the window, 2026-11-06..12-24"
+     ]
+    },
+    {
+     "id": "zuidland.spui",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has no astronomical tide here, so no SA term for the seasonal margin (checked 2026-12-24)"
+     ]
+    }
+   ]
+  },
+  "dcsm_wadden": {
+   "start": "2026-11-06T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "verdict": "pass",
+   "sha256": "fb55559997c2bbd0d63c9d4e778725f34d9553728bd16306cdcde31a2a7cfea3",
+   "gauges": [
+    {
+     "id": "ameland.nes",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.693,
+     "bias_m": -0.215,
+     "median_m": -0.217,
+     "rmse_m": 0.23,
+     "drmse_m": 0.082,
+     "amp_ratio": 0.999,
+     "lag_min": 0,
+     "p95_m": -0.076,
+     "p95_calm_m": -0.076,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.28,
+     "cell": [
+      53.4306,
+      5.76345
+     ],
+     "separation_m": 1.553,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "delfzijl",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 2.166,
+     "bias_m": -0.169,
+     "median_m": -0.17,
+     "rmse_m": 0.195,
+     "drmse_m": 0.096,
+     "amp_ratio": 1.033,
+     "lag_min": 0,
+     "p95_m": -0.008,
+     "p95_calm_m": -0.008,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.23,
+     "cell": [
+      53.32771,
+      6.92755
+     ],
+     "separation_m": 2.142,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "denhelder.marsdiep",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.254,
+     "bias_m": -0.204,
+     "median_m": -0.209,
+     "rmse_m": 0.213,
+     "drmse_m": 0.06,
+     "amp_ratio": 0.992,
+     "lag_min": 0,
+     "p95_m": -0.096,
+     "p95_calm_m": -0.096,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.15,
+     "cell": [
+      52.96301,
+      4.74496
+     ],
+     "separation_m": 1.092,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "denoever.waddenzee.voorhaven",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "harbour behind the Afsluitdijk sluices: the model cell is a pond (amplitude ratio 0.00), and ddapi20 has measurements only from 2026-11-26"
+     ]
+    },
+    {
+     "id": "eemshaven.haven",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24)"
+     ]
+    },
+    {
+     "id": "harlingen.waddenzee",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.391,
+     "bias_m": -0.213,
+     "median_m": -0.216,
+     "rmse_m": 0.226,
+     "drmse_m": 0.076,
+     "amp_ratio": 0.996,
+     "lag_min": 0,
+     "p95_m": -0.081,
+     "p95_calm_m": -0.081,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.04,
+     "cell": [
+      53.17562,
+      5.4087
+     ],
+     "separation_m": 1.291,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "holwerd.veersteiger",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "ddapi20 has only the astronomical tide here, no measurements (checked 2026-12-24)"
+     ]
+    },
+    {
+     "id": "huibertgat",
+     "source": "rws_ddapi",
+     "n": 1135,
+     "coverage": 0.985,
+     "surface": "netherlands",
+     "sep_surface_m": 1.661,
+     "bias_m": -0.195,
+     "median_m": -0.202,
+     "rmse_m": 0.206,
+     "drmse_m": 0.066,
+     "amp_ratio": 1.015,
+     "lag_min": 0,
+     "p95_m": -0.075,
+     "p95_calm_m": -0.075,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.27,
+     "cell": [
+      53.57564,
+      6.40102
+     ],
+     "separation_m": 1.557,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "kornwerderzand.waddenzee.buitenhaven",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.271,
+     "bias_m": -0.2,
+     "median_m": -0.204,
+     "rmse_m": 0.21,
+     "drmse_m": 0.066,
+     "amp_ratio": 1.019,
+     "lag_min": 0,
+     "p95_m": -0.078,
+     "p95_calm_m": -0.078,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.11,
+     "cell": [
+      53.07531,
+      5.3359
+     ],
+     "separation_m": 1.181,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "lauwersoog.waddenzee",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.689,
+     "bias_m": -0.194,
+     "median_m": -0.194,
+     "rmse_m": 0.21,
+     "drmse_m": 0.081,
+     "amp_ratio": 0.994,
+     "lag_min": 0,
+     "p95_m": -0.062,
+     "p95_calm_m": -0.062,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.17,
+     "cell": [
+      53.40849,
+      6.19866
+     ],
+     "separation_m": 1.523,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "nieuwestatenzijl.dollard",
+     "source": "rws_ddapi",
+     "verdict": "excluded",
+     "reasons": [
+      "inner Dollard, which the model does not resolve: no model cell within 2 km has the gauge's tide (amplitude ratio 0.71 at the nearest)"
+     ]
+    },
+    {
+     "id": "schiermonnikoog.waddenzee",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.699,
+     "bias_m": -0.21,
+     "median_m": -0.221,
+     "rmse_m": 0.234,
+     "drmse_m": 0.103,
+     "amp_ratio": 0.968,
+     "lag_min": 0,
+     "p95_m": -0.066,
+     "p95_calm_m": -0.088,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.08,
+     "cell": [
+      53.46942,
+      6.20207
+     ],
+     "separation_m": 1.563,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "terschelling.noordzee",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.57,
+     "bias_m": -0.19,
+     "median_m": -0.194,
+     "rmse_m": 0.2,
+     "drmse_m": 0.063,
+     "amp_ratio": 0.992,
+     "lag_min": 0,
+     "p95_m": -0.079,
+     "p95_calm_m": -0.079,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.05,
+     "cell": [
+      53.44293,
+      5.33274
+     ],
+     "separation_m": 1.398,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "terschelling.west",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.493,
+     "bias_m": -0.231,
+     "median_m": -0.244,
+     "rmse_m": 0.27,
+     "drmse_m": 0.139,
+     "amp_ratio": 0.955,
+     "lag_min": 10,
+     "p95_m": -0.037,
+     "p95_calm_m": -0.082,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.52,
+     "cell": [
+      53.35858,
+      5.21787
+     ],
+     "separation_m": 1.299,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "texel.oudeschild",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.18,
+     "bias_m": -0.208,
+     "median_m": -0.211,
+     "rmse_m": 0.217,
+     "drmse_m": 0.064,
+     "amp_ratio": 1.021,
+     "lag_min": 0,
+     "p95_m": -0.102,
+     "p95_calm_m": -0.102,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.17,
+     "cell": [
+      53.03804,
+      4.85242
+     ],
+     "separation_m": 1.045,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "vlieland.haven",
+     "source": "rws_ddapi",
+     "n": 1152,
+     "coverage": 1.0,
+     "surface": "netherlands",
+     "sep_surface_m": 1.483,
+     "bias_m": -0.211,
+     "median_m": -0.214,
+     "rmse_m": 0.226,
+     "drmse_m": 0.082,
+     "amp_ratio": 1.032,
+     "lag_min": 10,
+     "p95_m": -0.074,
+     "p95_calm_m": -0.074,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.23,
+     "cell": [
+      53.29411,
+      5.09231
+     ],
+     "separation_m": 1.322,
+     "obs_datums": [
+      "NAP"
+     ]
+    },
+    {
+     "id": "wierumergronden",
+     "source": "rws_ddapi",
+     "n": 1149,
+     "coverage": 0.997,
+     "surface": "netherlands",
+     "sep_surface_m": 1.552,
+     "bias_m": -0.193,
+     "median_m": -0.198,
+     "rmse_m": 0.203,
+     "drmse_m": 0.062,
+     "amp_ratio": 1.008,
+     "lag_min": 0,
+     "p95_m": -0.084,
+     "p95_calm_m": -0.084,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.13,
+     "cell": [
+      53.51673,
+      5.95703
+     ],
+     "separation_m": 1.432,
+     "obs_datums": [
+      "NAP"
+     ]
+    }
+   ]
   }
  }
 }
