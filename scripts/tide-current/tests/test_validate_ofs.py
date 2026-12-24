@@ -405,3 +405,17 @@ def test_same_grid_compares_the_window_bit_for_bit():
     geo[2][1, 1] = 6.0                                               # other bathymetry
     assert not g.same_grid(w, geo)
     assert not g.same_grid(w, (lat[:2, :2], lat[:2, :2] + 100, None))
+
+
+def test_coops_http_400_raises_with_the_co_ops_reason(monkeypatch):
+    import io
+    import urllib.error
+
+    def bad(url, timeout=120):
+        raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(
+            b'{"error": {"message":" The supported Datum values are: MSL, NAVD"}}'))
+
+    monkeypatch.setattr(gauge_obs, "_get", bad)
+    with pytest.raises(ValueError, match="supported Datum values are: MSL, NAVD.*HTTP 400"):
+        gauge_obs.coops({"station": "8777812", "datum": "MLLW"}, datetime(2026, 11, 24, tzinfo=UTC),
+                        datetime(2026, 11, 25, tzinfo=UTC))

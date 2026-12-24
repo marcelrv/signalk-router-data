@@ -2552,7 +2552,8 @@
     "institution": "NOAA CO-OPS",
     "datum": "MLLW",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "CO-OPS has no MLLW at this station (non-tidal; it offers MSL and NAVD only), checked 2026-12-24"
    }
   ],
   "sscofs": [

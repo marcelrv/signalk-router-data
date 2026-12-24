@@ -32,6 +32,7 @@ Requires: numpy, netCDF4 (cmems_insitu only).
 
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -405,7 +406,17 @@ def coops(gauge, start, end, cache_dir=None):
             with open(path, "rb") as f:
                 raw = f.read()
         else:
-            raw = _get(f"{COOPS_API}?{q}")
+            try:
+                raw = _get(f"{COOPS_API}?{q}")
+            except urllib.error.HTTPError as e:
+                # CO-OPS answers some errors (e.g. a datum the station lacks) with
+                # HTTP 400 and the reason in the body: raise with that reason.
+                body = e.read() or b"{}"
+                try:
+                    parse_coops(json.loads(body))
+                except ValueError as reason:
+                    raise ValueError(f"{reason} (HTTP {e.code})") from None
+                raise
             final = b < datetime.now(timezone.utc) - timedelta(days=COOPS_CACHE_AFTER_DAYS)
             doc = json.loads(raw)
             # Only verified data: preliminary values ("q": "p") may still change.
