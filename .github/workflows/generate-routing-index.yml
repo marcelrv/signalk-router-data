@@ -49,7 +49,11 @@ jobs:
       # commit conflict markers; a re-run builds on the new main.
       - name: Update to the latest main
         run: |
-          git pull --rebase --autostash origin main
+          # the autostash is a commit: give it an identity (inline, so the
+          # commit action below keeps its own)
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              pull --rebase --autostash origin main
           if [ -n "$(git stash list)" ] || [ -n "$(git diff --name-only --diff-filter=U)" ]; then
             echo "::error::main changed the generated files during the run; re-run the workflow."
             exit 1
