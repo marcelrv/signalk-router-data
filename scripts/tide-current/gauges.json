@@ -1,5 +1,5 @@
 {
- "comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py (month 202611), then edited by hand: use/reason/to_chart_datum_m/accept_low/max_km.",
+ "comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py (month 202611), then edited by hand: use/reason/to_chart_datum_m/accept_low/max_km. OFS regions (validate_ofs.py, #55): CO-OPS water-level stations with a wet model cell within 2 km, spread out, from the 7-day pilot of 2026-12-24. Lake St. Clair and Detroit/St. Clair River stations are listed but excluded: the Great Lakes grids do not reach them.",
  "regions": {
   "ibi_biscay": [
    {
@@ -2131,6 +2131,840 @@
     "to_chart_datum_m": 0.0,
     "use": false,
     "reason": "ddapi20 has no astronomical tide here, so no SA term for the seasonal margin (checked 2026-12-24)"
+   }
+  ],
+  "sfbofs": [
+   {
+    "id": "9415102",
+    "name": "Martinez-Amorco Pier",
+    "source": "coops",
+    "station": "9415102",
+    "lat": 38.0346,
+    "lon": -122.1252,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9414863",
+    "name": "Richmond",
+    "source": "coops",
+    "station": "9414863",
+    "lat": 37.9283,
+    "lon": -122.4,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9414523",
+    "name": "Redwood City",
+    "source": "coops",
+    "station": "9414523",
+    "lat": 37.50681,
+    "lon": -122.21191,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9415020",
+    "name": "Point Reyes",
+    "source": "coops",
+    "station": "9415020",
+    "lat": 37.99417,
+    "lon": -122.97361,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9414290",
+    "name": "San Francisco",
+    "source": "coops",
+    "station": "9414290",
+    "lat": 37.80631,
+    "lon": -122.46589,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "cbofs": [
+   {
+    "id": "8636580",
+    "name": "Windmill Point",
+    "source": "coops",
+    "station": "8636580",
+    "lat": 37.6155,
+    "lon": -76.28978,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8575512",
+    "name": "Annapolis",
+    "source": "coops",
+    "station": "8575512",
+    "lat": 38.98388,
+    "lon": -76.48003,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8632200",
+    "name": "Kiptopeke",
+    "source": "coops",
+    "station": "8632200",
+    "lat": 37.1652,
+    "lon": -75.9884,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8571421",
+    "name": "Bishops Head",
+    "source": "coops",
+    "station": "8571421",
+    "lat": 38.22,
+    "lon": -76.0383,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8637689",
+    "name": "Yorktown USCG Training Center",
+    "source": "coops",
+    "station": "8637689",
+    "lat": 37.2265,
+    "lon": -76.47881,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "dbofs": [
+   {
+    "id": "8546252",
+    "name": "Bridesburg",
+    "source": "coops",
+    "station": "8546252",
+    "lat": 39.97968,
+    "lon": -75.07931,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8537121",
+    "name": "Ship John Shoal",
+    "source": "coops",
+    "station": "8537121",
+    "lat": 39.30539,
+    "lon": -75.37668,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8536110",
+    "name": "Cape May",
+    "source": "coops",
+    "station": "8536110",
+    "lat": 38.9683,
+    "lon": -74.96,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8539094",
+    "name": "Burlington, Delaware River",
+    "source": "coops",
+    "station": "8539094",
+    "lat": 40.0817,
+    "lon": -74.8697,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8540433",
+    "name": "Marcus Hook",
+    "source": "coops",
+    "station": "8540433",
+    "lat": 39.81181,
+    "lon": -75.4095,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "tbofs": [
+   {
+    "id": "8726607",
+    "name": "Old Port Tampa",
+    "source": "coops",
+    "station": "8726607",
+    "lat": 27.8578,
+    "lon": -82.5528,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8726520",
+    "name": "St. Petersburg",
+    "source": "coops",
+    "station": "8726520",
+    "lat": 27.7606,
+    "lon": -82.6269,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8726674",
+    "name": "East Bay",
+    "source": "coops",
+    "station": "8726674",
+    "lat": 27.9231,
+    "lon": -82.4214,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8726384",
+    "name": "Port Manatee",
+    "source": "coops",
+    "station": "8726384",
+    "lat": 27.6387,
+    "lon": -82.5621,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8726724",
+    "name": "Clearwater Beach",
+    "source": "coops",
+    "station": "8726724",
+    "lat": 27.9783,
+    "lon": -82.8317,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "gomofs": [
+   {
+    "id": "8447636",
+    "name": "New Bedford Harbor",
+    "source": "coops",
+    "station": "8447636",
+    "lat": 41.6212,
+    "lon": -70.9137,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8447930",
+    "name": "Woods Hole",
+    "source": "coops",
+    "station": "8447930",
+    "lat": 41.52361,
+    "lon": -70.67111,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8413320",
+    "name": "Bar Harbor",
+    "source": "coops",
+    "station": "8413320",
+    "lat": 44.39219,
+    "lon": -68.20428,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8411060",
+    "name": "Cutler Farris Wharf",
+    "source": "coops",
+    "station": "8411060",
+    "lat": 44.6567,
+    "lon": -67.21,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8447435",
+    "name": "Chatham",
+    "source": "coops",
+    "station": "8447435",
+    "lat": 41.6885,
+    "lon": -69.9511,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "ciofs": [
+   {
+    "id": "9455500",
+    "name": "Seldovia",
+    "source": "coops",
+    "station": "9455500",
+    "lat": 59.4405,
+    "lon": -151.7199,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9455760",
+    "name": "Nikiski",
+    "source": "coops",
+    "station": "9455760",
+    "lat": 60.6833,
+    "lon": -151.398,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9455920",
+    "name": "Anchorage",
+    "source": "coops",
+    "station": "9455920",
+    "lat": 61.2375,
+    "lon": -149.8904,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9457804",
+    "name": "Alitak",
+    "source": "coops",
+    "station": "9457804",
+    "lat": 56.89739,
+    "lon": -154.248,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "ngofs2": [
+   {
+    "id": "8773259",
+    "name": "Port Lavaca",
+    "source": "coops",
+    "station": "8773259",
+    "lat": 28.6406,
+    "lon": -96.6098,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8767961",
+    "name": "Bulk Terminal",
+    "source": "coops",
+    "station": "8767961",
+    "lat": 30.1903,
+    "lon": -93.3007,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8771367",
+    "name": "Sabine Offshore Light",
+    "source": "coops",
+    "station": "8771367",
+    "lat": 29.469,
+    "lon": -93.72,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8760721",
+    "name": "Pilottown",
+    "source": "coops",
+    "station": "8760721",
+    "lat": 29.17931,
+    "lon": -89.25884,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "8777812",
+    "name": "Rincon Del San Jose",
+    "source": "coops",
+    "station": "8777812",
+    "lat": 26.80119,
+    "lon": -97.47056,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "sscofs": [
+   {
+    "id": "9439099",
+    "name": "Wauna",
+    "source": "coops",
+    "station": "9439099",
+    "lat": 46.16,
+    "lon": -123.405,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9444090",
+    "name": "Port Angeles",
+    "source": "coops",
+    "station": "9444090",
+    "lat": 48.125,
+    "lon": -123.44,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9435380",
+    "name": "South Beach",
+    "source": "coops",
+    "station": "9435380",
+    "lat": 44.62545,
+    "lon": -124.04494,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9441102",
+    "name": "Westport",
+    "source": "coops",
+    "station": "9441102",
+    "lat": 46.90431,
+    "lon": -124.10508,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9437540",
+    "name": "Garibaldi",
+    "source": "coops",
+    "station": "9437540",
+    "lat": 45.55453,
+    "lon": -123.91894,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "wcofs": [
+   {
+    "id": "9431647",
+    "name": "Port Orford",
+    "source": "coops",
+    "station": "9431647",
+    "lat": 42.739,
+    "lon": -124.4983,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9441102",
+    "name": "Westport",
+    "source": "coops",
+    "station": "9441102",
+    "lat": 46.90431,
+    "lon": -124.10508,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9419750",
+    "name": "Crescent City",
+    "source": "coops",
+    "station": "9419750",
+    "lat": 41.74561,
+    "lon": -124.18439,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9449880",
+    "name": "Friday Harbor",
+    "source": "coops",
+    "station": "9449880",
+    "lat": 48.54528,
+    "lon": -123.0125,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9410230",
+    "name": "La Jolla",
+    "source": "coops",
+    "station": "9410230",
+    "lat": 32.86689,
+    "lon": -117.25714,
+    "institution": "NOAA CO-OPS",
+    "datum": "MLLW",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "leofs": [
+   {
+    "id": "9063053",
+    "name": "Fairport",
+    "source": "coops",
+    "station": "9063053",
+    "lat": 41.75975,
+    "lon": -81.28106,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9044020",
+    "name": "Gibraltar",
+    "source": "coops",
+    "station": "9044020",
+    "lat": 42.09086,
+    "lon": -83.186,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9063079",
+    "name": "Marblehead",
+    "source": "coops",
+    "station": "9063079",
+    "lat": 41.54364,
+    "lon": -82.73139,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9063028",
+    "name": "Sturgeon Point",
+    "source": "coops",
+    "station": "9063028",
+    "lat": 42.69131,
+    "lon": -79.04733,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9063020",
+    "name": "Buffalo",
+    "source": "coops",
+    "station": "9063020",
+    "lat": 42.87745,
+    "lon": -78.89047,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9034052",
+    "name": "St Clair Shores",
+    "source": "coops",
+    "station": "9034052",
+    "lat": 42.47322,
+    "lon": -82.87925,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": false,
+    "reason": "Lake St. Clair: not in the model grid (no wet cell within 40 km, checked 2026-12-24); its LWD (174.4 m IGLD85) is not the lake's of this model"
+   },
+   {
+    "id": "9044036",
+    "name": "Fort Wayne",
+    "source": "coops",
+    "station": "9044036",
+    "lat": 42.29891,
+    "lon": -83.09264,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": false,
+    "reason": "Detroit River: not in the model grid (no wet cell within 20 km, checked 2026-12-24)"
+   }
+  ],
+  "lmhofs": [
+   {
+    "id": "9075035",
+    "name": "Essexville",
+    "source": "coops",
+    "station": "9075035",
+    "lat": 43.6404,
+    "lon": -83.8468,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9075002",
+    "name": "Lakeport",
+    "source": "coops",
+    "station": "9075002",
+    "lat": 43.14169,
+    "lon": -82.49331,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9014098",
+    "name": "Fort Gratiot",
+    "source": "coops",
+    "station": "9014098",
+    "lat": 43.0069,
+    "lon": -82.4225,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9087088",
+    "name": "Menominee",
+    "source": "coops",
+    "station": "9087088",
+    "lat": 45.09589,
+    "lon": -87.58994,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9075014",
+    "name": "Harbor Beach",
+    "source": "coops",
+    "station": "9075014",
+    "lat": 43.84639,
+    "lon": -82.64306,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9034052",
+    "name": "St Clair Shores",
+    "source": "coops",
+    "station": "9034052",
+    "lat": 42.47322,
+    "lon": -82.87925,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": false,
+    "reason": "Lake St. Clair: not in the model grid (no wet cell within 40 km, checked 2026-12-24); its LWD (174.4 m IGLD85) is not the lake's of this model"
+   },
+   {
+    "id": "9014070",
+    "name": "Algonac",
+    "source": "coops",
+    "station": "9014070",
+    "lat": 42.62111,
+    "lon": -82.52666,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": false,
+    "reason": "St. Clair River: not in the model grid (no wet cell within 40 km, checked 2026-12-24)"
+   }
+  ],
+  "loofs": [
+   {
+    "id": "9052058",
+    "name": "Rochester",
+    "source": "coops",
+    "station": "9052058",
+    "lat": 43.26903,
+    "lon": -77.62575,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9052076",
+    "name": "Olcott",
+    "source": "coops",
+    "station": "9052076",
+    "lat": 43.33839,
+    "lon": -78.72733,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9052030",
+    "name": "Oswego",
+    "source": "coops",
+    "station": "9052030",
+    "lat": 43.46417,
+    "lon": -76.51183,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9052000",
+    "name": "Cape Vincent",
+    "source": "coops",
+    "station": "9052000",
+    "lat": 44.13028,
+    "lon": -76.33222,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   }
+  ],
+  "lsofs": [
+   {
+    "id": "9099004",
+    "name": "Point Iroquois",
+    "source": "coops",
+    "station": "9099004",
+    "lat": 46.48444,
+    "lon": -84.63084,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9099018",
+    "name": "Marquette C.G.",
+    "source": "coops",
+    "station": "9099018",
+    "lat": 46.54556,
+    "lon": -87.37861,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9099090",
+    "name": "Grand Marais, Lake Superior",
+    "source": "coops",
+    "station": "9099090",
+    "lat": 47.74855,
+    "lon": -90.34128,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9099044",
+    "name": "Ontonagon",
+    "source": "coops",
+    "station": "9099044",
+    "lat": 46.87444,
+    "lon": -89.32416,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
+   },
+   {
+    "id": "9076070",
+    "name": "S.W. Pier, St. Marys River",
+    "source": "coops",
+    "station": "9076070",
+    "lat": 46.50111,
+    "lon": -84.37261,
+    "institution": "NOAA CO-OPS",
+    "datum": "LWD",
+    "to_chart_datum_m": 0.0,
+    "use": true
    }
   ]
  }

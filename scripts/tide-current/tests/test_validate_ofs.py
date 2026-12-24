@@ -1,0 +1,407 @@
+# Copyright (C) 2026 Marcel Verpaalen
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Licensed under the GNU General Public License v3.0 or later.
+"""Gauge check of the NOAA OFS chart-datum water level (#55): file schedule,
+pooling, model version, cell choice, the CO-OPS reader and the gauge list.
+Offline."""
+
+import json
+import os
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pytest
+
+import gauge_obs
+import validate_datum as vd
+import validate_ofs as vo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GAUGES = os.path.join(HERE, "..", "gauges.json")
+UTC = timezone.utc
+
+
+def _m(cycles, step, first):
+    return {"cycles": cycles, "forecast_step_hours": step, "first_forecast_hour": first}
+
+
+# ---------------------------------------------------------------------------
+# schedule
+# ---------------------------------------------------------------------------
+
+def test_schedule_hourly_six_hourly_cycles_covers_every_hour_once():
+    start, end = datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 3, tzinfo=UTC)
+    files = vo.schedule(_m(["00", "06", "12", "18"], 1, 1), start, end)
+    times = [f[3] for f in files]
+    assert len(times) == 48 and times == sorted(set(times))
+    assert times[0] == start.timestamp() and times[-1] == end.timestamp() - 3600
+    assert {f[2] for f in files} == {1, 2, 3, 4, 5, 6}
+    # 00Z on the 1st comes from the 18Z cycle of the day before, lead +6.
+    day, cyc, lead, _ = files[0]
+    assert (day.day, cyc, lead) == (30, "18", 6)
+
+
+def test_schedule_first_hour_zero_starts_at_one_step():
+    files = vo.schedule(_m(["00", "06", "12", "18"], 1, 0),
+                        datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 2, tzinfo=UTC))
+    assert {f[2] for f in files} == {1, 2, 3, 4, 5, 6} and len(files) == 24
+
+
+def test_schedule_three_hourly_and_one_cycle_a_day():
+    start, end = datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 2, tzinfo=UTC)
+    three = vo.schedule(_m(["03", "09", "15", "21"], 3, 3), start, end)
+    assert [f[3] - start.timestamp() for f in three] == [h * 3600 for h in range(0, 24, 3)]
+    assert {f[2] for f in three} == {3, 6}
+    daily = vo.schedule(_m(["03"], 3, 3), start, end)
+    assert len(daily) == 8 and {f[2] for f in daily} <= set(range(3, 25, 3))
+
+
+def test_file_url():
+    url = vo.file_url("tbofs", datetime(2026, 12, 23, tzinfo=UTC), "00", 1)
+    assert url == ("https://noaa-nos-ofs-pds.s3.amazonaws.com/tbofs/netcdf/2026/12/23/"
+                   "tbofs.t00z.20261223.regulargrid.f001.nc")
+
+
+def test_field_for():
+    assert vo.field_for("cbofs") == ("zetatomllw", "mllw", "MLLW")
+    assert vo.field_for("lsofs") == ("zeta", "lwd", "LWD")
+
+
+# ---------------------------------------------------------------------------
+# model version
+# ---------------------------------------------------------------------------
+
+def test_model_version_roms_package():
+    attrs = {"code_dir": b"/lfs/h1/ops/para/packages/nosofs.v3.6.18/sorc/ROMS.fd", "source": b"x"}
+    assert vo.model_version(attrs) == "nosofs.v3.6.18"
+
+
+def test_model_version_fvcom_source_and_none():
+    assert vo.model_version({"source": b"FVCOM_4.4.7"}) == "FVCOM_4.4.7"
+    assert vo.model_version({}) is None
+
+
+# ---------------------------------------------------------------------------
+# pooling as the generator does it
+# ---------------------------------------------------------------------------
+
+def test_block_means_matches_generator_pooling():
+    gofs = pytest.importorskip("generate_ofs_gribs")
+    rng = np.random.default_rng(1)
+    ny, nx, ps = 6, 9, 3
+    z = rng.normal(0, 0.5, (ny, nx))
+    fld = z + 0.4
+    u = rng.normal(0, 1, (ny, nx))
+    v = rng.normal(0, 1, (ny, nx))
+    u[0, 0] = np.nan                   # dry: no currents
+    z[1, 1] = 9.97e36                  # fill value
+    depth = np.full((ny, nx), 5.0)
+    depth[2, 2] = -0.4                 # nearly dry: zeta + h <= 0.3 m
+    mask = np.ones((ny, nx), bool)
+    mask[5, 8] = False
+    got = vo.block_means(fld, z, u, v, mask, depth, ps, gofs.WL_MIN_DEPTH_M)
+    zc = np.where(np.abs(z) < 1e3, z, np.nan)
+    wet = mask & np.isfinite(u) & np.isfinite(v) & np.isfinite(zc) & (zc + depth > gofs.WL_MIN_DEPTH_M)
+    want, _ = gofs._pool_weighted(np.where(wet, fld, 0.0), wet, ps)
+    np.testing.assert_allclose(got, want)
+
+
+def test_block_means_all_dry_block_is_nan_and_no_depth_skips_test():
+    ps = 2
+    z = np.zeros((2, 4))
+    u = np.ones((2, 4))
+    u[:, :2] = np.nan
+    got = vo.block_means(z + 1, z, u, u, np.ones((2, 4), bool), None, ps, 0.3)
+    assert np.isnan(got[0, 0]) and got[0, 1] == 1.0
+
+
+# ---------------------------------------------------------------------------
+# cell choice
+# ---------------------------------------------------------------------------
+
+class _Grid:
+    lat_p = np.array([[40.0, 40.0], [40.1, 40.1]])
+    lon_p = np.array([[-70.0, -69.9], [-70.0, -69.9]])
+
+
+def test_pick_cell_nearest_with_enough_values():
+    v = np.ones((10, 2))
+    v[:5, 0] = np.nan                  # nearest cell: half the steps only
+    s = {"t": np.arange(10.0), "v": v, "cells": [(0, 0, 0.5), (1, 1, 1.5)]}
+    got = vo.pick_cell(s, _Grid)
+    assert got["km"] == 1.5 and (got["lat"], got["lon"]) == (40.1, -69.9)
+    s["v"][:, 1] = np.nan
+    assert vo.pick_cell(s, _Grid) is None
+
+
+# ---------------------------------------------------------------------------
+# CO-OPS reader
+# ---------------------------------------------------------------------------
+
+def test_parse_coops_drops_flagged_and_empty_and_sorts():
+    payload = {"data": [
+        {"t": "2026-12-01 00:06", "v": "0.512", "f": "0,0,0,0", "q": "p"},
+        {"t": "2026-12-01 00:00", "v": "0.500", "f": "1,0,0,0", "q": "p"},   # O only: kept
+        {"t": "2026-12-01 00:12", "v": "", "f": "0,0,0,0", "q": "p"},
+        {"t": "2026-12-01 00:18", "v": "0.9", "f": "0,1,0,0", "q": "p"},     # flat
+        {"t": "2026-12-01 00:24", "v": "0.9", "f": "0,0,1,0", "q": "p"},     # rate
+        {"t": "2026-12-01 00:30", "v": "0.9", "f": "0,0,0,1", "q": "p"},     # limit
+        {"t": "2026-12-01 00:36", "v": "0.530", "q": "v"},
+    ]}
+    t, v = gauge_obs.parse_coops(payload)
+    t0 = datetime(2026, 12, 1, tzinfo=UTC).timestamp()
+    assert list(t - t0) == [0, 360, 2160]
+    np.testing.assert_allclose(v, [0.5, 0.512, 0.53])
+
+
+def test_parse_coops_error_answer_is_no_data():
+    t, v = gauge_obs.parse_coops({"error": {"message": "No data was found."}})
+    assert t.size == 0 and v.size == 0
+    with pytest.raises(ValueError):
+        gauge_obs.parse_coops(None)
+    with pytest.raises(ValueError, match="Range Limit"):
+        gauge_obs.parse_coops({"error": "Range Limit Exceeded"})
+
+
+def test_coops_requests_in_chunks_on_the_gauge_datum(monkeypatch):
+    seen = []
+
+    def fake_get(url, timeout=120):
+        seen.append(url)
+        return json.dumps({"data": []}).encode()
+
+    monkeypatch.setattr(gauge_obs, "_get", fake_get)
+    g = {"station": "8726607", "datum": "MLLW"}
+    t, v, datums = gauge_obs.coops(g, datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 12, 15, tzinfo=UTC))
+    assert len(seen) == 2 and all("datum=MLLW" in u and "station=8726607" in u for u in seen)
+    assert all("application=" in u for u in seen)
+    assert datums == {"MLLW"} and t.size == 0
+
+
+# ---------------------------------------------------------------------------
+# gate and gauge list
+# ---------------------------------------------------------------------------
+
+def test_score_with_fixed_lower_bound():
+    t = np.arange(0, 30 * 24) * 3600.0
+    obs = 0.5 + 0.4 * np.cos(2 * np.pi * t / (12.42 * 3600))
+    low = vd.score(t, obs - 0.30, t, obs, t.size, "zetatomllw", None, min_bias=-vd.OFFICIAL_MIN_M)
+    assert low["verdict"] == "pass" and low["min_bias_m"] == -0.35 and "sep_surface_m" not in low
+    high = vd.score(t, obs + 0.12, t, obs, t.size, "zetatomllw", None, min_bias=-vd.OFFICIAL_MIN_M)
+    assert high["verdict"] == "fail" and "too much water" in high["reasons"][0]
+
+
+def test_ofs_gauges_listed_for_every_region():
+    gofs = pytest.importorskip("generate_ofs_gribs")
+    with open(GAUGES) as f:
+        regions = json.load(f)["regions"]
+    for mid in ("sfbofs", "cbofs", "dbofs", "tbofs", "gomofs", "ciofs", "ngofs2", "sscofs", "wcofs",
+                "leofs", "lmhofs", "loofs", "lsofs"):
+        assert mid in gofs.MODELS and len(regions[mid]) >= 3, mid
+        want = "LWD" if mid in vo.GREAT_LAKES else "MLLW"
+        for g in regions[mid]:
+            assert g["source"] == "coops" and g["datum"] == want and g["station"] == g["id"], (mid, g)
+
+
+# ---------------------------------------------------------------------------
+# review follow-ups
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("mid", ["sfbofs", "cbofs", "dbofs", "tbofs", "gomofs", "ciofs", "ngofs2",
+                                 "sscofs", "wcofs", "leofs", "lmhofs", "loofs", "lsofs"])
+def test_schedule_of_every_model_covers_each_step_once(mid):
+    gofs = pytest.importorskip("generate_ofs_gribs")
+    m = gofs.MODELS[mid]
+    start, end = datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 4, tzinfo=UTC)
+    files = vo.schedule(m, start, end)
+    step = vo.sample_step_h(m) * 3600
+    times = [f[3] for f in files]
+    assert times == list(np.arange(start.timestamp(), end.timestamp(), step))
+    first = max(int(m.get("first_forecast_hour", 0)), int(m["forecast_step_hours"]))
+    assert all(f[2] >= first and f[1] in m["cycles"] for f in files)
+
+
+def test_block_means_nan_depth_is_dry_and_deep_water_is_wet():
+    z = np.zeros((2, 2))
+    u = np.ones((2, 2))
+    depth = np.array([[np.nan, 4000.0], [np.nan, np.nan]])
+    got = vo.block_means(z + 1.0, z, u, u, np.ones((2, 2), bool), depth, 2, 0.3)
+    assert got[0, 0] == 1.0          # only the 4000 m cell is wet
+    all_nan = vo.block_means(z + 1.0, z, u, u, np.ones((2, 2), bool), np.full((2, 2), np.nan), 2, 0.3)
+    assert np.isnan(all_nan[0, 0])
+
+
+def test_window_pooling_matches_full_grid_pooling():
+    """candidates() windows start on block edges away from the origin: the
+    pooled cell read from the window equals the cell of the full grid."""
+    rng = np.random.default_rng(7)
+    ny, nx, ps = 40, 50, 4
+    lat = np.repeat(30 + 0.01 * np.arange(ny)[:, None], nx, axis=1)
+    lon = np.repeat(-80 + 0.01 * np.arange(nx)[None, :], ny, axis=0)
+    z = rng.normal(0, 0.3, (ny, nx))
+    fld, u, mask, depth = z + 0.5, rng.normal(0, 1, (ny, nx)), rng.random((ny, nx)) > 0.2, np.full((ny, nx), 10.0)
+    grid = vo.OfsGrid.__new__(vo.OfsGrid)
+    grid.ps = ps
+    grid.lat_p = lat[:ny // ps * ps, :nx // ps * ps].reshape(ny // ps, ps, nx // ps, ps).mean(axis=(1, 3))
+    grid.lon_p = lon[:ny // ps * ps, :nx // ps * ps].reshape(ny // ps, ps, nx // ps, ps).mean(axis=(1, 3))
+    full = vo.block_means(fld, z, u, u, mask, depth, ps, 0.3)
+    c = grid.candidates({"lat": 30.25, "lon": -79.7})
+    j0, j1, i0, i1 = c["window"]
+    assert j0 > 0 and i0 > 0 and j0 % ps == 0 and i0 % ps == 0
+    part = vo.block_means(fld[j0:j1, i0:i1], z[j0:j1, i0:i1], u[j0:j1, i0:i1], u[j0:j1, i0:i1],
+                          mask[j0:j1, i0:i1], depth[j0:j1, i0:i1], ps, 0.3)
+    b0j, b0i = c["block0"]
+    for j, i, _ in c["cells"]:
+        np.testing.assert_equal(part[j - b0j, i - b0i], full[j, i])
+
+
+def test_offset_fingerprint_same_and_changed():
+    rng = np.random.default_rng(3)
+    ny, nx = 64, 96
+    zeta = rng.normal(0, 0.5, (ny, nx))
+    off = 0.5 + 0.01 * np.arange(nx)[None, :] + np.zeros((ny, 1))
+    mask = np.ones((ny, nx), bool)
+    depth = np.full((ny, nx), 30.0)
+    depth[:, :10] = 2.0                                            # shallow: may fall dry
+    a = vo.offset_fingerprint(zeta + off, zeta, mask, depth)
+    a["grid_sha256"] = "g"
+    assert a["cells"] == ny * (nx - 10) and len(a["tiles"]) == vo.FINGERPRINT_TILES
+    # Other time: other zeta, ~1e-7 m noise, and shallow cells dry (fill) in one file.
+    z2 = zeta * 2
+    f2 = z2 + off + 1e-7
+    z2[:, :10] = -99999.0
+    b = {**vo.offset_fingerprint(f2, z2, mask, depth), "grid_sha256": "g"}
+    assert vo.same_offset(a, b)
+    off2 = off.copy()
+    off2[41, 61] += 0.15                                           # one cell: moves its tile's max
+    c = {**vo.offset_fingerprint(zeta + off2, zeta, mask, depth), "grid_sha256": "g"}
+    assert not vo.same_offset(a, c)
+    assert not vo.same_offset(a, {**a, "grid_sha256": "h"})
+    assert not vo.same_offset(a, None)
+    gl = vo.offset_fingerprint(zeta, zeta, mask, None)             # Great Lakes: zeta itself
+    assert gl["min_m"] == gl["max_m"] == 0.0 and gl["cells"] == ny * nx
+
+
+def test_parse_coops_raises_on_other_errors():
+    with pytest.raises(ValueError, match="no MLLW"):
+        gauge_obs.parse_coops({"error": {"message": "There is no MLLW for the station: 9063053"}})
+
+
+def test_coops_chunks_stay_within_the_api_limit(monkeypatch):
+    seen = []
+    monkeypatch.setattr(gauge_obs, "_get", lambda url, timeout=120: seen.append(url) or b'{"data": []}')
+    gauge_obs.coops({"station": "1", "datum": "LWD"}, datetime(2026, 9, 1, tzinfo=UTC),
+                    datetime(2026, 12, 1, tzinfo=UTC))
+    from urllib.parse import parse_qs, urlparse
+    spans = []
+    for u in seen:
+        q = parse_qs(urlparse(u).query)
+        a = datetime.strptime(q["begin_date"][0], "%Y%m%d %H:%M")
+        b = datetime.strptime(q["end_date"][0], "%Y%m%d %H:%M")
+        spans.append((a, b))
+        assert (b - a).days <= 31
+    assert spans[0][0] == datetime(2026, 9, 1) and spans[-1][1] == datetime(2026, 12, 1)
+    assert all(spans[k][1] == spans[k + 1][0] for k in range(len(spans) - 1))
+
+
+def test_used_ofs_gauges_lie_in_their_model_bounds():
+    gofs = pytest.importorskip("generate_ofs_gribs")
+    with open(GAUGES) as f:
+        regions = json.load(f)["regions"]
+    for mid, m in gofs.MODELS.items():
+        for g in regions.get(mid, []):
+            b = m["bounds"]
+            assert b["min_lat"] <= g["lat"] <= b["max_lat"] and b["min_lon"] <= g["lon"] <= b["max_lon"], (mid, g["id"])
+
+
+T = [0.5, 0.4, 0.6]
+FP = {"cells": 2, "tiles": [[T, None], [T, T]], "min_m": 0.4, "max_m": 0.6, "grid_sha256": "a"}
+
+
+@pytest.mark.parametrize("versions, changed, last, want", [
+    ({"nosofs.v3.6.18": 720}, 0, FP, ("pass", "ok")),
+    ({"nosofs.v3.6.18": 300, "nosofs.v3.7.0": 420}, 0, FP, ("mixed versions", "mixed versions")),
+    ({"FVCOM_4.4.7": 720}, 3, FP, ("mixed versions", "mixed versions")),
+    ({"FVCOM_4.4.7": 720}, 0, {**FP, "grid_sha256": "b"}, ("mixed versions", "mixed versions")),
+    ({"FVCOM_4.4.7": 720}, 0, {**FP, "tiles": [[T, None], [T, [0.5, 0.4, 0.61]]]}, ("mixed versions", "mixed versions")),
+    ({"FVCOM_4.4.7": 720}, 0, {**FP, "tiles": [[T, T], [T, T]]}, ("mixed versions", "mixed versions")),
+    ({"FVCOM_4.4.7": 720}, 0, {**FP, "max_m": 0.7}, ("mixed versions", "mixed versions")),
+    ({None: 720}, 0, FP, ("unknown model version", "unknown model version")),
+    ({"FVCOM_4.4.7": 720}, 0, None, ("offset not verified", "offset not verified")),
+])
+def test_binding_verdict_only_ok_keeps_the_gauge_verdict(versions, changed, last, want):
+    assert vo.binding_verdict("pass", versions, changed, FP, last) == want
+    region, _ = vo.binding_verdict("pass", versions, changed, FP, last)
+    assert region == "pass" or "pass" not in region
+    assert vo.binding_verdict("fail", versions, changed, FP, last)[0] == "fail"
+
+
+def test_coops_caches_only_final_answers(monkeypatch, tmp_path):
+    calls = []
+    q = {"q": "v"}
+    monkeypatch.setattr(gauge_obs, "_get", lambda url, timeout=120: calls.append(url) or json.dumps(
+        {"data": [{"t": "2026-01-01 00:00", "v": "0.1", "f": "0,0,0,0", **q}]}).encode())
+    g = {"station": "1", "datum": "MLLW"}
+    old = (datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 2, tzinfo=UTC))
+    gauge_obs.coops(g, *old, cache_dir=str(tmp_path))
+    gauge_obs.coops(g, *old, cache_dir=str(tmp_path))
+    assert len(calls) == 1                         # old chunk: cached
+    now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    recent = (now - timedelta(days=2), now - timedelta(days=1))
+    gauge_obs.coops(g, *recent, cache_dir=str(tmp_path))
+    gauge_obs.coops(g, *recent, cache_dir=str(tmp_path))
+    assert len(calls) == 3                         # recent chunk: not cached
+    q["q"] = "p"
+    late = (datetime(2026, 2, 1, tzinfo=UTC), datetime(2026, 2, 2, tzinfo=UTC))
+    gauge_obs.coops(g, *late, cache_dir=str(tmp_path))
+    gauge_obs.coops(g, *late, cache_dir=str(tmp_path))
+    assert len(calls) == 5                         # old but preliminary: not cached
+
+
+def test_same_offset_field_compares_cells_defined_in_both():
+    a = np.array([[0.5, 0.6], [np.nan, 0.7]], dtype=np.float32)
+    b = np.array([[0.5 + 1e-7, np.nan], [0.9, 0.7]], dtype=np.float32)
+    assert vo.same_offset_field(a, b)
+    b[0, 0] = 0.51
+    assert not vo.same_offset_field(a, b)
+    assert not vo.same_offset_field(a, None) and not vo.same_offset_field(a, a[:1])
+
+
+def test_dump_report_round_trips_with_compact_tiles():
+    fp = {"cells": 3, "tiles": [[[0.5, 0.4, 0.6], None], [None, [1.0, 1.0, 1.0]]], "grid_sha256": "g"}
+    rep = {"start": "s", "end": "e", "regions": {"cbofs": {"verdict": "pass", "datum_offset": fp},
+                                                 "loofs": {"verdict": "no data", "datum_offset": None}}}
+    text = vo.dump_report(rep)
+    assert json.loads(text) == rep
+    assert '[[0.5,0.4,0.6],null]' in text
+
+
+def test_binding_verdict_short_window_does_not_pass():
+    region, binding = vo.binding_verdict("pass", {"FVCOM_4.4.7": 48}, 0, FP, FP, days=2)
+    assert "pass" not in region and binding.startswith("window shorter")
+
+
+def test_mllw_is_chart_datum_for_coops_gauges_only():
+    assert "mllw" not in gauge_obs.CHART_DATUM_NAMES and "mllw" in gauge_obs.COOPS_CHART_DATUMS
+
+
+def test_offsets_changed_takes_a_late_reference_for_cells_dry_at_first():
+    ref = [np.array([[0.5, np.nan]])]
+    assert not vo.offsets_changed(ref, [np.array([[0.5, 0.5]])])     # cell wets: reference 0.5
+    assert not vo.offsets_changed(ref, [np.array([[0.5, np.nan]])])  # dry again: kept
+    assert vo.offsets_changed(ref, [np.array([[0.5, 0.7]])])         # wet with another offset
+    assert vo.offsets_changed([np.array([[0.5]])], [np.array([[0.51]])])
+
+
+def test_same_grid_compares_the_window_bit_for_bit():
+    g = vo.OfsGrid.__new__(vo.OfsGrid)
+    lat = np.arange(12.0).reshape(3, 4)
+    h = np.full((3, 4), 5.0)
+    h[0, 0] = np.nan
+    g.raw = {"Latitude": lat, "Longitude": lat + 100, "h": h}
+    w = (0, 2, 0, 2)
+    geo = (lat[:2, :2].copy(), lat[:2, :2] + 100, h[:2, :2].copy())
+    assert g.same_grid(w, geo)
+    geo[2][1, 1] = 6.0                                               # other bathymetry
+    assert not g.same_grid(w, geo)
+    assert not g.same_grid(w, (lat[:2, :2], lat[:2, :2] + 100, None))

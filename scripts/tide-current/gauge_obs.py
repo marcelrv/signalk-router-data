@@ -18,6 +18,11 @@ Readers:
     measured water level (WATHTE, ProcesType "meting", 10 min) in cm above
     NAP. Recent data are not yet validated by RWS ("Ongecontroleerd"); only
     quality code 00 is kept, and despike() runs as for every reader.
+  - coops: NOAA CO-OPS data API (public, no key): water level (6 min) on the
+    gauge's datum (`datum`: MLLW on the coasts, LWD on the Great Lakes), as
+    the station's datum page defines it. Recent data are preliminary, not
+    verified by CO-OPS; samples CO-OPS flags as flat, too fast or out of
+    limits are dropped.
 
 Every reader's result goes through despike() as well, so one stuck or
 spiking sample cannot dominate a percentile.
@@ -43,6 +48,9 @@ INSITU_PRODUCTS = {
 # `SLEV.sea_level_datum` values that are the chart datum of the country's
 # charts (seen 2026-12-18). Anything else needs a per-gauge offset first.
 CHART_DATUM_NAMES = {"admiralty chart datum", "chart datum", "chart datum 2025"}
+# Chart datums of CO-OPS gauges (`coops` reader only): MLLW on the US coasts,
+# LWD on the Great Lakes (#55). Not chart datum for a gauge of a LAT region.
+COOPS_CHART_DATUMS = {"mllw", "lwd"}
 
 SHOM_API = "https://services.data.shom.fr/maregraphie"
 RWS_API = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
@@ -53,6 +61,14 @@ RWS_CHUNK_DAYS = 16
 # recent measurements ("Ongecontroleerd") in the weeks after.
 RWS_CACHE_AFTER_DAYS = 30
 SHOM_SOURCE = 1
+COOPS_API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+# The API serves at most 31 days of 6-min data per request.
+COOPS_CHUNK_DAYS = 30
+# CO-OPS asks callers to name their application; a generic name.
+COOPS_APPLICATION = "signalk_router_data"
+# A chunk is cached only once it ended this long ago and all its data are
+# verified (preliminary data get verified and corrected later).
+COOPS_CACHE_AFTER_DAYS = 30
 
 # despike(): a sample further than this from the median of its window is dropped.
 SPIKE_M = 0.3
@@ -336,7 +352,84 @@ def rws_ddapi(gauge, start, end, cache_dir=None):
     return t[sel], v[sel], datums
 
 
-READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar, "rws_ddapi": rws_ddapi}
+# ---------------------------------------------------------------------------
+# NOAA CO-OPS
+# ---------------------------------------------------------------------------
+
+def parse_coops(payload):
+    """(t, v metres) of a CO-OPS datagetter `water_level` answer (metric, gmt).
+    Samples without a value, or flagged flat (F), rate of change (R) or
+    limit (L) in `f` ("O,F,R,L"), are dropped. An `error` answer is no data
+    when it says no data was found, else it raises."""
+    t, v = [], []
+    if not isinstance(payload, dict):
+        raise ValueError(f"CO-OPS: unexpected answer {str(payload)[:80]!r}")
+    err = payload.get("error")
+    if isinstance(err, dict):
+        err = err.get("message") or str(err)
+    if err and "no data was found" not in str(err).lower():
+        # A wrong station or datum ("There is no MLLW for the station"), a range limit, ...
+        raise ValueError(f"CO-OPS: {err}")
+    for row in payload.get("data") or []:
+        x = row.get("v")
+        if x in (None, ""):
+            continue
+        flags = (row.get("f") or "0,0,0,0").split(",")
+        if any(f.strip() == "1" for f in flags[1:4]):
+            continue
+        when = datetime.strptime(row["t"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        t.append(when.timestamp())
+        v.append(float(x))
+    t, v = np.array(t, dtype=np.float64), np.array(v, dtype=np.float64)
+    order = np.argsort(t, kind="stable")
+    t, idx = np.unique(t[order], return_index=True)
+    return t, v[order][idx]
+
+
+def coops(gauge, start, end, cache_dir=None):
+    """Water level (m) of CO-OPS station gauge["station"] on gauge["datum"]."""
+    start, end = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+    datum = gauge["datum"].upper()
+    ts, vs = [np.zeros(0)], [np.zeros(0)]
+    a = start
+    while a < end:
+        b = min(a + timedelta(days=COOPS_CHUNK_DAYS), end)
+        q = urllib.parse.urlencode({
+            "product": "water_level", "datum": datum, "station": gauge["station"],
+            "begin_date": f"{a:%Y%m%d %H:%M}", "end_date": f"{b:%Y%m%d %H:%M}",
+            "units": "metric", "time_zone": "gmt", "format": "json",
+            "application": COOPS_APPLICATION})
+        name = f"coops/{gauge['station']}_{datum}_{a:%Y%m%d%H}_{b:%Y%m%d%H}.json"
+        path = os.path.join(cache_dir, name) if cache_dir else None
+        if path and os.path.exists(path):
+            with open(path, "rb") as f:
+                raw = f.read()
+        else:
+            raw = _get(f"{COOPS_API}?{q}")
+            final = b < datetime.now(timezone.utc) - timedelta(days=COOPS_CACHE_AFTER_DAYS)
+            doc = json.loads(raw)
+            # Only verified data: preliminary values ("q": "p") may still change.
+            verified = isinstance(doc, dict) and bool(doc.get("data")) and all(
+                r.get("q") == "v" for r in doc["data"])
+            if path and final and verified:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(f"{path}.{os.getpid()}.tmp", "wb") as f:
+                    f.write(raw)
+                os.replace(f"{path}.{os.getpid()}.tmp", path)
+        t, v = parse_coops(json.loads(raw))
+        ts.append(t)
+        vs.append(v)
+        a = b
+    t, v = np.concatenate(ts), np.concatenate(vs)
+    t, idx = np.unique(t, return_index=True)
+    v = v[idx]
+    sel = (t >= start.timestamp()) & (t < end.timestamp())
+    # The API answers on the datum asked for, or with an error.
+    return t[sel], v[sel], {gauge["datum"]}
+
+
+READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar, "rws_ddapi": rws_ddapi,
+           "coops": coops}
 
 
 def drop_stuck(t, v, min_s=STUCK_S):

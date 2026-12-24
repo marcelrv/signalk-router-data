@@ -189,12 +189,17 @@ def lower_bound(surface_name, sep_surface):
     return -(MARGIN_FLOOR_SCALE * abs(sep_surface) + MARGIN_FLOOR_M)
 
 
-def score(tm, vm, to, vo, window_hours, surface_name, sep_surface):
+def score(tm, vm, to, vo, window_hours, surface_name, sep_surface, min_bias=None):
     """Metrics and verdict of one gauge. vm: model + separation (chart datum),
-    vo: observations on chart datum."""
+    vo: observations on chart datum. window_hours: the number of model
+    samples a complete window has (hours for hourly models). min_bias: a
+    fixed lower bound instead of lower_bound() (a provider's own chart-datum
+    field has no MSL-LAT surface); sep_surface is then None."""
     t, m, o = match(tm, vm, to, vo)
     out = {"n": int(t.size), "coverage": round(t.size / window_hours, 3) if window_hours else 0.0,
-           "surface": surface_name, "sep_surface_m": round(float(sep_surface), 3)}
+           "surface": surface_name}
+    if sep_surface is not None:
+        out["sep_surface_m"] = round(float(sep_surface), 3)
     if t.size < 24:
         out.update(verdict="no data", reasons=[f"{t.size} matched samples"])
         return out
@@ -212,7 +217,7 @@ def score(tm, vm, to, vo, window_hours, surface_name, sep_surface):
         "p95_m": round(float(np.percentile(r, 95)), 3),
         "p95_calm_m": round(p95_calm, 3),
         "storm_days": len(storms),
-        "min_bias_m": round(lower_bound(surface_name, sep_surface), 3),
+        "min_bias_m": round(lower_bound(surface_name, sep_surface) if min_bias is None else min_bias, 3),
     })
     reasons, warnings = [], []
     if out["coverage"] < MIN_COVERAGE:
