@@ -301,12 +301,12 @@ def sep_filename(rid, from_datum, sha256):
 
 def download(url, path, attempts=3, wait_s=10):
     """url to path; a failed try is repeated (a monthly run fetches 24 MED months
-    one by one), but a missing file (404) is not."""
+    one by one), but not an HTTP error that will not go away (404, 403, ...)."""
     for k in range(attempts):
         try:
             return _download_once(url, path)
         except urllib.error.HTTPError as e:
-            if e.code == 404 or k == attempts - 1:
+            if not (e.code in (408, 429) or e.code >= 500) or k == attempts - 1:
                 raise
         except (OSError, http.client.HTTPException):  # also a body cut short
             if k == attempts - 1:
@@ -317,8 +317,13 @@ def download(url, path, attempts=3, wait_s=10):
 def _download_once(url, path):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=300) as resp, open(path, "wb") as f:
+        got = 0
         while chunk := resp.read(1 << 20):
             f.write(chunk)
+            got += len(chunk)
+        size = resp.headers.get("Content-Length")
+        if size is not None and got != int(size):
+            raise http.client.IncompleteRead(b"", int(size) - got)
 
 
 def read_grid(path):

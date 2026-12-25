@@ -569,6 +569,31 @@ def test_download_retries_but_not_a_missing_file(tmp_path, monkeypatch):
         gds.download("u", "p")
     assert len(calls) == 1
 
+    def refused(url, path):
+        calls.append(url)
+        raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
+
+    calls.clear()
+    monkeypatch.setattr(gds, "_download_once", refused)
+    with pytest.raises(urllib.error.HTTPError):
+        gds.download("u", "p")
+    assert len(calls) == 1
+
+
+def test_a_short_download_is_an_error(tmp_path, monkeypatch):
+    import http.client
+    import io
+
+    class Resp(io.BytesIO):
+        headers = {"Content-Length": "6"}
+
+    monkeypatch.setattr(gds.urllib.request, "urlopen", lambda req, timeout: Resp(b"abc"))
+    with pytest.raises(http.client.IncompleteRead):
+        gds._download_once("http://u", str(tmp_path / "f"))
+    Resp.headers = {"Content-Length": "3"}
+    gds._download_once("http://u", str(tmp_path / "f"))
+    assert (tmp_path / "f").read_bytes() == b"abc"
+
 
 def test_a_failed_model_mean_is_not_fetched_again(tmp_path, monkeypatch):
     import numpy as np

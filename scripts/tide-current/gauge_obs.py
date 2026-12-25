@@ -227,7 +227,8 @@ def cmems_insitu(gauge, start, end, cache_dir=None):
     ts, vs, datums = [], [], set()
     for f in files:
         # file_name in the index is relative to the bucket's native/ prefix.
-        data = _cached(f"{INSITU_BASE}/{f}", cache_dir, f"insitu/{os.path.basename(f)}")
+        # Cached per product: a gauge can be in two products (Algeciras: IBI, MED).
+        data = _cached(f"{INSITU_BASE}/{f}", cache_dir, f"insitu/{product}/{os.path.basename(f)}")
         t, v, datum = read_insitu_file(data)
         ts.append(t)
         vs.append(v)

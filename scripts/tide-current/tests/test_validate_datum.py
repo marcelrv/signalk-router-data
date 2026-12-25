@@ -686,3 +686,21 @@ def test_insitu_index_reads_either_column_line(monkeypatch, column_line):
     rows = gauge_obs.insitu_index("MED", "monthly")
     assert [r["file_name"] for r in rows] == ["P/monthly/TG/202611/X_TS_TG_A_202611.nc"]
     assert rows[0]["parameters"].split() == ["SLEV", "TEMP"]
+
+
+def test_insitu_files_are_cached_per_product(monkeypatch):
+    from datetime import datetime, timezone
+    names = []
+    monkeypatch.setattr(gauge_obs, "insitu_index", lambda product, kind, cache_dir=None: [
+        {"file_name": f"{product}/latest/20261201/XX_TS_TG_AlgecirasTG_20261201.nc"}])
+    monkeypatch.setattr(gauge_obs, "_cached", lambda url, cache_dir, name, *a: names.append(name) or b"")
+    monkeypatch.setattr(gauge_obs, "read_insitu_file", lambda data: ([], [], None))
+    day = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    for product in ("IBI", "MED"):
+        try:
+            gauge_obs.cmems_insitu({"product": product, "platform": "XX_TS_TG_AlgecirasTG"},
+                                   day, day.replace(hour=12), "/c")
+        except Exception:
+            pass  # no data is fine here; only the cache names matter
+    assert names == ["insitu/IBI/XX_TS_TG_AlgecirasTG_20261201.nc",
+                     "insitu/MED/XX_TS_TG_AlgecirasTG_20261201.nc"]
