@@ -1075,11 +1075,14 @@ def with_mllw(monkeypatch, fake_regular):
     return fake_regular
 
 
-def _bind(args, offset):
-    """A _binding_problem stand-in: bound, to a file with no model version and
-    NOAA's offset `offset` everywhere."""
-    shape = _regular_ds(1)["zeta"].shape[1:]
-    args[-1].update(version=None, offset=np.full(shape, offset))
+def _bind(args, offset, kw=None):
+    """A _binding_problem stand-in: bound, to a file with no model version,
+    NOAA's offset `offset` everywhere and the grid of the fake files (stored
+    as `kw` says)."""
+    kw = {k: v for k, v in (kw or {}).items() if k in ("desc_lat", "desc_lon")}
+    ds = _regular_ds(1, **kw)
+    args[-1].update(version=None, offset=np.full(ds["zeta"].shape[1:], offset),
+                    grid=tuple(ds[n].values.astype(np.float64) for n in ("Latitude", "Longitude", "h")))
     return None
 
 
@@ -1140,7 +1143,7 @@ def test_binding_problem_reads_the_cycles_first_readable_file(monkeypatch):
     ref = {}
     monkeypatch.setattr(vo, "binding_problem", lambda mid, v, fp, r: None)
     assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3], ref) is None
-    assert ref == {"version": "v1", "offset": "OFF"}            # what every later file must match
+    assert ref == {"version": "v1", "offset": "OFF", "grid": (None, None, None)}   # what later files must match
     read.clear()
     monkeypatch.setattr(vo, "binding_problem", lambda mid, v, fp, r: (mid, v, fp, r is report))
     assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3], {}) == ("cbofs", "v1", {"fp": 1}, True)
@@ -1164,7 +1167,7 @@ def test_binding_check_error_keeps_currents(tmp_path, with_mllw, monkeypatch, ca
 
 def test_mllw_flipped_grid_gives_same_file(tmp_path, with_mllw, monkeypatch):
     monkeypatch.setattr(ofs, "_native_spacing", lambda lat, lon, mid: SPACING)
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.5))
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.5, with_mllw["kw"]))
     a, b = tmp_path / "a", tmp_path / "b"
     a.mkdir()
     b.mkdir()
@@ -1183,7 +1186,7 @@ def test_curvilinear_never_writes_a_chart_datum(tmp_path, fake_curv, capsys):
 def test_lwd_file_is_zeta_when_bound(tmp_path, fake_regular, monkeypatch):
     import ofs_validation
     monkeypatch.setattr(ofs_validation, "GREAT_LAKES", ("t",))
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.0))
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.0, fake_regular["kw"]))
     native = tmp_path / "native"
     native.mkdir()
     assert _run_regular(native)[1]
@@ -1222,7 +1225,7 @@ def test_every_file_of_a_bound_cycle_is_checked(tmp_path, with_mllw, monkeypatch
     offset = {"half": np.full(shape, 0.5), "boom": np.full((1, 1), 0.5), None: None}[ref["offset"]]
     if ref["offset"] == "boom":
         monkeypatch.setattr(ofs, "_hour_problem", lambda *a: (_ for _ in ()).throw(TypeError("x")))
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: a[-1].update(ref, offset=offset))
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: (_bind(a, 0.5), a[-1].update(ref, offset=offset))[1])
     inner = ofs._open_dataset
 
     def _open(dods_url, s3_url, source):
@@ -1241,14 +1244,61 @@ def test_every_file_of_a_bound_cycle_is_checked(tmp_path, with_mllw, monkeypatch
         assert want in capsys.readouterr().err
 
 
-def test_cells_without_a_bound_offset_are_not_written(tmp_path, with_mllw, monkeypatch):
-    """A cell whose offset the bound file does not define is left out of the
-    chart-datum file, whatever later files hold there."""
+@pytest.mark.parametrize("where, written", [
+    ("island", True),         # land: never pooled
+    ("dry", True),            # static-mask wet, no currents this hour (finite zeta)
+    ("water", False),         # one whole wet 2x2 block
+    ("one water cell", False),
+])
+def test_water_cells_without_a_bound_offset_refuse(tmp_path, with_mllw, fake_regular, monkeypatch, capsys,
+                                                    where, written):
+    """A water cell whose offset the bound file does not define was never
+    compared with the validated model state: the cycle gets no chart-datum
+    file (fail closed), not a file with the cell silently left out. Cells
+    that are not pooled (land, dry this hour) do not matter."""
+    fake_regular["kw"] = {"dry_zeta": 0.2}
     shape = _regular_ds(1)["zeta"].shape[1:]
     off = np.full(shape, 0.5)
-    off[10:12, 0:2] = np.nan          # one whole 2x2 pooled block (row 5, column 0)
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: a[-1].update(version=None, offset=off))
+    cells = {"island": np.s_[5:8, 5:8], "dry": np.s_[8:10, 8:10],
+             "water": np.s_[10:12, 0:2], "one water cell": np.s_[3, 3]}[where]
+    off[cells] = np.nan
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: (_bind(a, 0.5), a[-1].update(offset=off))[1])
     path, wl_ok = _run_regular(tmp_path, _mllw_model())
-    assert wl_ok
-    for msg in _decode(tmp_path / "t_wl_mllw.grb2"):
-        assert not msg["ok"][5, 0] and msg["ok"][5, 1]
+    names = sorted(p.name for p in tmp_path.iterdir())
+    if written:
+        assert wl_ok and names == ["t_currents.grb2", "t_wl_mllw.grb2"]
+    else:
+        assert path and not wl_ok and names == ["t_currents.grb2"]
+        assert "without a bound datum offset" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["Latitude", "Longitude", "h", "no h"])
+def test_grid_source_must_be_the_bound_grid(tmp_path, with_mllw, monkeypatch, capsys, name):
+    """The file the generator takes its grid and bathymetry from must have
+    the bound file's Latitude, Longitude and h (the Great Lakes' offset check
+    is empty, so this is what ties their grid)."""
+    def bind(*a):
+        _bind(a, 0.5)
+        lat, lon, h = a[-1]["grid"]
+        if name == "no h":
+            h = None
+        else:
+            changed = {"Latitude": lat, "Longitude": lon, "h": h}[name].copy()
+            changed[3, 3] += 0.001
+            lat, lon, h = (changed if n == name else x for n, x in zip(("Latitude", "Longitude", "h"), (lat, lon, h)))
+        a[-1]["grid"] = (lat, lon, h)
+
+    monkeypatch.setattr(ofs, "_binding_problem", bind)
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert path and not wl_ok and sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
+    assert ("h" if name == "no h" else name) + " differs from the bound file" in capsys.readouterr().err
+
+
+def test_bound_bathymetry_missing_from_grid_source(tmp_path, with_mllw, fake_regular, monkeypatch, capsys):
+    """The bound file has h but the files the generator reads have none: not
+    the bound grid, so no chart-datum file (currents still written)."""
+    fake_regular["kw"] = {"no_h": True}
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.5))
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert path and not wl_ok and sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
+    assert "h differs from the bound file" in capsys.readouterr().err

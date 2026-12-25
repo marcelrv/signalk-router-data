@@ -232,9 +232,23 @@ def _binding_problem(mid: str, d: date, ch: str, hours: list, ref: dict) -> str 
             continue
         problem = vo.binding_problem(mid, got[4], got[5], report)
         if problem is None:
-            ref.update(version=got[4], offset=got[6])
+            # lat, lon and depth (fill NaN) of the bound file, raw order.
+            ref.update(version=got[4], offset=got[6], grid=(got[0], got[1], got[3]))
         return problem
     return "no file of the cycle readable for the binding check"
+
+
+def _grid_problem(name: str, got, ref: dict) -> str | None:
+    """Why the grid variable `name` ("Latitude", "Longitude" or "h", raw file
+    order, depth fill as NaN) of the file the generator takes its grid or
+    bathymetry from is not that of the bound file, or None."""
+    want = ref.get("grid", (None, None, None))[("Latitude", "Longitude", "h").index(name)]
+    if want is None and got is None:
+        return None
+    if want is None or got is None or np.shape(want) != np.shape(got) or not np.array_equal(
+            np.asarray(want, dtype=np.float64), np.asarray(got, dtype=np.float64), equal_nan=True):
+        return f"{name} differs from the bound file"
+    return None
 
 
 def _hour_problem(ds: xr.Dataset, z: np.ndarray, fld: np.ndarray, ref: dict) -> str | None:
@@ -374,6 +388,18 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 # Grid geometry is identical across every hour of a cycle —
                 # fetched exactly once, not re-downloaded per file.
                 lat, lon, mask = _extract_grid(ds)
+                if ref is not None and waterlevel:
+                    # The grid encoded is this file's: it must be the bound one.
+                    try:
+                        unbound = (_grid_problem("Latitude", lat, ref)
+                                   or _grid_problem("Longitude", lon, ref))
+                    except Exception as e:
+                        unbound = f"grid check failed ({type(e).__name__}: {e})"
+                    if unbound:
+                        unbound = f"+{h:03d}h: {unbound}"
+                        print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                              file=sys.stderr)
+                        waterlevel = False
                 nr = _native_spacing(lat, lon, mid)
 
                 # Defensive: encode as ascending south->north / west->east
@@ -413,12 +439,25 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
 
             u, v = _extract_uv(ds)
             z = None
+            no_off = None  # cells the bound file gave no datum offset
             if waterlevel and not bathy_known:
                 # Read h once (flipped like mask). A failed read is retried at
                 # the next hour and meanwhile drops water level for this hour:
                 # no fallback to the finite-currents rule, which would let dry
                 # cells in.
                 depth, depth_failed = _extract_depth(ds, mask.shape, "h", mid)
+                if not depth_failed and ref is not None:
+                    # The wet test's bathymetry must be the bound one too.
+                    try:
+                        unbound = _grid_problem("h", depth, ref)
+                    except Exception as e:
+                        unbound = f"grid check failed ({type(e).__name__}: {e})"
+                    if unbound:
+                        unbound = f"+{h:03d}h: {unbound}"
+                        print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                              file=sys.stderr)
+                        waterlevel = False
+                        depth_failed = True
                 if not depth_failed:
                     bathy_known = True
                     if depth is not None:
@@ -441,8 +480,9 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                                   file=sys.stderr)
                             waterlevel = False
                             raise ValueError(unbound)
-                        # Only cells whose offset was compared with the bound file.
-                        fld = np.where(np.isfinite(np.asarray(ref["offset"], dtype=np.float64)), fld, np.nan)
+                        # Cells whose offset the bound file left undefined were
+                        # not compared; a water cell among them refuses below.
+                        no_off = ~np.isfinite(np.asarray(ref["offset"], dtype=np.float64))
                     z = zz  # only with its field
                 except Exception as e:
                     if not wl_noted and not unbound:
@@ -483,8 +523,10 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
             try:
                 if flip_j:
                     z, fld = z[::-1, :], fld[::-1, :]
+                    no_off = None if no_off is None else no_off[::-1, :]
                 if flip_i:
                     z, fld = z[:, ::-1], fld[:, ::-1]
+                    no_off = None if no_off is None else no_off[:, ::-1]
                 # Only where there are currents this hour. The static mask counts
                 # intertidal cells wet, and ROMS wet/dry sets u/v to NaN on dry
                 # cells but keeps zeta finite (about the bed level): live CIOFS
@@ -499,6 +541,16 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 if bathy is not None:
                     # Finite u/v are not enough either: see WL_MIN_DEPTH_M.
                     wl_wet &= (z + bathy) > WL_MIN_DEPTH_M
+                if no_off is not None and (wl_wet & no_off).any():
+                    # Fail closed: a water cell the binding never checked.
+                    # (None on live CIOFS, GOMOFS or CBOFS, 2026-12.)
+                    unbound = (f"+{h:03d}h: {int((wl_wet & no_off).sum())} water "
+                               f"cell(s) without a bound datum offset")
+                    print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                          file=sys.stderr)
+                    waterlevel = False
+                    z = None
+                    continue
                 z_p, count_z = _pool_weighted(fld, wl_wet, pool_step)
             except Exception as e:
                 if not wl_noted:

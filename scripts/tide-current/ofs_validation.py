@@ -26,9 +26,10 @@ GREAT_LAKES = ("leofs", "lmhofs", "loofs", "lsofs")
 # on Low Water Datum would only show at the next validation.
 PASS_MAX_AGE_DAYS = 365
 # The catalog is rebuilt weekly, so it stops calling a region validated this
-# much earlier than the generator stops writing it; the generator warns this
-# long before a pass expires.
-CATALOG_EXPIRY_MARGIN_DAYS = 8
+# much earlier than the generator stops writing it: one weekly build interval
+# plus the 7-day client cache, with a day to spare (a missed build is not
+# covered); the generator warns EXPIRY_WARNING_DAYS before a pass expires.
+CATALOG_EXPIRY_MARGIN_DAYS = 15
 EXPIRY_WARNING_DAYS = 30
 
 
