@@ -1826,6 +1826,11 @@
      ],
      "obs_datums": [
       "MLLW"
+     ],
+     "cell_offset_m": 2.843,
+     "cell_offset_range_m": [
+      2.834,
+      2.862
      ]
     },
     {
@@ -1857,6 +1862,11 @@
      ],
      "obs_datums": [
       "MLLW"
+     ],
+     "cell_offset_m": 3.343,
+     "cell_offset_range_m": [
+      3.301,
+      3.415
      ]
     },
     {
@@ -1888,6 +1898,11 @@
      ],
      "obs_datums": [
       "MLLW"
+     ],
+     "cell_offset_m": 5.02,
+     "cell_offset_range_m": [
+      4.958,
+      5.082
      ]
     },
     {
@@ -1921,6 +1936,11 @@
      ],
      "obs_datums": [
       "MLLW"
+     ],
+     "cell_offset_m": 1.732,
+     "cell_offset_range_m": [
+      1.727,
+      1.736
      ]
     }
    ]
