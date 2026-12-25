@@ -2492,7 +2492,9 @@
     "datum": "MLLW",
     "to_chart_datum_m": 0.0,
     "use": true,
-    "accept_low": "NOAA's MSL-MLLW offset at this cell (1.732 m) is 0.15 m below the CO-OPS datum sheet for Alitak (MSL-MLLW 1.882 m, epoch 2012-2016, accepted 2020-08-31), more than the shortfall past the floor; the water left out is on the safe side"
+    "accept_low": "NOAA's MSL-MLLW offset at this cell (1.732 m) is 0.15 m below the CO-OPS datum sheet for Alitak (MSL-MLLW 1.882 m, epoch 2012-2016, accepted 2020-08-31), more than the shortfall past the floor; the water left out is on the safe side",
+    "accept_low_max_m": 0.15,
+    "accept_low_offset_m": 1.732
    }
   ],
   "ngofs2": [

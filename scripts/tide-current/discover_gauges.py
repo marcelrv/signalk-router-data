@@ -16,7 +16,8 @@ of datum_separation.json, with their datum.
     (stopped) gets use = false. Heights are above the hydrographic zero.
 
 A gauge already in the existing file keeps its hand-edited fields
-(HAND_KEYS: use, reason, to_chart_datum_m, accept_low, max_km), so hand
+(HAND_KEYS: use, reason, to_chart_datum_m, accept_low, accept_low_max_m,
+accept_low_offset_m, max_km), so hand
 edits survive a rerun.
 
 Usage:
@@ -41,8 +42,9 @@ INSITU_FOR = {"cmems_bal": ("BAL",), "cmems_ibi": ("IBI", "NWS"), "cmems_med": (
 SHOM_FOR = {"noaa_stofs"}  # Shom gauges elsewhere (BayonneBoucau, the MED RONIM ports) are added by hand and kept
 # Fields set by hand that a rerun keeps; the optional ones are dropped when
 # the existing entry has none.
-HAND_KEYS = ("use", "reason", "to_chart_datum_m", "accept_low", "max_km")
-OPTIONAL_HAND_KEYS = {"reason", "accept_low", "max_km"}
+HAND_KEYS = ("use", "reason", "to_chart_datum_m", "accept_low", "accept_low_max_m",
+             "accept_low_offset_m", "max_km")
+OPTIONAL_HAND_KEYS = {"reason", "accept_low", "accept_low_max_m", "accept_low_offset_m", "max_km"}
 
 
 def keep_hand_edits(g, prev):

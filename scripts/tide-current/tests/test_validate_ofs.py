@@ -497,6 +497,112 @@ def test_discover_gauges_keeps_regions_it_does_not_draft(monkeypatch, tmp_path):
     assert json.loads(out.read_text())["regions"] == ofs
 
 
+def test_cell_offset_and_accept_low_reason():
+    class G:
+        ps = 2
+        offset = np.array([[1.0, 1.2, np.nan, 5.0], [1.1, 1.1, np.nan, np.nan]])
+        mask = np.array([[1, 1, 1, 0], [1, 0, 1, 1]])
+    assert vo.cell_offset(G, (0, 0)) == pytest.approx((1.1, 1.0, 1.2))   # the unmasked 1.1 is left out
+    assert vo.cell_offset(G, (0, 1)) is None                             # 5.0 is masked
+    g = {"accept_low": "sourced", "accept_low_offset_m": 1.732}
+    assert vo.accept_low_reason(g, (1.732, 1.727, 1.736)) == ("sourced", None)
+    reason, note = vo.accept_low_reason(g, (1.70, 1.69, 1.71))
+    assert reason is None and "1.690..1.710 m" in note and "1.732 m" in note
+    # The mean matches but scored cells may sit at either end: refused.
+    assert vo.accept_low_reason(g, (1.732, 1.700, 1.764))[0] is None
+    assert vo.accept_low_reason(g, None)[0] is None
+    assert vo.accept_low_reason({"accept_low": "sourced"}, None) == ("sourced", None)
+    assert vo.accept_low_reason({}, 1.0) == (None, None)
+    for bad in (float("nan"), None, "1.732", True, 10 ** 400):     # present but not a number: withheld
+        reason, note = vo.accept_low_reason({**g, "accept_low_offset_m": bad}, (1.73, 1.73, 1.73))
+        assert reason is None and "is not a number" in note
+    assert vo.accept_low_reason(g, (1.732, 1.722, 1.742)) == ("sourced", None)   # exactly the tolerance
+    assert vo.accept_low_reason(g, (1.732, 1.732, 1.7422))[0] is None             # 10.2 mm: not rounded away
+    f32 = float(np.float32(np.float32(0.71) - np.float32(-1.0)))                   # 1.71 as float32
+    assert vo.accept_low_reason({**g, "accept_low_offset_m": 1.7}, (f32, f32, f32))[0] == "sourced"
+    assert vo.accept_low_reason(g, (None, 1.73, 1.735)) == ("sourced", None)      # no first-file mean
+    assert vo.accept_low_reason(g, (1.732, float("nan"), 1.732))[0] is None        # a NaN bound fails
+
+
+def test_validate_region_ties_accept_low_to_the_cell_offset(monkeypatch):
+    t = np.arange(0, 30 * 86400, 3600.0)
+    obs = np.sin(t / 44712.0 * 2 * np.pi)
+
+    class Grid:
+        ps, version, fingerprint = 1, "v1", {"tiles": []}
+        offset = np.array([[1.732, 1.9, 1.732]])
+        mask = np.array([[1, 1, 0]])       # D's cell is dry in the first file
+
+        def __init__(self, *a):
+            pass
+
+        def last_fingerprint(self, files):
+            return "v1", self.fingerprint, None
+
+    monkeypatch.setattr(vo, "OfsGrid", Grid)
+    monkeypatch.setattr(vo, "schedule", lambda m, s, e: [])
+    monkeypatch.setattr(vo, "sample_step_h", lambda m: 1)
+    cells = {"A": (0, 0), "B": (0, 1), "C": (0, 0), "D": (0, 2)}
+    drift = {"A": (1.732, 1.732), "B": (1.9, 1.9),
+             "C": (1.732, 1.745),   # C's scored cells drift 1.3 cm away in the window
+             "D": (1.731, 1.733)}   # D: only cells scored later in the window
+    monkeypatch.setattr(vo, "region_series", lambda mid, grid, gauges, files, w: (
+        {g["id"]: g["id"] for g in gauges}, {"v1": 0}, {"offset_changed": 0, "grid_changed": 0}))
+    monkeypatch.setattr(vo, "pick_cell", lambda s, grid: {"t": t, "v": obs - 0.367 - 0.0, "lat": 59.0,
+                                                          "lon": -154.0, "km": 1.0, "cell": cells[s],
+                                                          "off_range": drift.get(s)})
+    monkeypatch.setattr(gauge_obs, "observations", lambda g, s, e, c: (t, obs, {"MLLW"}))
+    reason = "NOAA offset below the CO-OPS datum sheet value here"
+    gauges = [{"id": k, "source": "coops", "datum": "MLLW", "use": True, "accept_low": reason,
+               "accept_low_max_m": 0.15, "accept_low_offset_m": 1.732} for k in ("A", "B", "C", "D")]
+    start = datetime(2026, 11, 23, tzinfo=timezone.utc)
+    res = vo.validate_region("ciofs", {}, gauges, start, start + timedelta(days=30), None, 1)
+    a, b, c, d = res["gauges"]
+    assert d["verdict"] == "pass" and d["cell_offset_m"] is None and d["cell_offset_range_m"] == [1.731, 1.733]
+    assert c["verdict"] == "fail" and c["cell_offset_range_m"] == [1.732, 1.745]
+    assert a["verdict"] == "pass" and a["accepted_low"] == reason and a["cell_offset_m"] == 1.732
+    assert a["cell_offset_range_m"] == [1.732, 1.732]
+    assert b["verdict"] == "fail" and b["cell_offset_m"] == 1.9
+    assert b["reasons"][-1].startswith("accept_low not applied: offset at the cell is 1.900..1.900 m")
+
+
+def test_block_means_offset_range_over_the_pooled_cells():
+    z = np.zeros((2, 4))
+    fld = np.array([[1.0, 1.2, 2.0, 2.0], [1.1, 9.0, 2.0, 2.0]])
+    u = np.ones((2, 4))
+    u[1, 1] = np.nan                     # not pooled: its 9.0 offset is not in the range
+    means, lo, hi = vo.block_means(fld, z, u, u, np.ones((2, 4), bool), None, 2, 0.3, offsets=True)
+    assert np.allclose(means, [[1.1, 2.0]]) and np.allclose(lo, [[1.0, 2.0]]) and np.allclose(hi, [[1.2, 2.0]])
+    assert np.array_equal(vo.block_means(fld, z, u, u, np.ones((2, 4), bool), None, 2, 0.3), means)
+
+
+def test_region_series_offset_range_spans_the_window(monkeypatch):
+    """A cell's offset that drifts (or a cell that only gets water later) is
+    in the range the accept_low_offset_m check uses."""
+    class Grid:
+        ps, min_depth, depth = 1, 0.3, None
+        offset = np.array([[1.0]], dtype=np.float32)
+
+        def candidates(self, g):
+            return {"window": (0, 1, 0, 1), "block0": (0, 0), "cells": [(0, 0, 0.5)]}
+
+        def same_grid(self, w, geo):
+            return True
+
+    def got(off):
+        a = (np.array([[off]]), np.zeros((1, 1)), np.ones((1, 1)), np.ones((1, 1)), np.ones((1, 1), bool),
+             (None, None, None))
+        return [a], "v1"
+    files = [(datetime(2026, 12, 1), "00", h, 3600.0 * h) for h in (1, 2)]
+    monkeypatch.setattr(vo, "_read_all", lambda f, j, w: zip(files, [got(1.0), got(1.014)]))
+    series, _, _ = vo.region_series("ciofs", Grid(), [{"id": "A"}], files, 1)
+    assert np.allclose(series["A"]["off_range"], [[1.0, 1.014]])
+    class G2:
+        lat_p, lon_p = np.array([[59.0]]), np.array([[-154.0]])
+    ms = vo.pick_cell(series["A"], G2)
+    assert ms["off_range"] == pytest.approx((1.0, 1.014))
+
+
 def test_binding_problem_against_the_report():
     fp = {"cells": 4, "deep_m": 10.0, "tile_stats": ["mean", "min", "max"], "min_m": 0.5, "max_m": 0.6,
           "tiles": [[[0.55, 0.5, 0.6]]], "grid_sha256": "abc"}

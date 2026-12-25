@@ -486,3 +486,22 @@ def test_still_raised_run_spans_low_water_slack():
     for k, x in enumerate(w):
         if x < 0.3 - 0.2 and 0 < k < n - 1:
             assert not out[k][10:13, 10:13].any(), (k, x)
+
+
+@pytest.mark.parametrize("mid, level", [("gomofs", 14.45), ("ciofs", 10.2)])
+def test_ofs_chart_datum_cap_admits_observed_high_water(mid, level):
+    """On MLLW the whole tidal range is above zero: the levels seen live on
+    2026-12-25 (Bay of Fundy, upper Cook Inlet) pass the region's cap with
+    margin, while the MSL default would refuse GOMOFS."""
+    import generate_ofs_gribs  # puts sources/ on the path
+    import nos_ofs
+    cfg = nos_ofs.MODELS[mid]
+    assert cfg["vertical_datum"] == "mllw"
+    assert cfg.get("max_abs_wl_m", wl.DEFAULT_MAX_ABS_WL_M) >= level + 3.0
+    field = np.full((4, 4), level)
+    valid = np.ones((4, 4), bool)
+    probs = wl.check_waterlevel([field], [valid], [1], currents_valid=[valid],
+                                currents_hours=[1], cfg=cfg)
+    assert not [p for p in probs if "exceeds" in p]
+    if mid == "gomofs":  # the reason for the override: the MSL default refuses it
+        assert level > wl.DEFAULT_MAX_ABS_WL_M
