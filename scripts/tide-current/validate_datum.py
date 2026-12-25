@@ -255,8 +255,9 @@ def accept_low(row, reason, max_m=ACCEPT_LOW_MAX_M):
         return {**row, "reasons": row["reasons"] + [
             f"accept_low_max_m {max_m!r} is not a positive number up to {ACCEPT_LOW_MAX_M} m"]}
     cap = float(max_m)
-    # Both are rounded to mm: compare in mm, so exactly the cap passes.
-    if round(row["bias_m"] - row["min_bias_m"], 3) < -round(cap, 3):
+    # The shortfall is reported in mm: compare it rounded with the cap as
+    # configured, so exactly the cap passes and a finer cap is not rounded up.
+    if round(row["bias_m"] - row["min_bias_m"], 3) < -cap:
         return {**row, "reasons": row["reasons"] + [f"more than {cap:.3f} m below the floor: "
                                                     f"accept_low ({reason}) does not cover it"]}
     low = row["reasons"][0]

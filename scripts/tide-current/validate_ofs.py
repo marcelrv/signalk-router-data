@@ -579,8 +579,9 @@ def accept_low_reason(gauge, offset, tol=ACCEPT_LOW_OFFSET_TOL_M):
         return None, f"accept_low not applied: accept_low_offset_m {want!r} is not a number"
     if offset is not None:
         _, lo, hi = offset
-        # Unrounded, with a float margin so exactly tol passes; a NaN fails.
-        if all(abs(x - float(want)) <= tol + 1e-9 for x in (lo, hi)):
+        # Unrounded, with a margin for float32 offsets (~1e-7 m) so exactly tol
+        # passes; a NaN fails.
+        if all(abs(x - float(want)) <= tol + 1e-6 for x in (lo, hi)):
             return reason, None
     got = "none" if offset is None else f"{offset[1]:.3f}..{offset[2]:.3f} m"
     return None, f"accept_low not applied: offset at the cell is {got}, the reason cites {float(want):.3f} m"

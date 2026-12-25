@@ -147,6 +147,7 @@ def test_accept_low_passes_only_a_below_floor_bias_with_a_reason():
 def test_accept_low_per_gauge_cap():
     row = {"verdict": "fail", "below_floor": True, "reasons": ["bias"], "warnings": [], "min_bias_m": -0.35}
     assert vd.accept_low({**row, "bias_m": -0.50}, "reason", 0.15)["verdict"] == "pass"   # exactly 0.15 m
+    assert vd.accept_low({**row, "bias_m": -0.50}, "reason", 0.1496)["verdict"] == "fail"  # cap not rounded up
     for bad in (float("nan"), 0, -0.1, "invalid", "0.15", True, None):   # None: an explicit null
         r = vd.accept_low({**row, "bias_m": -0.36}, "reason", bad)
         assert r["verdict"] == "fail" and "not a positive number" in r["reasons"][-1]

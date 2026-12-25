@@ -518,6 +518,8 @@ def test_cell_offset_and_accept_low_reason():
         assert reason is None and "is not a number" in note
     assert vo.accept_low_reason(g, (1.732, 1.722, 1.742)) == ("sourced", None)   # exactly the tolerance
     assert vo.accept_low_reason(g, (1.732, 1.732, 1.7422))[0] is None             # 10.2 mm: not rounded away
+    f32 = float(np.float32(np.float32(0.71) - np.float32(-1.0)))                   # 1.71 as float32
+    assert vo.accept_low_reason({**g, "accept_low_offset_m": 1.7}, (f32, f32, f32))[0] == "sourced"
     assert vo.accept_low_reason(g, (None, 1.73, 1.735)) == ("sourced", None)      # no first-file mean
     assert vo.accept_low_reason(g, (1.732, float("nan"), 1.732))[0] is None        # a NaN bound fails
 
