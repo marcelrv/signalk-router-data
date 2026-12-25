@@ -434,3 +434,12 @@ def test_committed_bscd2000_grids_are_validated_by_the_committed_report():
         table = json.load(f)
     assert all(x["loo_m"] <= vd.BIAS_MAX for x in table["leave_one_out"])
     assert gds.table_too_old("cmems_bal", table, now=end) is None
+
+
+def test_overlapping_regions_agree_where_both_have_a_value():
+    table = {"gauges": [{"lat": la, "lon": lo, "offset_m": v, "regions": ["bal_riga_estonia", "bal_stockholm_aland"]}
+                        for la, lo, v in ((57.0, 18.0, 0.10), (59.5, 24.0, 0.20), (60.5, 19.0, 0.05),
+                                          (56.5, 21.0, 0.15), (58.0, 23.5, 0.12))]}
+    one = gds.gauge_only_grid(np.array([[58.72], [56.9]]), np.array([[20.49], [21.5]]), table, "bal_riga_estonia")
+    two = gds.gauge_only_grid(np.array([[58.72], [62.0]]), np.array([[20.49], [18.0]]), table, "bal_stockholm_aland")
+    assert one[0, 0] == two[0, 0]

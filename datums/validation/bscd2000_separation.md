@@ -55,7 +55,7 @@ The separation is each gauge's lowest monthly offset of BAL `sla` from BSCD2000 
 | Tallinnamadal | 0.5 | gauge offsets | 667 | -0.03 | -0.35 | -0.03 | 0.06 | +0.08 | 0 | 0.98 | -90 | pass |
 | Hanko | 0.6 | gauge offsets | 720 | -0.03 | -0.35 | -0.03 | 0.03 | +0.02 | 0 | 0.95 | -30 | pass |
 | Kronstadt | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'BHS77' needs an offset to chart datum |
-| Helsinki | 1.4 | gauge offsets | 720 | -0.03 | -0.35 | -0.03 | 0.04 | +0.03 | 0 | 0.97 | -40 | pass |
+| Helsinki | 1.4 | gauge offsets | 720 | -0.02 | -0.35 | -0.03 | 0.04 | +0.03 | 0 | 0.97 | -40 | pass |
 | Porvoo | 0.3 | gauge offsets | 720 | -0.03 | -0.35 | -0.03 | 0.04 | +0.04 | 0 | 0.99 | -40 | pass |
 | Hamina | 0.5 | gauge offsets | 713 | -0.04 | -0.35 | -0.04 | 0.05 | +0.04 | 0 | 1.06 | -30 | pass |
 
@@ -98,7 +98,7 @@ Checked on the Swedish coast only. The Bornholm gauges (Rønne, Tejn) had a thir
 | OlandsNorraUdde | 0.9 | gauge offsets | 720 | -0.01 | -0.35 | -0.01 | 0.03 | +0.03 | 0 | 0.82 | +30 | pass |
 | Simpevarp | 0.3 | gauge offsets | 720 | +0.01 | -0.35 | +0.01 | 0.03 | +0.05 | 0 | 0.87 | -20 | pass |
 | Visby | 1.3 | gauge offsets | 720 | -0.02 | -0.35 | -0.02 | 0.02 | +0.01 | 0 | 0.89 | -30 | pass |
-| Slite | 0.6 | gauge offsets | 718 | +0.01 | -0.35 | +0.01 | 0.03 | +0.05 | 0 | 0.84 | -30 | pass |
+| Slite | 0.6 | gauge offsets | 718 | +0.01 | -0.35 | +0.02 | 0.03 | +0.06 | 0 | 0.84 | -30 | pass |
 | Vastervik | 0.8 | gauge offsets | 720 | -0.01 | -0.35 | -0.01 | 0.03 | +0.03 | 0 | 0.86 | -30 | pass |
 | Arko | 1.1 | gauge offsets | 720 | -0.02 | -0.35 | -0.02 | 0.02 | +0.02 | 0 | 0.85 | -30 | pass |
 | Juten | 1.1 | gauge offsets | 720 | -0.02 | -0.35 | -0.02 | 0.04 | +0.04 | 0 | 0.86 | -80 | pass |

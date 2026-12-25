@@ -574,16 +574,15 @@ def gauge_offset_grid(lats, lons, surface, layer, table, rid):
 
 
 def gauge_only_grid(lats, lons, table, rid):
-    """Separation = the table's gauge offsets (all of them, so neighbouring
-    regions agree at their seam to within a centimetre: each region projects
-    at its own mean latitude) spread by inverse distance at every node
+    """Separation = the table's gauge offsets (all of them, on one projection
+    for the whole table, so regions that overlap agree node for node) spread by inverse distance at every node
     outside the region's NO_SEPARATION boxes, NaN inside them; the region
     needs MIN_OFFSET_GAUGES gauges of its own in the table."""
     gauges = table["gauges"]
     own = sum(1 for g in gauges if rid in g.get("regions", []))
     if own < MIN_OFFSET_GAUGES:
         raise ValueError(f"{rid}: {own} gauge offsets in the region, need at least {MIN_OFFSET_GAUGES}")
-    lat0 = float(np.mean(lats))
+    lat0 = float(np.mean([g["lat"] for g in gauges]))  # the table's, not the region's
     gx, gy = local_xy([g["lat"] for g in gauges], [g["lon"] for g in gauges], lat0)
     qx, qy = local_xy(lats, lons, lat0)
     sep = idw(gx, gy, [g["offset_m"] for g in gauges], qx, qy).reshape(lats.shape)

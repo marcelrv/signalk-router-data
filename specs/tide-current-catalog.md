@@ -422,7 +422,9 @@ separation = MSL−LAT − mean). Apply it to the raw level,
 never to a level already reduced to MSL. A `gauge_offsets` separation (CMEMS BAL to `bscd2000`)
 is the model level's offset from the datum measured at tide gauges, so it too applies to the raw
 level only. It has no value in waters whose charts are not known to be on that datum (Russian
-waters, the Lithuanian coast and German waters for BSCD2000), and its `datum_validated` lapses 18 months after
+waters, the Lithuanian coast and German waters for BSCD2000); Norwegian water north of the Hvaler
+islands keeps a value although its charts are on LAT, because LAT lies below BSCD2000 there, so the
+level reads less water than the chart's. Its its `datum_validated` lapses 18 months after
 the end of the gauge window the offsets were fitted on, or of its validation window if that ended earlier (as of the
 next index build, at most a week later): post-glacial land uplift keeps moving the gauges against the
 model level.

@@ -4,7 +4,7 @@
  "regions": {
   "bal_bothnian_bay": {
    "verdict": "pass",
-   "sha256": "56ea74f414ad83660060e04671bbe8575f6d96737a63668c72bc006970d71045",
+   "sha256": "b1bc1b2df22357b79c05b074656273f5764bc57b03b27b2ffe97a476c12fe3a4",
    "gauges": [
     {
      "id": "Raahe",
@@ -213,7 +213,7 @@
   },
   "bal_bothnian_sea": {
    "verdict": "pass",
-   "sha256": "b26e1d86d9ab888d05abd289cabdfceacbec18dce734202e7c4c1a13588feb48",
+   "sha256": "d3614f4fcde64f7286f89197e492fe59a4dcad4beebf390cf92d21d3b408dead",
    "gauges": [
     {
      "id": "GavleHamn",
@@ -280,7 +280,7 @@
      "coverage": 0.993,
      "surface": "gauge offsets",
      "bias_m": -0.021,
-     "median_m": -0.023,
+     "median_m": -0.022,
      "rmse_m": 0.04,
      "drmse_m": 0.035,
      "amp_ratio": 1.114,
@@ -422,7 +422,7 @@
   },
   "bal_gulf_of_finland": {
    "verdict": "pass",
-   "sha256": "41e71c4990479a5a64ed2a5ae070b7d3dd1c0489e6e20da23405a44b9e22b5d8",
+   "sha256": "dd540296d56f000c9ed1655dd36c063cc6358ce67f9c2f754e6725f67ca7cff4",
    "gauges": [
     {
      "id": "Dirhami",
@@ -448,7 +448,7 @@
       59.20819,
       23.48583
      ],
-     "separation_m": 0.146,
+     "separation_m": 0.147,
      "obs_datums": [
       "BSCD2000(EH2000)"
      ]
@@ -765,7 +765,7 @@
      "n": 667,
      "coverage": 0.926,
      "surface": "gauge offsets",
-     "bias_m": -0.031,
+     "bias_m": -0.03,
      "median_m": -0.031,
      "rmse_m": 0.047,
      "drmse_m": 0.035,
@@ -860,7 +860,7 @@
      "n": 720,
      "coverage": 1.0,
      "surface": "gauge offsets",
-     "bias_m": -0.025,
+     "bias_m": -0.024,
      "median_m": -0.026,
      "rmse_m": 0.042,
      "drmse_m": 0.035,
@@ -945,7 +945,7 @@
   },
   "bal_hano_bornholm": {
    "verdict": "pass",
-   "sha256": "a305349ecebef34201ae5b137727c3097d274c958f64fd973ee7f9f28ba4658f",
+   "sha256": "c8f963d0ba09894a55c1f233e585de2edbf9d69b21ab058285c83ec80b85b90d",
    "gauges": [
     {
      "id": "Ronne",
@@ -1098,7 +1098,7 @@
   },
   "bal_high_coast_kvarken": {
    "verdict": "pass",
-   "sha256": "973a4202e5ff88e36c1e8ee48cfb6133d2694796a343cca523d12f2cfd49f41b",
+   "sha256": "5386350ee31c952d8a701949a75f795b62a7483755298768cadb278605232d23",
    "gauges": [
     {
      "id": "Lunde",
@@ -1257,7 +1257,7 @@
   },
   "bal_kalmar_gotland": {
    "verdict": "pass",
-   "sha256": "232de1ddb3d157842b040716d763a9e5cbdc4eba74699915d063ae3ab8bf4eb2",
+   "sha256": "00b29c4268c52d5e480da04982e808fee77b82b249f8c2065c82870f181b90d7",
    "gauges": [
     {
      "id": "Oskarshamn",
@@ -1381,14 +1381,14 @@
      "n": 718,
      "coverage": 0.997,
      "surface": "gauge offsets",
-     "bias_m": 0.012,
-     "median_m": 0.015,
-     "rmse_m": 0.031,
+     "bias_m": 0.015,
+     "median_m": 0.019,
+     "rmse_m": 0.032,
      "drmse_m": 0.028,
      "amp_ratio": 0.841,
      "lag_min": -30,
-     "p95_m": 0.054,
-     "p95_calm_m": 0.054,
+     "p95_m": 0.058,
+     "p95_calm_m": 0.058,
      "storm_days": 0,
      "min_bias_m": -0.35,
      "verdict": "pass",
@@ -1399,7 +1399,7 @@
       57.70822,
       18.81921
      ],
-     "separation_m": 0.138,
+     "separation_m": 0.142,
      "obs_datums": [
       "BSCD2000(RH2000)"
      ]
@@ -1553,7 +1553,7 @@
   },
   "bal_kattegat": {
    "verdict": "pass",
-   "sha256": "749da50b430f94c655be4ff6d7179f76340b15f484ae1517b45e4b5999700ce6",
+   "sha256": "119738994eaeb7b1f9e861b6e5317ff3e5de937c035b999601ebf14962c40f66",
    "gauges": [
     {
      "id": "Grena",
@@ -1738,7 +1738,7 @@
      "n": 720,
      "coverage": 1.0,
      "surface": "gauge offsets",
-     "bias_m": -0.037,
+     "bias_m": -0.036,
      "median_m": -0.041,
      "rmse_m": 0.065,
      "drmse_m": 0.054,
@@ -1990,7 +1990,7 @@
      "n": 720,
      "coverage": 1.0,
      "surface": "gauge offsets",
-     "bias_m": -0.018,
+     "bias_m": -0.019,
      "median_m": -0.025,
      "rmse_m": 0.073,
      "drmse_m": 0.071,
@@ -2112,7 +2112,7 @@
   },
   "bal_poland_lithuania": {
    "verdict": "pass",
-   "sha256": "73fb8481f67f36197cffcdd2bc72718548a899597642542ad27d74f6c51e7ad4",
+   "sha256": "2442d41cd73052f39e608212b1749b7d91e696d4b94b6e92baceb4ca17e876ad",
    "gauges": [
     {
      "id": "Gdansk",
@@ -2323,7 +2323,7 @@
   },
   "bal_riga_estonia": {
    "verdict": "pass",
-   "sha256": "4cdeaed21d2bad67d88e2daebda3fba2f7df4b9fe35217d7a8444453c45fd4e1",
+   "sha256": "1253b092ac41a9cf49b05ec829f5a0e5b0fd9929fd1c6f6e113357cbd5c5e1c5",
    "gauges": [
     {
      "id": "Liepaja",
@@ -2456,13 +2456,13 @@
      "coverage": 0.943,
      "surface": "gauge offsets",
      "bias_m": -0.038,
-     "median_m": -0.04,
+     "median_m": -0.039,
      "rmse_m": 0.047,
      "drmse_m": 0.028,
      "amp_ratio": 0.926,
      "lag_min": 30,
-     "p95_m": 0.01,
-     "p95_calm_m": 0.01,
+     "p95_m": 0.011,
+     "p95_calm_m": 0.011,
      "storm_days": 0,
      "min_bias_m": -0.35,
      "verdict": "pass",
@@ -2473,7 +2473,7 @@
       57.40822,
       21.54141
      ],
-     "separation_m": 0.18,
+     "separation_m": 0.181,
      "obs_datums": [
       "BSCD2000(LAS2000,5)"
      ]
@@ -2571,14 +2571,14 @@
      "n": 720,
      "coverage": 1.0,
      "surface": "gauge offsets",
-     "bias_m": -0.041,
-     "median_m": -0.04,
-     "rmse_m": 0.056,
+     "bias_m": -0.042,
+     "median_m": -0.041,
+     "rmse_m": 0.057,
      "drmse_m": 0.038,
      "amp_ratio": 0.927,
      "lag_min": -30,
-     "p95_m": 0.018,
-     "p95_calm_m": 0.018,
+     "p95_m": 0.017,
+     "p95_calm_m": 0.017,
      "storm_days": 0,
      "min_bias_m": -0.35,
      "verdict": "pass",
@@ -2589,7 +2589,7 @@
       57.77488,
       23.26361
      ],
-     "separation_m": 0.191,
+     "separation_m": 0.19,
      "obs_datums": [
       "BSCD2000(EH2000)"
      ]
@@ -2602,7 +2602,7 @@
      "surface": "gauge offsets",
      "bias_m": -0.049,
      "median_m": -0.049,
-     "rmse_m": 0.057,
+     "rmse_m": 0.058,
      "drmse_m": 0.03,
      "amp_ratio": 0.932,
      "lag_min": -20,
@@ -2631,7 +2631,7 @@
      "surface": "gauge offsets",
      "bias_m": -0.064,
      "median_m": -0.065,
-     "rmse_m": 0.074,
+     "rmse_m": 0.073,
      "drmse_m": 0.036,
      "amp_ratio": 1.007,
      "lag_min": -30,
@@ -2705,7 +2705,7 @@
       58.20821,
       22.51362
      ],
-     "separation_m": 0.152,
+     "separation_m": 0.153,
      "obs_datums": [
       "BSCD2000(EH2000)"
      ]
@@ -2763,7 +2763,7 @@
       58.35821,
       21.95807
      ],
-     "separation_m": 0.152,
+     "separation_m": 0.153,
      "obs_datums": [
       "BSCD2000(EH2000)"
      ]
@@ -2890,7 +2890,7 @@
      "n": 639,
      "coverage": 0.887,
      "surface": "gauge offsets",
-     "bias_m": -0.031,
+     "bias_m": -0.03,
      "median_m": -0.031,
      "rmse_m": 0.044,
      "drmse_m": 0.031,
@@ -3036,13 +3036,13 @@
      "coverage": 0.969,
      "surface": "gauge offsets",
      "bias_m": -0.069,
-     "median_m": -0.064,
+     "median_m": -0.063,
      "rmse_m": 0.08,
      "drmse_m": 0.041,
      "amp_ratio": 0.79,
      "lag_min": -30,
-     "p95_m": -0.015,
-     "p95_calm_m": -0.015,
+     "p95_m": -0.014,
+     "p95_calm_m": -0.014,
      "storm_days": 0,
      "min_bias_m": -0.35,
      "verdict": "pass",
@@ -3120,7 +3120,7 @@
   },
   "bal_stockholm_aland": {
    "verdict": "pass",
-   "sha256": "f6749fa066a8dea5b4a00449d062a8bf4260636e03173d4028e5bdfff34d4577",
+   "sha256": "1d5b5d0ffe7cd3b1958c5ee169e830d9ba51859c269279a2a273f422b3dee54d",
    "gauges": [
     {
      "id": "Soru",
@@ -3215,7 +3215,7 @@
      "n": 698,
      "coverage": 0.969,
      "surface": "gauge offsets",
-     "bias_m": -0.068,
+     "bias_m": -0.069,
      "median_m": -0.063,
      "rmse_m": 0.08,
      "drmse_m": 0.041,
