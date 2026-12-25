@@ -2,7 +2,8 @@
 
 Made by `scripts/tide-current/validate_ofs.py --end 2026-12-23 --days 30` on 2026-12-25 (CET), public data only:
 NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (preliminary and verified).
-gomofs was run again on its own after Chatham (8447435, an unresolved tidal inlet) was excluded (same window).
+gomofs and ciofs were run again on their own (same window) after the owner's gauge decisions: Chatham (8447435,
+an unresolved tidal inlet) excluded; Alitak (9457804) accepted on the safe side with a sourced `accept_low`.
 
 | region | verdict | gauges | binding | model |
 |---|---|---|---|---|
@@ -14,7 +15,7 @@ gomofs was run again on its own after Chatham (8447435, an unresolved tidal inle
 | gomofs | pass | 4/4 pass | ok | nosofs.v3.6.18 |
 | dbofs | pass | 4/4 pass | ok | nosofs.v3.6.18 |
 | tbofs | pass | 5/5 pass | ok | nosofs.v3.6.18 |
-| ciofs | fail | 3/4 pass | ok | nosofs.v3.6.18 |
+| ciofs | pass | 4/4 pass | ok | nosofs.v3.6.18 |
 | leofs | pass | 5/5 pass | ok | FVCOM_4.4.7 |
 | lmhofs | pass | 4/4 pass | ok | FVCOM_4.4.7 |
 | loofs | pass | 4/4 pass | ok | FVCOM_4.4.7 |
@@ -116,7 +117,7 @@ gomofs was run again on its own after Chatham (8447435, an unresolved tidal inle
 | 8726384 | Port Manatee | 1.1 | 527 | -0.01 | -0.35 | -0.01 | 0.08 | +0.13 | 0 | 1.03 | +0 | pass |
 | 8726724 | Clearwater Beach | 1.4 | 720 | -0.05 | -0.35 | -0.05 | 0.08 | +0.07 | 0 | 0.98 | +0 | pass |
 
-### ciofs: fail
+### ciofs: pass
 
 `zetatomllw` on MLLW, 2026-11-23 to 2026-12-23; model nosofs.v3.6.18 (720 files); files missing 0 of 720, unreadable 0. r = model − observed (m), r > 0 is too much water.
 
@@ -125,7 +126,7 @@ gomofs was run again on its own after Chatham (8447435, an unresolved tidal inle
 | 9455500 | Seldovia | 1.8 | 720 | -0.01 | -0.35 | +0.01 | 0.27 | +0.39 | 1 | 1.04 | +10 | pass; warning: p95 +0.39 m > +0.15 |
 | 9455760 | Nikiski | 2.1 | 720 | -0.20 | -0.35 | -0.18 | 0.26 | +0.22 | 1 | 1.07 | +10 | pass; warning: p95 +0.22 m > +0.15 |
 | 9455920 | Anchorage | 1.7 | 720 | +0.08 | -0.35 | +0.07 | 0.39 | +0.73 | 2 | 1.01 | +10 | pass; warning: p95 +0.73 m > +0.15 |
-| 9457804 | Alitak | 0.6 | 720 | -0.37 | -0.35 | -0.35 | 0.19 | -0.08 | 4 | 1.07 | +10 | fail: bias -0.37 m < -0.35 |
+| 9457804 | Alitak | 0.6 | 720 | -0.37 | -0.35 | -0.35 | 0.19 | -0.08 | 4 | 1.07 | +10 | pass; warning: safe side, bias -0.37 m < -0.35, accepted: NOAA's MSL-MLLW offset at this cell (1.732 m) is 0.15 m below the CO-OPS datum sheet for Alitak (MSL-MLLW 1.882 m, epoch 2012-2016, accepted 2020-08-31), more than the shortfall past the floor; the water left out is on the safe side |
 
 ### leofs: pass
 
