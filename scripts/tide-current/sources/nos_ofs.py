@@ -207,6 +207,10 @@ MODELS = {
         "target_res_deg": 0.05,
         "vertical_datum": "mllw",
         "datum_method": "provider_field",
+        # On MLLW the whole tidal range is above zero: the Bay of Fundy rises
+        # about 16 m (live 2026-12-25 06Z cycle: up to 14.45 m), past the
+        # +-12 m default meant for MSL.
+        "max_abs_wl_m": 20.0,
     },
     "dbofs": {
         "name": "Delaware Bay Operational Forecast System",
@@ -246,6 +250,9 @@ MODELS = {
         "target_res_deg": 0.05,
         "vertical_datum": "mllw",
         "datum_method": "provider_field",
+        # Upper Cook Inlet on MLLW: up to 10.2 m on 2026-12-25, close to the
+        # +-12 m default meant for MSL.
+        "max_abs_wl_m": 15.0,
     },
     "leofs": {
         "name": "Lake Erie Operational Forecast System",
