@@ -289,6 +289,24 @@ def test_separation_datum_validated_must_be_boolean(val, ok):
     assert (errs == []) is ok, errs
 
 
+@pytest.mark.parametrize("datum,method,tag,val,ok", [
+    ("mllw", "provider_field", "mllw", True, True),
+    ("lwd", "provider_field", "lwd", True, True),
+    ("lwd", "provider_field", "lwd", False, True),
+    ("mllw", "provider_field", "mllw", "true", False),
+    ("model_native", "raw", "native", True, False),   # not a chart datum
+    ("model_native", "raw", "native", False, True),
+    ("msl", "provider_field", "msl", True, False),
+])
+def test_waterlevel_datum_validated(datum, method, tag, val, ok):
+    errs = errors_of(wl_source([wl_file("r1", datum, method, tag, datum_validated=val)]))
+    assert (errs == []) is ok, errs
+
+
+def test_lwd_allows_provider_field():
+    assert errors_of(wl_source([wl_file("r1", "lwd", "provider_field", "lwd")])) == []
+
+
 # --- cross-source -------------------------------------------------------
 
 def cross(*sources):

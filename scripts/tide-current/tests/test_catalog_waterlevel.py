@@ -6,6 +6,7 @@ the index (OpenCPN catalog, coverage maps). Stdlib code only: the collectors run
 without numpy, no network."""
 
 import copy
+from datetime import datetime, timedelta, timezone
 import importlib
 import json
 import os
@@ -204,9 +205,11 @@ def test_collector_emits_currents_and_waterlevel(name, capsys):
     assert len(wl["files"]) == EXPECTED_WL_FILES[name]
     cur_regions = {f["region_id"] for f in cur["files"]}
     for f in wl["files"]:
-        assert f["url_template"].endswith("_wl_native.grb2")
+        tag = datum_vocab.DATUM_TAGS[f["vertical_datum"]]
         assert f["currents_region_id"] in cur_regions
-        assert f["url_template"].rsplit("/", 1)[1] == f"{f['currents_region_id']}_wl_native.grb2"
+        assert f["url_template"].rsplit("/", 1)[1] == f"{f['currents_region_id']}_wl_{tag}.grb2"
+        # Only a validated provider_field level leaves the model datum (#55).
+        assert f["vertical_datum"] == "model_native" or f.get("datum_validated") is True
     assert gi.validate_source(wl, name) == [] and gi.validate_source(cur, name) == []
     assert gi.check_cross_source(out + [datum_separation.source()])[1] == []
 
@@ -271,7 +274,10 @@ def test_waterlevel_filenames_match_region_config():
     for name in WL_COLLECTORS:
         mod = importlib.import_module(name)
         for rid, r in regions_of(mod).items():
-            assert datum_vocab.wl_filename(rid, r["vertical_datum"]) == f"{rid}_wl_native.grb2"
+            tag = datum_vocab.DATUM_TAGS[r["vertical_datum"]]
+            assert datum_vocab.wl_filename(rid, r["vertical_datum"]) == f"{rid}_wl_{tag}.grb2"
+            # Only NOAA OFS regions are on a chart datum (#55, checked against its report).
+            assert tag == "native" or name == "nos_ofs", (name, rid)
 
 
 @pytest.mark.parametrize("name", ALL_COLLECTORS)
@@ -442,7 +448,9 @@ def test_ofs_release_notes_water_level_column(capsys):
     orn.main()
     out = capsys.readouterr().out
     assert "| Water level |" in out and "sfbofs_wl_native.grb2" in out
-    assert out.count("_wl_native.grb2](") == 15
+    assert out.count("_wl_native.grb2](") == 6     # failed or no chart-datum field (#55)
+    assert out.count("_wl_mllw.grb2](") == 5 and out.count("_wl_lwd.grb2](") == 4
+    assert "cbofs_wl_mllw.grb2" in out and "datum: mllw" in out
     rows = [l for l in out.splitlines() if l.startswith("| ")]
     assert len({l.count("|") for l in rows}) == 1
 
@@ -556,3 +564,77 @@ def test_builder_one_file_per_region_and_overrides():
     assert (o["name"], o["region"]["name"]) == ("N", "R")
     assert "latest_cycle" not in o["update_check"]
     assert cur["update_check"]["latest_cycle"] == "2026-12-16T03:00:00Z"  # input untouched
+
+
+# --- provider_field on a chart datum (#55) ------------------------------------
+
+def _report(end="2026-12-23T00:00:00+00:00", **region):
+    entry = {"verdict": "pass", "binding": "ok", "field": "zetatomllw", "vertical_datum": "mllw",
+             "datum_method": "provider_field", "model_version": "nosofs.v3.6.18", "datum_offset": {"tiles": []}}
+    return {"toy": {"end": end, "regions": {"a": {**entry, **region}}}}
+
+
+@pytest.fixture
+def toy_reports(monkeypatch):
+    import ofs_validation
+    # The catalog asks about "now + CATALOG_EXPIRY_MARGIN_DAYS"; pin "now" to 2027-01-01 + margin.
+    monkeypatch.setitem(cw.VALIDATION_REPORTS, "toy", (None, lambda rid, r, margin_days: ofs_validation.passed(
+        rid, r, now=ofs_validation.datetime(2027, 1, 1, tzinfo=ofs_validation.timezone.utc),
+        margin_days=margin_days)))
+
+
+def test_provider_field_file_carries_datum_validated(toy_reports, capsys):
+    cur = toy_currents()
+    regions = {"a": {"vertical_datum": "mllw", "datum_method": "provider_field"}}
+    wl = cw.waterlevel_source(cur, regions, "https://r", ATTR, reports=_report())
+    f = wl["files"][0]
+    assert f["datum_validated"] is True and f["url_template"].endswith("/a_wl_mllw.grb2")
+    assert "Mean Lower Low Water" in f["description"] and "NOT chart datum" not in f["description"]
+    assert gi.validate_source(wl, "t") == []
+    # A pass on another datum or field, a failed region, a broken binding, an
+    # expired pass or a malformed report is no pass: that region is left out.
+    two = {**regions, "b": {"vertical_datum": "model_native"}}
+    for bad in (_report(vertical_datum="lwd"), _report(field="zeta"), _report(verdict="fail"),
+                _report(binding="mixed versions"), _report(end="2025-12-01T00:00:00+00:00"),
+                _report(datum_offset=None), {"toy": {"regions": []}}, {}):
+        wl = cw.waterlevel_source(cur, two, "https://r", ATTR, reports=bad)
+        assert [f["region_id"] for f in wl["files"]] == ["b"]
+        assert gi.validate_source(wl, "t") == []
+    assert "a: water level left out" in capsys.readouterr().err
+    # model_native files get no flag.
+    wl = cw.waterlevel_source(cur, {"a": {"vertical_datum": "model_native"}}, "https://r", ATTR, reports=_report())
+    assert "datum_validated" not in wl["files"][0]
+
+
+def test_nos_ofs_datums_match_the_validation_report():
+    import nos_ofs
+    import ofs_validation
+    report = ofs_validation.load_report()
+    # At a fixed time inside the report's validity, so the test does not
+    # start failing on its own when the passes expire (the generator warns).
+    now = ofs_validation._window_end(report) + timedelta(days=1)
+    for mid, m in {**nos_ofs.MODELS, **nos_ofs.CURVILINEAR_MODELS}.items():
+        r = ofs_validation.passed(mid, report, now)
+        if r is not None:
+            assert (m["vertical_datum"], m.get("datum_method")) == (r["vertical_datum"], "provider_field"), mid
+        else:
+            assert m["vertical_datum"] == "model_native", mid
+
+
+def test_catalog_stops_saying_validated_before_the_pass_expires(monkeypatch, tmp_path, capsys):
+    import ofs_validation
+    end = ofs_validation.utcnow() - timedelta(days=ofs_validation.PASS_MAX_AGE_DAYS - 3)
+    entry = {"verdict": "pass", "binding": "ok", "field": "zetatomllw", "vertical_datum": "mllw",
+             "datum_method": "provider_field", "model_version": "v", "datum_offset": {}}
+    report = {"end": end.isoformat(), "regions": {"a": entry}}
+    assert ofs_validation.passed("a", report) is not None          # the generator still writes it
+    assert cw.provider_field_validated("nos_ofs", "a", "mllw", {"nos_ofs": report}) is False
+    # A window ending in the future is no pass, in the catalog as in the generator.
+    ahead = {**report, "end": (ofs_validation.utcnow() + timedelta(days=3)).isoformat()}
+    assert ofs_validation.passed("a", ahead) is None
+    assert cw.provider_field_validated("nos_ofs", "a", "mllw", {"nos_ofs": ahead}) is False
+    path = tmp_path / "r.json"
+    path.write_text("{not json")
+    monkeypatch.setitem(cw.VALIDATION_REPORTS, "nos_ofs", (str(path), ofs_validation.passed))
+    assert cw.provider_field_validated("nos_ofs", "a", "mllw") is False
+    assert "validation report unreadable" in capsys.readouterr().err

@@ -8,6 +8,8 @@ on:
       - '!scripts/tide-current/tests/**'
       - 'scripts/requirements-index.txt'
       - 'regions/**/*.utcef'
+      # datum_validated on NOAA OFS water level is read from its validation report.
+      - 'datums/validation/ofs_waterlevel.json'
   schedule:
     - cron: '0 6 * * 0'   # weekly Sunday 06:00 UTC
   # Picks up LAT separation grids once their release upload has run.

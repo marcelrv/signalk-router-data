@@ -495,3 +495,41 @@ def test_discover_gauges_keeps_regions_it_does_not_draft(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["discover_gauges.py", "--out", str(out), "--month", "202611"])
     discover_gauges.main()
     assert json.loads(out.read_text())["regions"] == ofs
+
+
+def test_binding_problem_against_the_report():
+    fp = {"cells": 4, "deep_m": 10.0, "tile_stats": ["mean", "min", "max"], "min_m": 0.5, "max_m": 0.6,
+          "tiles": [[[0.55, 0.5, 0.6]]], "grid_sha256": "abc"}
+    entry = {"verdict": "pass", "binding": "ok", "field": "zetatomllw", "vertical_datum": "mllw",
+             "datum_method": "provider_field", "model_version": "nosofs.v3.6.18", "datum_offset": fp}
+    report = {"end": "2026-12-23T00:00:00+00:00", "regions": {"cbofs": entry}}
+    now = datetime(2027, 1, 10, tzinfo=timezone.utc)
+    assert vo.binding_problem("cbofs", "nosofs.v3.6.18", fp, report, now) is None
+    # A pass expires PASS_MAX_AGE_DAYS after its window.
+    late = datetime(2027, 12, 24, tzinfo=timezone.utc)
+    assert vo.binding_problem("cbofs", "nosofs.v3.6.18", fp, report, late).startswith("no validated pass")
+    assert vo.binding_problem("cbofs", "nosofs.v3.6.18", fp, {"regions": report["regions"]}, now) is not None
+    near = {**fp, "tiles": [[[0.553, 0.5, 0.6]]]}
+    assert vo.binding_problem("cbofs", "nosofs.v3.6.18", near, report, now) is None      # within 5 mm
+    assert "model version" in vo.binding_problem("cbofs", "nosofs.v3.7.0", fp, report, now)
+    assert "differs" in vo.binding_problem("cbofs", "nosofs.v3.6.18", {**fp, "grid_sha256": "x"}, report, now)
+    assert "differs" in vo.binding_problem("cbofs", "nosofs.v3.6.18", {**fp, "max_m": 0.7}, report, now)
+    for bad in ({"verdict": "fail"}, {"binding": "mixed versions"}, {"field": "zeta"},
+                {"vertical_datum": "lwd"}, {"model_version": None}, {"datum_offset": None}):
+        r = {**report, "regions": {"cbofs": {**entry, **bad}}}
+        assert vo.binding_problem("cbofs", "nosofs.v3.6.18", fp, r, now).startswith("no validated pass")
+    assert vo.binding_problem("dbofs", "nosofs.v3.6.18", fp, report, now).startswith("no validated pass")
+    for junk in ({"regions": []}, [], None, {**report, "end": "soon"}, {**report, "end": "2027-03-01"}):
+        assert vo.passed("cbofs", junk, now) is None       # last: a window ending in the future
+    assert vo.passed("cbofs", report, datetime(2027, 1, 10)) is not None   # a naive time is UTC
+
+
+def test_committed_report_passes_for_the_configured_regions():
+    report = vo.load_report()
+    import generate_ofs_gribs as gofs
+    now = datetime.fromisoformat(report["end"]) + timedelta(days=1)   # fixed: see the catalog test
+    for mid, m in gofs.MODELS.items():
+        assert (vo.passed(mid, report, now) is not None) == (m["vertical_datum"] != "model_native"), mid
+    # Passes expire: the report must be re-run within PASS_MAX_AGE_DAYS.
+    end = datetime.fromisoformat(report["end"])
+    assert vo.passed("cbofs", report, end + timedelta(days=vo.ofs_validation.PASS_MAX_AGE_DAYS + 1)) is None

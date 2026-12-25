@@ -30,8 +30,10 @@ Usage:
     python generate_ofs_gribs.py [--output-dir DIR] [--models m1,m2] [--max-hour N]
                                  [--no-waterlevel]
 
-Water level (zeta, the free surface) is written next to the currents as
-<model>_wl_native.grb2 on the same grid (see waterlevel_writer.py). It is
+Water level is written next to the currents as <model>_wl_<tag>.grb2 on the
+same grid (see waterlevel_writer.py): `native` (zeta, the model's level), or
+`mllw` / `lwd` (NOAA's chart-datum field, provider_field) for a region that
+passed the gauge validation and whose cycle still matches it (#55). It is
 optional: whatever goes wrong with it only drops that file, never the
 currents, and the run then exits 2.
 
@@ -47,7 +49,7 @@ import sys
 import traceback
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import fsspec
 import numpy as np
@@ -103,6 +105,10 @@ DEFAULT_RES_DEG = 0.05
 # single-cell block ~1.5 m above its neighbours; at 0.3 m that block goes and
 # only 3 more of ~4554 blocks are lost. Less water is the safe direction.
 WL_MIN_DEPTH_M = 0.3
+# Values this large are fill values (as validate_ofs.FILL_ABS).
+FILL_ABS_M = 1e3
+# Lead files tried for the binding check before giving up (S3 down).
+BINDING_TRIES = 3
 
 # Curvilinear output times: a record within ON_HOUR_TOL_S of a whole hour is
 # used for that hour as is (NYOFS: always, up to float jitter); other hours are
@@ -191,10 +197,73 @@ def _extract_uv(ds: xr.Dataset) -> tuple:
     return u, v
 
 
-def _extract_zeta(ds: xr.Dataset) -> np.ndarray:
+def _extract_zeta(ds: xr.Dataset, name: str = "zeta") -> np.ndarray:
     """Free-surface elevation (m) of the single time step in a regulargrid
-    file, on the same grid as u/v."""
-    return ds["zeta"].isel(time=0).values.astype(np.float64)
+    file, on the same grid as u/v: `zeta`, or NOAA's chart-datum field
+    (`zetatomllw`). Values this large (NOAA's -99999 fill, also where the
+    attribute does not say so) are NaN."""
+    z = ds[name].isel(time=0).values.astype(np.float64)
+    return np.where(np.abs(z) < FILL_ABS_M, z, np.nan)
+
+
+def _binding_problem(mid: str, d: date, ch: str, hours: list, ref: dict) -> str | None:
+    """Why this cycle may not be written on the chart datum of its validated
+    pass (validate_ofs.binding_problem), or None. Checked on the cycle's first
+    readable file, always on S3 (h5py range reads), also when the cycle is
+    read from THREDDS: S3 lagging THREDDS makes this a problem too (fail
+    closed, the run goes red). On None, `ref` gets that file's model version
+    and NOAA offset (field - zeta), which every later file of the cycle must
+    match (_hour_problem)."""
+    import validate_ofs as vo
+    var = vo.field_for(mid)[0]
+    try:
+        report = vo.load_report()
+    except Exception as e:
+        return f"validation report unreadable ({type(e).__name__}: {e})"
+    exp = vo.ofs_validation.expires(report)
+    if exp is not None and exp - datetime.now(timezone.utc) < timedelta(days=vo.ofs_validation.EXPIRY_WARNING_DAYS):
+        print(f"::warning::{mid}: the gauge validation of its chart-datum water level expires "
+              f"{exp:%Y-%m-%d}; re-run validate_ofs.py", file=sys.stderr)
+    for h in hours[:BINDING_TRIES]:
+        try:
+            got = vo.read_static(vo.file_url(mid, d, ch, h), var)
+        except Exception as e:
+            print(f"    binding check +{h:03d}h: {type(e).__name__}: {e}", file=sys.stderr)
+            continue
+        problem = vo.binding_problem(mid, got[4], got[5], report)
+        if problem is None:
+            # lat, lon and depth (fill NaN) of the bound file, raw order.
+            ref.update(version=got[4], offset=got[6], grid=(got[0], got[1], got[3]))
+        return problem
+    return "no file of the cycle readable for the binding check"
+
+
+def _grid_problem(name: str, got, ref: dict) -> str | None:
+    """Why the grid variable `name` ("Latitude", "Longitude" or "h", raw file
+    order, depth fill as NaN) of the file the generator takes its grid or
+    bathymetry from is not that of the bound file, or None."""
+    want = ref.get("grid", (None, None, None))[("Latitude", "Longitude", "h").index(name)]
+    if want is None and got is None:
+        return None
+    if want is None or got is None or np.shape(want) != np.shape(got) or not np.array_equal(
+            np.asarray(want, dtype=np.float64), np.asarray(got, dtype=np.float64), equal_nan=True):
+        return f"{name} differs from the bound file"
+    return None
+
+
+def _hour_problem(ds: xr.Dataset, z: np.ndarray, fld: np.ndarray, ref: dict) -> str | None:
+    """Why one file of a bound cycle differs from the file the binding was
+    checked on (model version, or NOAA's offset beyond the fingerprint
+    tolerance), or None. z and fld as read, before any flip."""
+    import validate_ofs as vo
+    version = vo.model_version(dict(ds.attrs))
+    if version != ref.get("version"):
+        return f"model version {version!r}, bound {ref.get('version')!r}"
+    if ref.get("offset") is None:
+        return "no bound datum offset"
+    if not vo.same_offset_field(np.asarray(ref["offset"], dtype=np.float64), fld - z):
+        return "datum offset differs from the bound file"
+    return None
 
 
 def _extract_depth(ds: xr.Dataset, shape, name: str, mid: str):
@@ -266,6 +335,29 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
     first_h = m.get("first_forecast_hour", 0)
     hours = list(range(first_h, max_h + 1, step))
     out = os.path.join(out_dir, f"{mid}_currents.grb2")
+    # A region on a chart datum (nos_ofs.py: vertical_datum mllw or lwd,
+    # provider_field) is written from NOAA's field for it, and only while
+    # this cycle is what passed the gauge validation (#55): the model
+    # version, grid and datum offset in datums/validation/ofs_waterlevel.json.
+    # Otherwise no water-level file (the release keeps the last validated
+    # one, which goes stale) and the run fails (wl not ok). Any error in the
+    # check is a problem too; it never costs the currents.
+    wl_var, unbound, ref = "zeta", None, None
+    if waterlevel and m.get("vertical_datum", "model_native") != "model_native":
+        try:
+            import ofs_validation
+            wl_var, vdatum, _ = ofs_validation.field_for(mid)
+            if m["vertical_datum"] != vdatum or m.get("datum_method") != "provider_field":
+                unbound = (f"configured {m['vertical_datum']}/{m.get('datum_method')}, "
+                           f"validated as {vdatum}/provider_field")
+            else:
+                ref = {}
+                unbound = _binding_problem(mid, d, ch, hours, ref)
+        except Exception as e:
+            unbound = f"binding check failed ({type(e).__name__}: {e})"
+        if unbound:
+            print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}", file=sys.stderr)
+            waterlevel = False
 
     mask = None  # native-resolution, flip-applied land/sea mask
     bathy = None  # same grid and flips: bathymetry, for the water-level wet test
@@ -296,6 +388,18 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 # Grid geometry is identical across every hour of a cycle —
                 # fetched exactly once, not re-downloaded per file.
                 lat, lon, mask = _extract_grid(ds)
+                if ref is not None and waterlevel:
+                    # The grid encoded is this file's: it must be the bound one.
+                    try:
+                        unbound = (_grid_problem("Latitude", lat, ref)
+                                   or _grid_problem("Longitude", lon, ref))
+                    except Exception as e:
+                        unbound = f"grid check failed ({type(e).__name__}: {e})"
+                    if unbound:
+                        unbound = f"+{h:03d}h: {unbound}"
+                        print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                              file=sys.stderr)
+                        waterlevel = False
                 nr = _native_spacing(lat, lon, mid)
 
                 # Defensive: encode as ascending south->north / west->east
@@ -335,12 +439,25 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
 
             u, v = _extract_uv(ds)
             z = None
+            no_off = None  # cells the bound file gave no datum offset
             if waterlevel and not bathy_known:
                 # Read h once (flipped like mask). A failed read is retried at
                 # the next hour and meanwhile drops water level for this hour:
                 # no fallback to the finite-currents rule, which would let dry
                 # cells in.
                 depth, depth_failed = _extract_depth(ds, mask.shape, "h", mid)
+                if not depth_failed and ref is not None:
+                    # The wet test's bathymetry must be the bound one too.
+                    try:
+                        unbound = _grid_problem("h", depth, ref)
+                    except Exception as e:
+                        unbound = f"grid check failed ({type(e).__name__}: {e})"
+                    if unbound:
+                        unbound = f"+{h:03d}h: {unbound}"
+                        print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                              file=sys.stderr)
+                        waterlevel = False
+                        depth_failed = True
                 if not depth_failed:
                     bathy_known = True
                     if depth is not None:
@@ -348,10 +465,28 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                         bathy = bathy[:, ::-1] if flip_i else bathy
             if waterlevel and bathy_known:
                 try:
-                    z = _extract_zeta(ds)
+                    zz = _extract_zeta(ds)
+                    fld = zz if wl_var == "zeta" else _extract_zeta(ds, wl_var)
+                    if ref is not None:
+                        # Every file of a bound cycle is the bound model state;
+                        # an error in this check is a mismatch too.
+                        try:
+                            unbound = _hour_problem(ds, zz, fld, ref)
+                        except Exception as e:
+                            unbound = f"check failed ({type(e).__name__}: {e})"
+                        if unbound:
+                            unbound = f"+{h:03d}h: {unbound}"
+                            print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                                  file=sys.stderr)
+                            waterlevel = False
+                            raise ValueError(unbound)
+                        # Cells whose offset the bound file left undefined were
+                        # not compared; a water cell among them refuses below.
+                        no_off = ~np.isfinite(np.asarray(ref["offset"], dtype=np.float64))
+                    z = zz  # only with its field
                 except Exception as e:
-                    if not wl_noted:
-                        print(f"    no zeta at +{h:03d}h ({type(e).__name__}: {e}); "
+                    if not wl_noted and not unbound:
+                        print(f"    no {wl_var} at +{h:03d}h ({type(e).__name__}: {e}); "
                               f"water level drops the hours without it", file=sys.stderr)
                         wl_noted = True
         except Exception as e:
@@ -387,9 +522,11 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
         if z is not None:
             try:
                 if flip_j:
-                    z = z[::-1, :]
+                    z, fld = z[::-1, :], fld[::-1, :]
+                    no_off = None if no_off is None else no_off[::-1, :]
                 if flip_i:
-                    z = z[:, ::-1]
+                    z, fld = z[:, ::-1], fld[:, ::-1]
+                    no_off = None if no_off is None else no_off[:, ::-1]
                 # Only where there are currents this hour. The static mask counts
                 # intertidal cells wet, and ROMS wet/dry sets u/v to NaN on dry
                 # cells but keeps zeta finite (about the bed level): live CIOFS
@@ -397,11 +534,24 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 # "zeta finite exactly where u is" fact does not hold for every
                 # model.) Pooling them would bias the pooled cells that also
                 # have currents.
-                wl_wet = valid_u & valid_v & np.isfinite(z)
+                # The wet test is on zeta (the depth test needs the level above
+                # MSL), the value pooled is the field written; validate_ofs.
+                # block_means pools the same cells.
+                wl_wet = valid_u & valid_v & np.isfinite(z) & np.isfinite(fld)
                 if bathy is not None:
                     # Finite u/v are not enough either: see WL_MIN_DEPTH_M.
                     wl_wet &= (z + bathy) > WL_MIN_DEPTH_M
-                z_p, count_z = _pool_weighted(z, wl_wet, pool_step)
+                if no_off is not None and (wl_wet & no_off).any():
+                    # Fail closed: a water cell the binding never checked.
+                    # (None on live CIOFS, GOMOFS or CBOFS, 2026-12.)
+                    unbound = (f"+{h:03d}h: {int((wl_wet & no_off).sum())} water "
+                               f"cell(s) without a bound datum offset")
+                    print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                          file=sys.stderr)
+                    waterlevel = False
+                    z = None
+                    continue
+                z_p, count_z = _pool_weighted(fld, wl_wet, pool_step)
             except Exception as e:
                 if not wl_noted:
                     print(f"    zeta unusable at +{h:03d}h ({type(e).__name__}: {e}); "
@@ -422,6 +572,8 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
     nj, ni = lat_p.shape
     lat0, lon0 = float(lat_p[0, 0]), float(lon_p[0, 0])
     encode_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, au, av, avu, avv, ah, bd, bt, out)
+    if unbound:
+        return out, False
     if not waterlevel:
         return out, True
     if wl_thin:
@@ -550,6 +702,13 @@ def process_curvilinear_model(mid, m, d, ch, out_dir, source="thredds", waterlev
     bounds = m["bounds"]
     target_res = m.get("target_res_deg", DEFAULT_RES_DEG)
     out = os.path.join(out_dir, f"{mid}_currents.grb2")
+    # These files have no chart-datum field and no binding check: water level
+    # is only ever written on the model's own level (#55, #83).
+    off_datum = waterlevel and m.get("vertical_datum", "model_native") != "model_native"
+    if off_datum:
+        print(f"  {mid}: no water level: vertical_datum {m['vertical_datum']!r} is not "
+              f"possible for a curvilinear model", file=sys.stderr)
+        waterlevel = False
 
     lon_g, lat_g, lats, lons = _target_grid(bounds, target_res)
     nj, ni = lat_g.shape
@@ -692,6 +851,8 @@ def process_curvilinear_model(mid, m, d, ch, out_dir, source="thredds", waterlev
         return None, True
     lat0, lon0 = float(lats[0]), float(lons[0])
     encode_grib2(lat0, lon0, inc_lat, inc_lon, ni, nj, au, av, avu, avv, ah, bd, bt, out)
+    if off_datum:
+        return out, False
     if not waterlevel:
         return out, True
     if wl_thin:

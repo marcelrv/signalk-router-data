@@ -15,13 +15,49 @@ See specs/tide-current-catalog.md (water level) for the format.
 """
 
 import copy
+import json
 import sys
 
 import datum_separation
-from datum_vocab import DATUM_TAGS, METHODS_FOR_DATUM, wl_filename
+import ofs_validation
+from datum_vocab import CHART_DATUMS, DATUM_TAGS, METHODS_FOR_DATUM, wl_filename
 
 _NOT_CHART_DATUM = ("Model level, NOT chart datum: do not add it to charted depths or "
                     "use it as a depth reference.")
+# What a provider_field file on a chart datum says about its level.
+_PROVIDER_DATUM_NOTE = {
+    "mllw": "Level above Mean Lower Low Water (US chart datum), from the provider's own field. "
+            "MLLW is the average of the daily lowest tides, so the level is often below zero.",
+    "lwd": "Level above the lake's Low Water Datum (Great Lakes chart datum), from the "
+           "provider's own field.",
+}
+# Gauge-validation reports of provider_field water level (#55), per currents
+# source, with the predicate that says a region passed. The generator checks
+# the same predicate (and the binding) before it writes such a file.
+VALIDATION_REPORTS = {
+    "nos_ofs": (ofs_validation.REPORT_PATH, ofs_validation.passed),
+}
+
+
+def provider_field_validated(source_id: str, rid: str, datum: str, reports=None) -> bool:
+    """True when `rid` of `source_id` passed gauge validation as a
+    provider_field level on `datum` (a chart datum). `reports`: source id ->
+    report, instead of reading the file (tests)."""
+    if datum not in CHART_DATUMS or source_id not in VALIDATION_REPORTS:
+        return False
+    path, passed = VALIDATION_REPORTS[source_id]
+    if reports is None:
+        try:
+            with open(path) as f:
+                report = json.load(f)
+        except (OSError, ValueError) as e:
+            print(f"{source_id}: validation report unreadable: {e}", file=sys.stderr)
+            return False
+    else:
+        report = reports.get(source_id)
+    # The index is rebuilt weekly: stop saying validated before the pass expires.
+    r = passed(rid, report, margin_days=ofs_validation.CATALOG_EXPIRY_MARGIN_DAYS)
+    return r is not None and r.get("vertical_datum") == datum
 
 
 def _title(currents_name: str) -> str:
@@ -77,7 +113,7 @@ def _bbox(polygons: list) -> dict:
 def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
                       attribution: str, *, name: str | None = None,
                       region_name: str | None = None,
-                      drop_latest_cycle: bool = False) -> dict | None:
+                      drop_latest_cycle: bool = False, reports: dict | None = None) -> dict | None:
     """Water-level source for `currents_source`, or None if no region has water level.
 
     `regions` maps region_id -> region config (needs `vertical_datum`; optional
@@ -92,6 +128,12 @@ def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
     and `region_name` replace the derived title and region name, and
     `drop_latest_cycle` leaves out `update_check.latest_cycle` (the currents'
     cycle, not that of the water-level release).
+
+    A `provider_field` file on a chart datum gets `datum_validated` (from
+    VALIDATION_REPORTS, or `reports`: currents source id -> report, for
+    tests). Such a region without a (current) pass is left out and reported:
+    its file is never advertised as on a chart datum it was not validated on,
+    and the generator does not write it either.
     """
     base = release_base.rstrip("/")
     separations = datum_separation.load()
@@ -105,12 +147,21 @@ def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
             continue
         seen.add(rid)
         datum, method = _datum_of(rid, cfg)
+        validated = None
+        if method == "provider_field" and datum in CHART_DATUMS:
+            validated = provider_field_validated(currents_source["id"], rid, datum, reports)
+            if not validated:
+                print(f"{rid}: water level left out: provider_field on {datum} without a "
+                      f"validated pass", file=sys.stderr)
+                continue
         resolved.append((datum, method))
+        note = (_NOT_CHART_DATUM if datum == "model_native"
+                else _PROVIDER_DATUM_NOTE.get(datum, "") if method == "provider_field" else "")
         files.append({
             "region_id": rid,
             "name": f"{cf['name']} (water level)",
             "description": f"Water level forecast on the same grid as the surface currents "
-                           f"of this region. {_NOT_CHART_DATUM if datum == 'model_native' else ''}".strip(),
+                           f"of this region. {note}".strip(),
             "boundary_geometry": copy.deepcopy(cf["boundary_geometry"]),
             "type": "forecast",
             "url_template": f"{base}/{wl_filename(rid, datum)}",
@@ -120,6 +171,8 @@ def waterlevel_source(currents_source: dict, regions: dict, release_base: str,
             "vertical_datum": datum,
             "datum_method": method,
         })
+        if validated is not None:
+            files[-1]["datum_validated"] = validated
         conversions = datum_separation.conversions_for(currents_source["id"], rid, datum,
                                                        separations)
         if conversions:

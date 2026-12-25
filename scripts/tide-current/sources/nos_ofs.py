@@ -100,7 +100,14 @@ NGOFS2_MIN_TIDAL_STD_M = 0.01
 # vertical_datum "model_native": zeta is tagged as the raw model field. Its
 # long_name ("free-surface referenced to mean sea level") is identical in ROMS
 # and FVCOM files, including the Great Lakes, so it is not trusted as an MSL
-# reference. clip_wl_to_currents (curvilinear models): a safety net. Water
+# reference. vertical_datum "mllw" / "lwd" with datum_method "provider_field"
+# (#55): NOAA's own chart-datum field (zetatomllw; Great Lakes zeta, which is
+# already the level above each lake's Low Water Datum), only for regions that
+# passed the 30-day gauge validation in datums/validation/ofs_waterlevel.json.
+# generate_ofs_gribs.py writes such a file only while a cycle's model version,
+# grid and datum offset are the validated ones. The rest stay model_native:
+# sfbofs, ngofs2, sscofs and wcofs failed (too much water); nyofs and sjrofs
+# have no chart-datum field (#83). clip_wl_to_currents (curvilinear models): a safety net. Water
 # level is regridded only from cells that have currents, so its hull lies inside
 # the currents' hull; the clip still guarantees it never leaves the currents mask.
 #
@@ -138,7 +145,8 @@ MODELS = {
         "first_forecast_hour": 1,
         "bounds": {"min_lat": 36.1, "max_lat": 39.7, "min_lon": -77.4, "max_lon": -74.7},
         "target_res_deg": 0.02,
-        "vertical_datum": "model_native",
+        "vertical_datum": "mllw",
+        "datum_method": "provider_field",
     },
     "ngofs2": {
         "name": "Northern Gulf Of Mexico Operational Forecast System",
@@ -197,7 +205,8 @@ MODELS = {
         "first_forecast_hour": 3,
         "bounds": {"min_lat": 38.5, "max_lat": 45.9, "min_lon": -71.9, "max_lon": -61.2},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "mllw",
+        "datum_method": "provider_field",
     },
     "dbofs": {
         "name": "Delaware Bay Operational Forecast System",
@@ -209,7 +218,8 @@ MODELS = {
         "first_forecast_hour": 1,
         "bounds": {"min_lat": 37.7, "max_lat": 40.3, "min_lon": -75.9, "max_lon": -73.2},
         "target_res_deg": 0.02,
-        "vertical_datum": "model_native",
+        "vertical_datum": "mllw",
+        "datum_method": "provider_field",
     },
     "tbofs": {
         "name": "Tampa Bay Operational Forecast System",
@@ -221,7 +231,8 @@ MODELS = {
         "first_forecast_hour": 1,
         "bounds": {"min_lat": 27.0, "max_lat": 28.1, "min_lon": -83.2, "max_lon": -82.3},
         "target_res_deg": 0.02,
-        "vertical_datum": "model_native",
+        "vertical_datum": "mllw",
+        "datum_method": "provider_field",
     },
     "ciofs": {
         "name": "Cook Inlet Operational Forecast System",
@@ -233,7 +244,8 @@ MODELS = {
         "first_forecast_hour": 1,
         "bounds": {"min_lat": 56.6, "max_lat": 61.6, "min_lon": -156.3, "max_lon": -148.9},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "mllw",
+        "datum_method": "provider_field",
     },
     "leofs": {
         "name": "Lake Erie Operational Forecast System",
@@ -247,7 +259,8 @@ MODELS = {
         "first_forecast_hour": 0,
         "bounds": {"min_lat": 41.3, "max_lat": 43.0, "min_lon": -83.5, "max_lon": -78.8},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "lwd",
+        "datum_method": "provider_field",
         "min_tidal_std_m": GREAT_LAKES_MIN_TIDAL_STD_M,
     },
     "lmhofs": {
@@ -259,7 +272,8 @@ MODELS = {
         "first_forecast_hour": 0,
         "bounds": {"min_lat": 41.6, "max_lat": 46.4, "min_lon": -88.1, "max_lon": -79.7},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "lwd",
+        "datum_method": "provider_field",
         "min_tidal_std_m": GREAT_LAKES_MIN_TIDAL_STD_M,
     },
     "loofs": {
@@ -271,7 +285,8 @@ MODELS = {
         "first_forecast_hour": 0,
         "bounds": {"min_lat": 43.1, "max_lat": 44.3, "min_lon": -79.9, "max_lon": -76.0},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "lwd",
+        "datum_method": "provider_field",
         "min_tidal_std_m": GREAT_LAKES_MIN_TIDAL_STD_M,
     },
     "lsofs": {
@@ -283,7 +298,8 @@ MODELS = {
         "first_forecast_hour": 0,
         "bounds": {"min_lat": 46.3, "max_lat": 49.1, "min_lon": -92.2, "max_lon": -84.3},
         "target_res_deg": 0.05,
-        "vertical_datum": "model_native",
+        "vertical_datum": "lwd",
+        "datum_method": "provider_field",
         "min_tidal_std_m": GREAT_LAKES_MIN_TIDAL_STD_M,
     },
 }
