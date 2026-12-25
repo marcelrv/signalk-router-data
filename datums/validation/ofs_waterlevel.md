@@ -1,8 +1,7 @@
 ## Gauge check of the NOAA OFS chart-datum water level (2026-11-23 to 2026-12-23)
 
-Made by `scripts/tide-current/validate_ofs.py --end 2026-12-23 --days 30` on 2026-12-24/25 (CET), public data only:
+Made by `scripts/tide-current/validate_ofs.py --end 2026-12-23 --days 30` on 2026-12-25 (CET), public data only:
 NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (preliminary and verified).
-ngofs2 was run again on its own after its non-tidal gauge 8777812 was excluded (same window).
 
 | region | verdict | gauges | binding | model |
 |---|---|---|---|---|
