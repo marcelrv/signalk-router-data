@@ -147,13 +147,16 @@ def test_accept_low_passes_only_a_below_floor_bias_with_a_reason():
 def test_accept_low_per_gauge_cap():
     row = {"verdict": "fail", "below_floor": True, "reasons": ["bias"], "warnings": [], "min_bias_m": -0.35}
     assert vd.accept_low({**row, "bias_m": -0.50}, "reason", 0.15)["verdict"] == "pass"   # exactly 0.15 m
-    for bad in (float("nan"), 0, -0.1, "invalid", "0.15", True):
+    for bad in (float("nan"), 0, -0.1, "invalid", "0.15", True, None):   # None: an explicit null
         r = vd.accept_low({**row, "bias_m": -0.36}, "reason", bad)
         assert r["verdict"] == "fail" and "not a positive number" in r["reasons"][-1]
     tight = vd.accept_low({**row, "bias_m": -0.501}, "reason", 0.15)
     assert tight["verdict"] == "fail" and tight["reasons"][-1].startswith("more than 0.150 m below")
     # A cap above the global one does not widen it.
     assert vd.accept_low({**row, "bias_m": -0.86}, "reason", 2.0)["verdict"] == "fail"
+    # A huge integer is clamped, not converted (no OverflowError, no error row).
+    assert vd.accept_low({**row, "bias_m": -0.86}, "reason", 10 ** 400)["verdict"] == "fail"
+    assert vd.accept_low({**row, "bias_m": -0.80}, "reason", 10 ** 400)["verdict"] == "pass"
 
 
 def test_validate_region_applies_accept_low(monkeypatch, tmp_path):

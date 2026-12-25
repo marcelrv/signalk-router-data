@@ -232,7 +232,7 @@ def _clean(a):
     return np.where(np.isfinite(a) & (np.abs(a) < FILL_ABS), a, np.nan)
 
 
-def block_means(field, zeta, u, v, mask, depth, ps, min_depth):
+def block_means(field, zeta, u, v, mask, depth, ps, min_depth, offsets=False):
     """Pooled values of the whole ps x ps blocks of a native window (window
     aligned to the blocks), as generate_ofs_gribs.process_model pools water
     level: mean of the native cells with a mask, finite currents, finite
@@ -250,7 +250,15 @@ def block_means(field, zeta, u, v, mask, depth, ps, min_depth):
     w = wet[:pny * ps, :pnx * ps].reshape(pny, ps, pnx, ps)
     n = w.sum(axis=(1, 3))
     with np.errstate(invalid="ignore", divide="ignore"):
-        return np.where(n > 0, f.sum(axis=(1, 3)) / np.maximum(n, 1), np.nan)
+        means = np.where(n > 0, f.sum(axis=(1, 3)) / np.maximum(n, 1), np.nan)
+    if not offsets:
+        return means
+    # offsets: also the min and max of NOAA's offset (field - zeta) over the
+    # cells pooled, per block (NaN where none).
+    off = (field - zeta)[:pny * ps, :pnx * ps].reshape(pny, ps, pnx, ps)
+    lo = np.where(w, off, np.inf).min(axis=(1, 3))
+    hi = np.where(w, off, -np.inf).max(axis=(1, 3))
+    return means, np.where(n > 0, lo, np.nan), np.where(n > 0, hi, np.nan)
 
 
 def _open(url):
@@ -439,6 +447,10 @@ def region_series(mid, grid, gauges, files, workers):
     windows = [cands[i]["window"] for i in ids]
     jobs = [(file_url(mid, day, cyc, lead), var, windows) for day, cyc, lead, _ in files]
     ts, vals, versions, missing, bad = [], {i: [] for i in ids}, {}, 0, 0
+    # Per gauge and candidate: min and max of NOAA's offset over the native
+    # cells scored, across the window (for accept_low_offset_m).
+    off_lo = {i: np.full(len(cands[i]["cells"]), np.inf) for i in ids}
+    off_hi = {i: np.full(len(cands[i]["cells"]), -np.inf) for i in ids}
     offset_changed, grid_changed = 0, 0
     # NOAA's offset in the gauge windows must be that of the first file, whose
     # fingerprint the report stores.
@@ -486,12 +498,18 @@ def region_series(mid, grid, gauges, files, workers):
             c = cands[i]
             j0, j1, i0, i1 = c["window"]
             depth = grid.depth[j0:j1, i0:i1] if grid.depth is not None else None
-            pooled = block_means(fld, z, u, v, mask, depth, grid.ps, grid.min_depth)
+            pooled, lo, hi = block_means(fld, z, u, v, mask, depth, grid.ps, grid.min_depth, offsets=True)
             b0j, b0i = c["block0"]
-            vals[i].append([pooled[j - b0j, k - b0i] for j, k, _ in c["cells"]])
+            at = tuple(np.array([(j - b0j, k - b0i) for j, k, _ in c["cells"]]).T)
+            vals[i].append(list(pooled[at]))
+            off_lo[i] = np.fmin(off_lo[i], lo[at])
+            off_hi[i] = np.fmax(off_hi[i], hi[at])
     series = {i: {"t": np.array(ts),
                   "v": np.array(vals[i], dtype=np.float64).reshape(len(ts), len(cands[i]["cells"])),
-                  "cells": cands[i]["cells"]} for i in ids}
+                  "cells": cands[i]["cells"],
+                  "off_range": np.column_stack([np.where(np.isfinite(off_lo[i]), off_lo[i], np.nan),
+                                                np.where(np.isfinite(off_hi[i]), off_hi[i], np.nan)])}
+              for i in ids}
     return series, versions, {"files": len(files), "missing": missing, "unreadable": bad,
                               "offset_changed": offset_changed, "grid_changed": grid_changed}
 
@@ -504,8 +522,11 @@ def pick_cell(s, grid):
     frac = np.isfinite(s["v"]).mean(axis=0)
     for k, (j, i, d) in enumerate(s["cells"]):
         if frac[k] >= vd.MIN_VALID_FRACTION:
+            rng = s.get("off_range")
             return {"t": s["t"], "v": s["v"][:, k], "lat": float(grid.lat_p[j, i]),
-                    "lon": float(grid.lon_p[j, i]), "km": d, "cell": (j, i)}
+                    "lon": float(grid.lon_p[j, i]), "km": d, "cell": (j, i),
+                    "off_range": None if rng is None or not np.isfinite(rng[k]).all()
+                    else (float(rng[k][0]), float(rng[k][1]))}
     return None
 
 
@@ -527,12 +548,19 @@ def cell_offset(grid, cell):
 def accept_low_reason(gauge, offset, tol=ACCEPT_LOW_OFFSET_TOL_M):
     """(accept_low reason or None, note). A reason that cites NOAA's offset at
     the cell (`accept_low_offset_m`) applies only while every native cell of
-    the scored cell (`offset`: cell_offset's mean, min, max) is within tol
-    of the cited value, whichever of them the score used."""
+    the scored cell (`offset`: mean, min, max over the first file's water
+    cells and every cell scored in the window) is within tol of the cited
+    value. A cited value that is not a finite number withholds the reason."""
     reason = gauge.get("accept_low")
-    want = gauge.get("accept_low_offset_m")
-    if not reason or want is None:
+    if not reason or "accept_low_offset_m" not in gauge:
         return reason, None
+    want = gauge["accept_low_offset_m"]
+    try:
+        ok = isinstance(want, (int, float)) and not isinstance(want, bool) and math.isfinite(float(want))
+    except OverflowError:  # an int too large for a float
+        ok = False
+    if not ok:
+        return None, f"accept_low not applied: accept_low_offset_m {want!r} is not a number"
     if offset is not None:
         _, lo, hi = offset
         # `not <=` also refuses a NaN; rounded to mm as vd.accept_low compares.
@@ -574,8 +602,14 @@ def validate_region(mid, m, gauges, start, end, cache_dir, workers):
                                                     end + timedelta(hours=1), cache_dir)
             row.update(vd.score(ms["t"], ms["v"], to, vo, expected, var, None, min_bias=-vd.OFFICIAL_MIN_M))
             offset = cell_offset(grid, ms["cell"])
+            if offset is not None and ms.get("off_range") is not None:
+                # The first file's masked cells and every cell scored in the window.
+                lo, hi = ms["off_range"]
+                offset = (offset[0], min(offset[1], lo), max(offset[2], hi))
+            else:
+                offset = None  # without the scored cells' range, a cited offset is not checked
             reason, note = accept_low_reason(gauge, offset)
-            row = vd.accept_low(row, reason, gauge.get("accept_low_max_m"))
+            row = vd.accept_low(row, reason, gauge.get("accept_low_max_m", vd.ACCEPT_LOW_MAX_M))
             if note and row["verdict"] == "fail" and row.get("below_floor"):
                 row["reasons"] = row["reasons"] + [note]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],

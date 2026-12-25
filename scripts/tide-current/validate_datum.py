@@ -234,7 +234,7 @@ def score(tm, vm, to, vo, window_hours, surface_name, sep_surface, min_bias=None
     return out
 
 
-def accept_low(row, reason, max_m=None):
+def accept_low(row, reason, max_m=ACCEPT_LOW_MAX_M):
     """A gauge whose only failure is a bias below the lower bound, by at most
     ACCEPT_LOW_MAX_M, passes on the safe side when gauges.json gives a
     sourced reason (`accept_low`): the water left out is explained. The
@@ -246,12 +246,13 @@ def accept_low(row, reason, max_m=None):
         return row
     # Fail closed: a broken cap (not a finite positive number) is no cap, and
     # the gauge keeps its fail (an error row would not count against the region).
-    ok = max_m is None or (isinstance(max_m, (int, float)) and not isinstance(max_m, bool)
-                           and math.isfinite(max_m) and max_m > 0)
+    # Callers pass gauge.get("accept_low_max_m", ACCEPT_LOW_MAX_M): an explicit
+    # null is broken too. An int is never converted to float (it may overflow).
+    ok = (isinstance(max_m, (int, float)) and not isinstance(max_m, bool)
+          and (isinstance(max_m, int) or math.isfinite(max_m)) and max_m > 0)
     if not ok:
         return {**row, "reasons": row["reasons"] + [f"accept_low_max_m {max_m!r} is not a positive number"]}
-    cap = ACCEPT_LOW_MAX_M if max_m is None else float(max_m)
-    cap = min(cap, ACCEPT_LOW_MAX_M)
+    cap = float(min(max_m, ACCEPT_LOW_MAX_M))
     # Both are rounded to mm: compare in mm, so exactly the cap passes.
     if round(row["bias_m"] - row["min_bias_m"], 3) < -round(cap, 3):
         return {**row, "reasons": row["reasons"] + [f"more than {cap:.3f} m below the floor: "
@@ -752,7 +753,7 @@ def validate_region(grid, gauges, surface, start, end, cache_dir, grid_dir=None,
             # accept_low_offset_m cites NOAA's offset at an OFS cell, which only
             # validate_ofs.py checks: here such a reason does not apply.
             low = None if "accept_low_offset_m" in gauge else gauge.get("accept_low")
-            row = accept_low(row, low, gauge.get("accept_low_max_m"))
+            row = accept_low(row, low, gauge.get("accept_low_max_m", ACCEPT_LOW_MAX_M))
             if low is None and gauge.get("accept_low") and row["verdict"] == "fail" and row.get("below_floor"):
                 row["reasons"] = row["reasons"] + ["accept_low not applied: accept_low_offset_m only applies to NOAA OFS"]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
