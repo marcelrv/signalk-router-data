@@ -1102,8 +1102,8 @@
    ]
   },
   "gomofs": {
-   "verdict": "fail",
-   "gauges_verdict": "fail",
+   "verdict": "pass",
+   "gauges_verdict": "pass",
    "binding": "ok",
    "window_days": 30,
    "field": "zetatomllw",
@@ -1294,33 +1294,9 @@
      "id": "8447435",
      "name": "Chatham",
      "source": "coops",
-     "n": 240,
-     "coverage": 1.0,
-     "surface": "zetatomllw",
-     "bias_m": 0.205,
-     "median_m": 0.253,
-     "rmse_m": 0.418,
-     "drmse_m": 0.365,
-     "amp_ratio": 1.428,
-     "lag_min": 40,
-     "p95_m": 0.71,
-     "p95_calm_m": 0.709,
-     "storm_days": 2,
-     "min_bias_m": -0.35,
-     "verdict": "fail",
+     "verdict": "excluded",
      "reasons": [
-      "bias +0.20 m > +0.10 (too much water)"
-     ],
-     "warnings": [
-      "p95 +0.71 m > +0.15"
-     ],
-     "km": 1.58,
-     "cell": [
-      41.69,
-      -69.97
-     ],
-     "obs_datums": [
-      "MLLW"
+      "tidal inlet the model does not resolve: amplitude ratio 1.43, lag +40 min, bias +0.21 m over 2026-11-23..12-23 (validate_ofs.py); excluded by the owner 2026-12-25, as in #56"
      ]
     }
    ]

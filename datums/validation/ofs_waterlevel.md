@@ -2,6 +2,7 @@
 
 Made by `scripts/tide-current/validate_ofs.py --end 2026-12-23 --days 30` on 2026-12-25 (CET), public data only:
 NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (preliminary and verified).
+gomofs was run again on its own after Chatham (8447435, an unresolved tidal inlet) was excluded (same window).
 
 | region | verdict | gauges | binding | model |
 |---|---|---|---|---|
@@ -10,7 +11,7 @@ NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (prel
 | ngofs2 | fail | 0/3 pass | ok | FVCOM_4.4.7 |
 | sscofs | fail | 0/5 pass | ok | FVCOM_4.4.7 |
 | wcofs | fail | 0/5 pass | ok | nosofs.v3.6.18 |
-| gomofs | fail | 4/5 pass | ok | nosofs.v3.6.18 |
+| gomofs | pass | 4/4 pass | ok | nosofs.v3.6.18 |
 | dbofs | pass | 4/4 pass | ok | nosofs.v3.6.18 |
 | tbofs | pass | 5/5 pass | ok | nosofs.v3.6.18 |
 | ciofs | fail | 3/4 pass | ok | nosofs.v3.6.18 |
@@ -79,7 +80,7 @@ NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (prel
 | 9449880 | Friday Harbor | 5.2 | 240 | +0.22 | -0.35 | +0.30 | 0.47 | +0.86 | 3 | 0.92 | -60 | fail: bias +0.22 m > +0.10 (too much water); warning: p95 +0.86 m > +0.15 |
 | 9410230 | La Jolla | 6.0 | 240 | +0.24 | -0.35 | +0.25 | 0.11 | +0.41 | 2 | 0.96 | +0 | fail: bias +0.24 m > +0.10 (too much water); warning: p95 +0.41 m > +0.15 |
 
-### gomofs: fail
+### gomofs: pass
 
 `zetatomllw` on MLLW, 2026-11-23 to 2026-12-23; model nosofs.v3.6.18 (240 files); files missing 0 of 240, unreadable 0. r = model − observed (m), r > 0 is too much water.
 
@@ -89,7 +90,7 @@ NOAA OFS regulargrid files (S3 `noaa-nos-ofs-pds`) and CO-OPS observations (prel
 | 8447930 | Woods Hole | 1.8 | 240 | +0.08 | -0.35 | +0.09 | 0.12 | +0.27 | 2 | 1.04 | +0 | pass; warning: p95 +0.27 m > +0.15 |
 | 8413320 | Bar Harbor | 1.3 | 240 | +0.03 | -0.35 | +0.02 | 0.16 | +0.32 | 2 | 1.03 | +0 | pass; warning: p95 +0.32 m > +0.15 |
 | 8411060 | Cutler Farris Wharf | 2.0 | 240 | -0.10 | -0.35 | -0.10 | 0.17 | +0.18 | 2 | 0.99 | +0 | pass; warning: p95 +0.18 m > +0.15 |
-| 8447435 | Chatham | 1.6 | 240 | +0.20 | -0.35 | +0.25 | 0.36 | +0.71 | 2 | 1.43 | +40 | fail: bias +0.20 m > +0.10 (too much water); warning: p95 +0.71 m > +0.15 |
+| 8447435 | Chatham | – | 0 | – | – | – | – | – | – | – | – | excluded: tidal inlet the model does not resolve: amplitude ratio 1.43, lag +40 min, bias +0.21 m over 2026-11-23..12-23 (validate_ofs.py); excluded by the owner 2026-12-25, as in #56 |
 
 ### dbofs: pass
 

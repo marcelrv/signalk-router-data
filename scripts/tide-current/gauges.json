@@ -2440,7 +2440,8 @@
     "institution": "NOAA CO-OPS",
     "datum": "MLLW",
     "to_chart_datum_m": 0.0,
-    "use": true
+    "use": false,
+    "reason": "tidal inlet the model does not resolve: amplitude ratio 1.43, lag +40 min, bias +0.21 m over 2026-11-23..12-23 (validate_ofs.py); excluded by the owner 2026-12-25, as in #56"
    }
   ],
   "ciofs": [

@@ -470,6 +470,10 @@ def region_series(mid, grid, gauges, files, workers):
             offset_changed += 1
         # The mask of the cycle's first file read (files come in valid-time
         # order, so that is its shortest lead), as the generator keeps it.
+        # Not the same file in two cases, checked without effect (2026-12-25):
+        # the Great Lakes generator starts at f000 (masks of f000, f001 and
+        # f006 are identical), and the window's first, partial cycle (one
+        # step, 00Z at +6 h; only CIOFS has a mask that follows the tide).
         masks = cycle_mask.setdefault((day, cyc), [a[4] for a in arrays])
         ts.append(vt)
         for i, (fld, z, u, v, _, _), mask in zip(ids, arrays, masks):
