@@ -206,12 +206,14 @@ def _extract_zeta(ds: xr.Dataset, name: str = "zeta") -> np.ndarray:
     return np.where(np.abs(z) < FILL_ABS_M, z, np.nan)
 
 
-def _binding_problem(mid: str, d: date, ch: str, hours: list) -> str | None:
+def _binding_problem(mid: str, d: date, ch: str, hours: list, ref: dict) -> str | None:
     """Why this cycle may not be written on the chart datum of its validated
     pass (validate_ofs.binding_problem), or None. Checked on the cycle's first
     readable file, always on S3 (h5py range reads), also when the cycle is
     read from THREDDS: S3 lagging THREDDS makes this a problem too (fail
-    closed, the run goes red)."""
+    closed, the run goes red). On None, `ref` gets that file's model version
+    and NOAA offset (field - zeta), which every later file of the cycle must
+    match (_hour_problem)."""
     import validate_ofs as vo
     var = vo.field_for(mid)[0]
     try:
@@ -228,8 +230,26 @@ def _binding_problem(mid: str, d: date, ch: str, hours: list) -> str | None:
         except Exception as e:
             print(f"    binding check +{h:03d}h: {type(e).__name__}: {e}", file=sys.stderr)
             continue
-        return vo.binding_problem(mid, got[4], got[5], report)
+        problem = vo.binding_problem(mid, got[4], got[5], report)
+        if problem is None:
+            ref.update(version=got[4], offset=got[6])
+        return problem
     return "no file of the cycle readable for the binding check"
+
+
+def _hour_problem(ds: xr.Dataset, z: np.ndarray, fld: np.ndarray, ref: dict) -> str | None:
+    """Why one file of a bound cycle differs from the file the binding was
+    checked on (model version, or NOAA's offset beyond the fingerprint
+    tolerance), or None. z and fld as read, before any flip."""
+    import validate_ofs as vo
+    version = vo.model_version(dict(ds.attrs))
+    if version != ref.get("version"):
+        return f"model version {version!r}, bound {ref.get('version')!r}"
+    if ref.get("offset") is None:
+        return "no bound datum offset"
+    if not vo.same_offset_field(np.asarray(ref["offset"], dtype=np.float64), fld - z):
+        return "datum offset differs from the bound file"
+    return None
 
 
 def _extract_depth(ds: xr.Dataset, shape, name: str, mid: str):
@@ -308,7 +328,7 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
     # Otherwise no water-level file (the release keeps the last validated
     # one, which goes stale) and the run fails (wl not ok). Any error in the
     # check is a problem too; it never costs the currents.
-    wl_var, unbound = "zeta", None
+    wl_var, unbound, ref = "zeta", None, None
     if waterlevel and m.get("vertical_datum", "model_native") != "model_native":
         try:
             import ofs_validation
@@ -317,7 +337,8 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 unbound = (f"configured {m['vertical_datum']}/{m.get('datum_method')}, "
                            f"validated as {vdatum}/provider_field")
             else:
-                unbound = _binding_problem(mid, d, ch, hours)
+                ref = {}
+                unbound = _binding_problem(mid, d, ch, hours, ref)
         except Exception as e:
             unbound = f"binding check failed ({type(e).__name__}: {e})"
         if unbound:
@@ -407,9 +428,24 @@ def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredd
                 try:
                     zz = _extract_zeta(ds)
                     fld = zz if wl_var == "zeta" else _extract_zeta(ds, wl_var)
+                    if ref is not None:
+                        # Every file of a bound cycle is the bound model state;
+                        # an error in this check is a mismatch too.
+                        try:
+                            unbound = _hour_problem(ds, zz, fld, ref)
+                        except Exception as e:
+                            unbound = f"check failed ({type(e).__name__}: {e})"
+                        if unbound:
+                            unbound = f"+{h:03d}h: {unbound}"
+                            print(f"  {mid}: no water level on {m['vertical_datum']}: {unbound}",
+                                  file=sys.stderr)
+                            waterlevel = False
+                            raise ValueError(unbound)
+                        # Only cells whose offset was compared with the bound file.
+                        fld = np.where(np.isfinite(np.asarray(ref["offset"], dtype=np.float64)), fld, np.nan)
                     z = zz  # only with its field
                 except Exception as e:
-                    if not wl_noted:
+                    if not wl_noted and not unbound:
                         print(f"    no {wl_var} at +{h:03d}h ({type(e).__name__}: {e}); "
                               f"water level drops the hours without it", file=sys.stderr)
                         wl_noted = True

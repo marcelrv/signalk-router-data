@@ -1075,13 +1075,21 @@ def with_mllw(monkeypatch, fake_regular):
     return fake_regular
 
 
+def _bind(args, offset):
+    """A _binding_problem stand-in: bound, to a file with no model version and
+    NOAA's offset `offset` everywhere."""
+    shape = _regular_ds(1)["zeta"].shape[1:]
+    args[-1].update(version=None, offset=np.full(shape, offset))
+    return None
+
+
 def _mllw_model():
     return _model(vertical_datum="mllw", datum_method="provider_field")
 
 
 def test_mllw_file_from_noaas_field_when_bound(tmp_path, with_mllw, monkeypatch):
     calls = []
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: calls.append(a) or None)
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: calls.append(a) or _bind(a, 0.5))
     native = tmp_path / "native"
     native.mkdir()
     assert _run_regular(native)[1]
@@ -1126,18 +1134,23 @@ def test_binding_problem_reads_the_cycles_first_readable_file(monkeypatch):
         read.append((url, var))
         if ".f001." in url:
             raise OSError("not published")
-        return (None,) * 4 + ("v1", {"fp": 1}, None, None)
+        return (None,) * 4 + ("v1", {"fp": 1}, "OFF", None)
 
     monkeypatch.setattr(vo, "read_static", _read)
+    ref = {}
+    monkeypatch.setattr(vo, "binding_problem", lambda mid, v, fp, r: None)
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3], ref) is None
+    assert ref == {"version": "v1", "offset": "OFF"}            # what every later file must match
+    read.clear()
     monkeypatch.setattr(vo, "binding_problem", lambda mid, v, fp, r: (mid, v, fp, r is report))
-    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3]) == ("cbofs", "v1", {"fp": 1}, True)
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3], {}) == ("cbofs", "v1", {"fp": 1}, True)
     assert [u.rsplit("/", 1)[1] for u, _ in read] == ["cbofs.t06z.20261215.regulargrid.f001.nc",
                                                       "cbofs.t06z.20261215.regulargrid.f002.nc"]
     assert {v for _, v in read} == {"zetatomllw"}
     monkeypatch.setattr(vo, "read_static", lambda url, var: (_ for _ in ()).throw(OSError("down")))
-    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2]) == "no file of the cycle readable for the binding check"
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2], {}) == "no file of the cycle readable for the binding check"
     monkeypatch.setattr(vo, "load_report", lambda: (_ for _ in ()).throw(OSError("gone")))
-    assert ofs._binding_problem("cbofs", D, CYCLE, [1]).startswith("validation report unreadable")
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1], {}).startswith("validation report unreadable")
 
 
 def test_binding_check_error_keeps_currents(tmp_path, with_mllw, monkeypatch, capsys):
@@ -1151,7 +1164,7 @@ def test_binding_check_error_keeps_currents(tmp_path, with_mllw, monkeypatch, ca
 
 def test_mllw_flipped_grid_gives_same_file(tmp_path, with_mllw, monkeypatch):
     monkeypatch.setattr(ofs, "_native_spacing", lambda lat, lon, mid: SPACING)
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: None)
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.5))
     a, b = tmp_path / "a", tmp_path / "b"
     a.mkdir()
     b.mkdir()
@@ -1170,7 +1183,7 @@ def test_curvilinear_never_writes_a_chart_datum(tmp_path, fake_curv, capsys):
 def test_lwd_file_is_zeta_when_bound(tmp_path, fake_regular, monkeypatch):
     import ofs_validation
     monkeypatch.setattr(ofs_validation, "GREAT_LAKES", ("t",))
-    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: None)
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: _bind(a, 0.0))
     native = tmp_path / "native"
     native.mkdir()
     assert _run_regular(native)[1]
@@ -1184,7 +1197,7 @@ def test_binding_check_gives_up_after_a_few_files(monkeypatch):
     monkeypatch.setattr(vo, "load_report", lambda: {})
     tried = []
     monkeypatch.setattr(vo, "read_static", lambda url, var: tried.append(url) or (_ for _ in ()).throw(OSError("x")))
-    assert ofs._binding_problem("leofs", D, CYCLE, list(range(121))).startswith("no file")
+    assert ofs._binding_problem("leofs", D, CYCLE, list(range(121)), {}).startswith("no file")
     assert len(tried) == ofs.BINDING_TRIES
 
 
@@ -1193,5 +1206,49 @@ def test_binding_check_warns_before_expiry(monkeypatch, capsys):
     soon = (datetime.now(timezone.utc) - timedelta(days=350)).isoformat()
     monkeypatch.setattr(vo, "load_report", lambda: {"end": soon, "regions": {}})
     monkeypatch.setattr(vo, "read_static", lambda url, var: (None,) * 4 + ("v", {}, None, None))
-    assert ofs._binding_problem("cbofs", D, CYCLE, [1]).startswith("no validated pass")
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1], {}).startswith("no validated pass")
     assert "::warning::cbofs: the gauge validation" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ref, bad_hour, want", [
+    ({"version": None, "offset": None}, None, "+001h: no bound datum offset"),
+    ({"version": "nosofs.v3.6.18", "offset": "half"}, None, "+001h: model version None"),
+    ({"version": None, "offset": "half"}, None, None),                     # offset 0.5 everywhere: matches
+    ({"version": None, "offset": "half"}, 4, "+004h: datum offset differs"),
+    ({"version": None, "offset": "boom"}, None, "+001h: check failed"),
+])
+def test_every_file_of_a_bound_cycle_is_checked(tmp_path, with_mllw, monkeypatch, capsys, ref, bad_hour, want):
+    shape = _regular_ds(1)["zeta"].shape[1:]
+    offset = {"half": np.full(shape, 0.5), "boom": np.full((1, 1), 0.5), None: None}[ref["offset"]]
+    if ref["offset"] == "boom":
+        monkeypatch.setattr(ofs, "_hour_problem", lambda *a: (_ for _ in ()).throw(TypeError("x")))
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: a[-1].update(ref, offset=offset))
+    inner = ofs._open_dataset
+
+    def _open(dods_url, s3_url, source):
+        ds = inner(dods_url, s3_url, source)
+        if bad_hour is not None and _hour_of(dods_url) == bad_hour:
+            ds["zetatomllw"] = ds["zetatomllw"] + 0.02     # NOAA's offset moved 2 cm in one file
+        return ds
+
+    monkeypatch.setattr(ofs, "_open_dataset", _open)
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert path and (tmp_path / "t_currents.grb2").exists()
+    if want is None:
+        assert wl_ok and (tmp_path / "t_wl_mllw.grb2").exists()
+    else:
+        assert not wl_ok and not (tmp_path / "t_wl_mllw.grb2").exists()
+        assert want in capsys.readouterr().err
+
+
+def test_cells_without_a_bound_offset_are_not_written(tmp_path, with_mllw, monkeypatch):
+    """A cell whose offset the bound file does not define is left out of the
+    chart-datum file, whatever later files hold there."""
+    shape = _regular_ds(1)["zeta"].shape[1:]
+    off = np.full(shape, 0.5)
+    off[10:12, 0:2] = np.nan          # one whole 2x2 pooled block (row 5, column 0)
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: a[-1].update(version=None, offset=off))
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert wl_ok
+    for msg in _decode(tmp_path / "t_wl_mllw.grb2"):
+        assert not msg["ok"][5, 0] and msg["ok"][5, 1]

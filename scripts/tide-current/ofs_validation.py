@@ -44,6 +44,11 @@ def load_report(path=REPORT_PATH):
         return json.load(f)
 
 
+def utcnow():
+    """The time a pass is checked at (the tests pin it)."""
+    return datetime.now(timezone.utc)
+
+
 def _utc(t):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
@@ -79,7 +84,7 @@ def passed(mid, report, now=None, margin_days=0):
     if not isinstance(r.get("datum_offset"), dict):
         return None
     end = _window_end(report)
-    now = _utc(now or datetime.now(timezone.utc))
+    now = _utc(now or utcnow())
     # A window that ends in the future is malformed: no pass, never a lasting one.
     if (end is None or end > now + timedelta(days=1)
             or now - end > timedelta(days=PASS_MAX_AGE_DAYS - margin_days)):

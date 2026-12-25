@@ -623,14 +623,14 @@ def test_nos_ofs_datums_match_the_validation_report():
 
 def test_catalog_stops_saying_validated_before_the_pass_expires(monkeypatch, tmp_path, capsys):
     import ofs_validation
-    end = datetime.now(timezone.utc) - timedelta(days=ofs_validation.PASS_MAX_AGE_DAYS - 3)
+    end = ofs_validation.utcnow() - timedelta(days=ofs_validation.PASS_MAX_AGE_DAYS - 3)
     entry = {"verdict": "pass", "binding": "ok", "field": "zetatomllw", "vertical_datum": "mllw",
              "datum_method": "provider_field", "model_version": "v", "datum_offset": {}}
     report = {"end": end.isoformat(), "regions": {"a": entry}}
     assert ofs_validation.passed("a", report) is not None          # the generator still writes it
     assert cw.provider_field_validated("nos_ofs", "a", "mllw", {"nos_ofs": report}) is False
     # A window ending in the future is no pass, in the catalog as in the generator.
-    ahead = {**report, "end": (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()}
+    ahead = {**report, "end": (ofs_validation.utcnow() + timedelta(days=3)).isoformat()}
     assert ofs_validation.passed("a", ahead) is None
     assert cw.provider_field_validated("nos_ofs", "a", "mllw", {"nos_ofs": ahead}) is False
     path = tmp_path / "r.json"
