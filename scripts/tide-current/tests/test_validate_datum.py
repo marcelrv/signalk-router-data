@@ -17,6 +17,8 @@ import gauge_obs
 import msl_lat_surface
 import validate_datum as vd
 
+import cmems_bal  # sources/, on the path through validate_datum (generate_datum_separation)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SURFACE = os.path.abspath(os.path.join(HERE, "..", "..", "..", "datums", "msl-lat.gz"))
 GAUGES = os.path.join(HERE, "..", "gauges.json")
@@ -451,13 +453,15 @@ def sourced_offset(reason, sources):
     return False
 
 
-def gauge_entry_problems(g):
-    """What is wrong with one gauges.json entry; [] if it is valid.
+def gauge_entry_problems(g, to_datum="lat"):
+    """What is wrong with one gauges.json entry of a region whose grid goes to
+    `to_datum`; [] if it is valid.
 
     - `datum` names the gauge's datum, `use` is a JSON boolean (required, although
       validate_datum.py defaults it to true), and `to_chart_datum_m` a finite
       number of metres within +-MAX_OFFSET_M.
-    - A used gauge on chart datum has offset 0. (discover_gauges.py keeps a
+    - A used gauge on chart datum has offset 0. For a BSCD2000 region (BAL)
+      the chart datum is BSCD2000 in any national realisation. (discover_gauges.py keeps a
       hand-set offset when upstream changes the datum, so a stale offset fails.)
     - A used gauge on any other datum needs an offset sourced for that datum
       (see OFFSET_SOURCES); a datum without a listed source can't be used.
@@ -495,8 +499,11 @@ def gauge_entry_problems(g):
         problems.append("reason is empty")
     if use is True:
         name = datum.strip().lower()
-        on_cd = (name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
-                 or (g.get("source") == "coops" and name in gauge_obs.COOPS_CHART_DATUMS))
+        if to_datum == "bscd2000":
+            on_cd = gauge_obs.is_bscd2000(datum)
+        else:
+            on_cd = (name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
+                     or (g.get("source") == "coops" and name in gauge_obs.COOPS_CHART_DATUMS))
         if not on_cd and not sourced_offset(reason, OFFSET_SOURCES.get(datum, ())):
             problems.append(f"datum {datum!r} is not chart datum: the reason must be "
                             f"'offset = <what>, <source>', not {reason!r}")
@@ -522,9 +529,10 @@ def test_gauge_list_covers_the_separation_grids():
     for rid, gauges in regions.items():
         ids = [g["id"] for g in gauges]
         assert len(ids) == len(set(ids)), rid
+        to_datum = "bscd2000" if rid in cmems_bal.REGIONS else "lat"
         for g in gauges:
             assert g["source"] in gauge_obs.READERS, (rid, g["id"])
-            assert gauge_entry_problems(g) == [], (rid, g["id"])
+            assert gauge_entry_problems(g, to_datum) == [], (rid, g["id"])
 
 
 GOOD_LOCAL = {"id": "X", "datum": "Harbour Local Datum", "to_chart_datum_m": 0.07, "use": True,

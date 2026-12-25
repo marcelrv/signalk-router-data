@@ -46,10 +46,29 @@ INSITU_PRODUCTS = {
     "NWS": "INSITU_NWS_PHYBGCWAV_DISCRETE_MYNRT_013_036/cmems_obs-ins_nws_phybgcwav_mynrt_na_irr_202311",
     "IBI": "INSITU_IBI_PHYBGCWAV_DISCRETE_MYNRT_013_033/cmems_obs-ins_ibi_phybgcwav_mynrt_na_irr_202311",
     "MED": "INSITU_MED_PHYBGCWAV_DISCRETE_MYNRT_013_035/cmems_obs-ins_med_phybgcwav_mynrt_na_irr_202311",
+    "BAL": "INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032/cmems_obs-ins_bal_phybgcwav_mynrt_na_irr_202311",
 }
+# Products in another bucket than INSITU_BASE's (checked 2026-12-25).
+INSITU_BASES = {"BAL": "https://s3.waw3-1.cloudferro.com/mdl-native-08/native"}
+
+
+def insitu_base(product):
+    """Base URL the product's index `file_name`s are relative to."""
+    return INSITU_BASES.get(product, INSITU_BASE)
+
+
 # `SLEV.sea_level_datum` values that are the chart datum of the country's
 # charts (seen 2026-12-18). Anything else needs a per-gauge offset first.
 CHART_DATUM_NAMES = {"admiralty chart datum", "chart datum", "chart datum 2025"}
+
+
+def is_bscd2000(datum):
+    """True for a `SLEV.sea_level_datum` on the Baltic Sea Chart Datum 2000,
+    which the In Situ BAL gauges name with the national realisation in
+    brackets: `BSCD2000(RH2000)`, `BSCD2000(N2000)`, `BSCD2000(EH2000)`,
+    `BSCD2000(LAS2000,5)`, `BSCD2000(PL-EVRF2007-NH)`, `BSCD2000(DVR90)`
+    (seen 2026-12-25)."""
+    return (datum or "").strip().upper().startswith("BSCD2000")
 # Chart datums of CO-OPS gauges (`coops` reader only): MLLW on the US coasts,
 # LWD on the Great Lakes (#55). Not chart datum for a gauge of a LAT region.
 COOPS_CHART_DATUMS = {"mllw", "lwd"}
@@ -144,7 +163,7 @@ def despike(t, v, limit=SPIKE_M, window_s=SPIKE_WINDOW_S):
 
 def insitu_index(product, kind, cache_dir=None):
     """Rows of index_<kind>.txt (kind: latest or monthly) as dicts."""
-    url = f"{INSITU_BASE}/{INSITU_PRODUCTS[product]}/index_{kind}.txt"
+    url = f"{insitu_base(product)}/{INSITU_PRODUCTS[product]}/index_{kind}.txt"
     raw = _cached(url, cache_dir, f"insitu/{product}_index_{kind}.txt", INDEX_MAX_AGE_S).decode()
     cols = None
     rows = []
@@ -228,7 +247,7 @@ def cmems_insitu(gauge, start, end, cache_dir=None):
     for f in files:
         # file_name in the index is relative to the bucket's native/ prefix.
         # Cached per product: a gauge can be in two products (Algeciras: IBI, MED).
-        data = _cached(f"{INSITU_BASE}/{f}", cache_dir, f"insitu/{product}/{os.path.basename(f)}")
+        data = _cached(f"{insitu_base(product)}/{f}", cache_dir, f"insitu/{product}/{os.path.basename(f)}")
         t, v, datum = read_insitu_file(data)
         ts.append(t)
         vs.append(v)

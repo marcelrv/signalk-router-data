@@ -30,6 +30,9 @@ This document defines the schema of `tide-current-index.json` — the machine-re
   - Optional `datum_validated` boolean on `grib2-datum-separation` files (section 10).
   - Optional `datum_validated` boolean on `grib2-waterlevel` files (section 9.1), and
     `provider_field` allowed with `lwd` (section 9.2).
+  - Vertical datum `bscd2000` (Baltic Sea Chart Datum 2000) and `datum_method`
+    `gauge_offsets` (section 9.2); a second separation source, `bscd2000_separation`
+    (section 10).
 - **1.0.0**: first published version.
 
 ## 1. Format Overview
@@ -279,7 +282,7 @@ per hour; discipline 10, category 3, parameter 1). Their reference time follows 
 | `vertical_datum` | String | See below | Reference level of the values |
 | `datum_method` | String | See below | How the values were put on that reference |
 | `datum_conversions` | Array | No | Advertised conversions to other datums (section 10) |
-| `datum_validated` | Boolean | No | `true` when the method of this file passed tide-gauge validation: its region, the provider's field and the model version, grid and datum offset recorded in the validation report (`datums/validation/ofs_waterlevel.json` for NOAA OFS). Only on a file whose datum is a chart datum (`lat`, `mllw`, `chs_cd`, `lwd`); defaults to `false` when omitted |
+| `datum_validated` | Boolean | No | `true` when the method of this file passed tide-gauge validation: its region, the provider's field and the model version, grid and datum offset recorded in the validation report (`datums/validation/ofs_waterlevel.json` for NOAA OFS). Only on a file whose datum is a chart datum (`lat`, `mllw`, `chs_cd`, `lwd`, `bscd2000`); defaults to `false` when omitted |
 
 **`datum_validated` on a forecast file.** A forecast file is new every cycle, so the flag can't
 be bound to a `sha256` as on a separation grid (section 10). It covers the method instead: the
@@ -312,6 +315,7 @@ A consumer refuses a file whose name tag and datum disagree.
 | `chs_cd` | `cd` | Canadian chart datum (local) | CHS chart datum |
 | `igld85` | `igld85` | International Great Lakes Datum 1985 (local) | Height system of the Great Lakes gauges and charts |
 | `lwd` | `lwd` | Great Lakes Low Water Datum (local) | Great Lakes chart datum: a fixed IGLD 1985 height per lake |
+| `bscd2000` | `bscd2000` | balticSeaChartDatum2000 | Baltic Sea Chart Datum 2000 (IHO chart datum 44), the chart datum of most Baltic charts (each country's realisation of EVRS, e.g. RH2000, N2000, EH2000) |
 
 A consumer that meets a datum it does not know refuses the file.
 
@@ -323,6 +327,7 @@ A consumer that meets a datum it does not know refuses the file.
 | `provider_field` | The provider's own converted field | `msl`, `mllw`, `lwd` |
 | `official_grid` | An official separation grid was applied | `msl`, `lat`, `mllw`, `chs_cd`, `igld85`, `lwd` |
 | `tide_model_grid` | Gauge-scaled tide-model separation | `lat` |
+| `gauge_offsets` | The offset of the model level from the datum, measured at tide gauges and spread over the grid (no official or tide-model surface) | `bscd2000` |
 
 `model_native` goes with `raw` and nothing else. Most published files are
 `model_native` / `raw`.
@@ -330,8 +335,9 @@ A consumer that meets a datum it does not know refuses the file.
 ### 9.3 Consumer rules
 
 - A `model_native` or `msl` level is for display and validation only. It is **not a chart datum**:
-  never add it to charted depths. Only `lat`, `mllw`, `chs_cd` (and `lwd` for the Great Lakes) files
-  may be used as a depth reference, and only by a consumer that has decided to.
+  never add it to charted depths. Only `lat`, `mllw`, `chs_cd` (and `lwd` for the Great Lakes,
+  `bscd2000` for the Baltic) files may be used as a depth reference, and only by a consumer that
+  has decided to.
 - Never mix datums: do not combine, average or fall back between files of different datums or
   producers.
 - Convert between datums only through an advertised separation (section 10), never by
@@ -413,7 +419,13 @@ published all the way to `to_datum`, including the model's own step to mean sea 
 minus the static mean dynamic topography, separation = MSL−LAT − MDT, or, where that MDT does not
 match the model's mean level, minus the model's own mean over whole years of monthly means,
 separation = MSL−LAT − mean). Apply it to the raw level,
-never to a level already reduced to MSL.
+never to a level already reduced to MSL. A `gauge_offsets` separation (CMEMS BAL to `bscd2000`)
+is the model level's offset from the datum measured at tide gauges, so it too applies to the raw
+level only. It has no value in waters whose charts are not known to be on that datum (Russian
+waters, the Lithuanian coast and German waters for BSCD2000), and its `datum_validated` lapses 18 months after
+the end of the gauge window the offsets were fitted on, or of its validation window if that ended earlier (as of the
+next index build, at most a week later): post-glacial land uplift keeps moving the gauges against the
+model level.
 
 A `grib2-datum-separation` source has `quantity: "datum_separation"`, `units: "m"`, and static
 files (section 3.3, "Static File") with these extra fields:
@@ -424,7 +436,7 @@ files (section 3.3, "Static File") with these extra fields:
 | `from_datum` | String | Yes | Datum of the level to convert from |
 | `to_datum` | String | Yes | Datum of the result |
 | `datum_method` | String | Yes | How the separation was derived: a method allowed (section 9.2) for `from_datum` or for `to_datum`, never `raw`. A `model_native` end is allowed: each grid belongs to one region's model grid |
-| `datum_validated` | Boolean | No | `true` when this exact grid (matching `sha256`) passed tide-gauge validation (`datums/validation/lat_separation.json`); defaults to `false` when omitted |
+| `datum_validated` | Boolean | No | `true` when this exact grid (matching `sha256`) passed tide-gauge validation (`datums/validation/<source id>.json`, e.g. `lat_separation.json`); defaults to `false` when omitted |
 
 Each file is one GRIB2 message on the same grid as the water-level file that points to it.
 `from_datum` and `to_datum` differ, and a source has at most one grid per `region_id`, `from_datum`
@@ -451,6 +463,8 @@ region); the
 entry's `to_datum` differs from the file's datum; no two entries of one file have the same
 `to_datum`. A consumer converts only through an advertised separation, and only while the two
 files' grids are the same (first grid point, increments, `Ni`, `Nj`); a grid that no longer
-matches the water-level file is ignored. The index publishes one
-separation source, `lat_separation`: grids to `lat` for the CMEMS IBI, NWS and MED regions and
-the RWS DCSM-FM regions (from `model_native`), and the STOFS regions (from `msl`).
+matches the water-level file is ignored. The index publishes one separation source per target
+datum, so a consumer that knows only LAT never meets a grid to another datum:
+`lat_separation`, grids to `lat` for the CMEMS IBI, NWS and MED regions and the RWS DCSM-FM
+regions (from `model_native`), and the STOFS regions (from `msl`); and `bscd2000_separation`,
+grids to `bscd2000` for the CMEMS BAL regions (from `model_native`).

@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Licensed under the GNU General Public License v3.0 or later.
 """
-Gauge check of the LAT separation grids (#56, gate of #28 E).
+Gauge check of the datum separation grids (#56, gate of #28 E): the LAT
+grids, or with --to-datum bscd2000 the Baltic grids to BSCD2000 (#52).
 
 For each region in datum_separation.json and each of its gauges in
 gauges.json: the model water level at the gauge's cell over the past
@@ -48,6 +49,8 @@ Gate per gauge (#28 E with the lower bound split by surface, 2026-12-18):
     is EOT20, which keeps a safety margin and so reads low by design (the
     floor also leaves room for a chart datum a little below LAT and a model
     mean level a little low; decided 2026-12-18 after the first run).
+  A BSCD2000 grid (gauge offsets, no surface) has the official floor,
+  -OFFICIAL_MIN_M.
   A gauge whose only failure is a bias below that bound, by at most
   ACCEPT_LOW_MAX_M, passes "on the safe side" when gauges.json gives it a
   sourced `accept_low` reason (the water left out is explained, e.g. a chart
@@ -64,6 +67,7 @@ Usage:
     python validate_datum.py [--regions r1,r2] [--end YYYY-MM-DD] [--days 30]
         [--out DIR] [--cache DIR] [--gauges gauges.json]
         [--manifest datum_separation.json --grid-dir DIR] [--dcsm-archive DIR]
+        [--to-datum lat|bscd2000]
 
 --manifest / --grid-dir check grids built locally (generate_datum_separation.py
 --output-dir) before they are on the release.
@@ -332,7 +336,7 @@ def max_km(lats, lons, gauge=None):
 
 def arco_url(source_id):
     """geoChunked zarr of the source's water-level dataset, at the version the
-    separation grids were made for (CMEMS_MDT or CMEMS_MEAN pins)."""
+    separation grids were made for (CMEMS_MDT, CMEMS_MEAN or CMEMS_WL pins)."""
     import generate_datum_separation as gds
     m = gds.cmems_pin(source_id)
     url = f"{STAC}/{m['product']}/{m['water_level']}_{m['version']}/dataset.stac.json"
@@ -377,7 +381,9 @@ class Cmems:
 
     def __init__(self, source_id):
         import generate_datum_separation as gds
-        self.dataset_id = gds.cmems_pin(source_id)["water_level"]
+        pin = gds.cmems_pin(source_id)
+        self.dataset_id = pin["water_level"]
+        self.VARIABLE = pin.get("variable", self.VARIABLE)  # zos, or BAL's sla
         self.url = arco_url(source_id)
         self.meta = json.loads(self._get(".zmetadata"))["metadata"]
         self.lat = self._whole("latitude").astype(np.float64)
@@ -655,7 +661,7 @@ class Dcsm:
 
 def model_for(grid, cache_dir, dcsm_archive=None):
     src = grid["currents_source_id"]
-    if src in ("cmems_ibi", "cmems_med", "cmems_nws"):
+    if src in ("cmems_bal", "cmems_ibi", "cmems_med", "cmems_nws"):
         return Cmems(src)
     if src == "noaa_stofs":
         import generate_stofs_gribs as g
@@ -736,9 +742,14 @@ def validate_region(grid, gauges, surface, start, end, cache_dir, grid_dir=None,
                 rows.append(row)
                 print(f"  {rid} {gauge['id']}: fail, {changed}", file=sys.stderr)
                 continue
-            name = msl_lat_surface.source_names(surface, ms["lat"], ms["lon"])[0]
-            sep_surface = float(msl_lat_surface.separation(surface, np.array([ms["lat"]]), np.array([ms["lon"]]))[0])
-            row.update(score(ms["t"], ms["v"] + ms["sep"], to, vo, hours, name, sep_surface))
+            if grid.get("to_datum", "lat") == "lat":
+                name = msl_lat_surface.source_names(surface, ms["lat"], ms["lon"])[0]
+                sep_surface = float(msl_lat_surface.separation(surface, np.array([ms["lat"]]),
+                                                               np.array([ms["lon"]]))[0])
+                row.update(score(ms["t"], ms["v"] + ms["sep"], to, vo, hours, name, sep_surface))
+            else:  # gauge offsets alone: no surface, the official floor
+                row.update(score(ms["t"], ms["v"] + ms["sep"], to, vo, hours, "gauge offsets", None,
+                                 min_bias=-OFFICIAL_MIN_M))
             row = accept_low(row, gauge.get("accept_low"))
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
                        separation_m=round(ms["sep"], 3), obs_datums=sorted(datums))
@@ -767,10 +778,13 @@ def main():
     p.add_argument("--manifest", help="list of grids (default: the committed datum_separation.json)")
     p.add_argument("--grid-dir", help="take the grids from this directory when they are there")
     p.add_argument("--dcsm-archive", help="matroos-collector data directory (DCSM regions)")
+    p.add_argument("--to-datum", default="lat", choices=sorted(datum_separation.SEPARATION_SOURCES),
+                   help="check the grids to this datum (one report per separation source)")
     a = p.parse_args()
     if a.manifest and not os.path.exists(a.manifest):
         sys.exit(f"{a.manifest}: no such manifest")
     manifest = datum_separation.load(a.manifest)
+    manifest = {**manifest, "grids": [g for g in manifest["grids"] if g.get("to_datum", "lat") == a.to_datum]}
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     end = (datetime.strptime(a.end, "%Y-%m-%d").replace(tzinfo=timezone.utc) if a.end
@@ -786,7 +800,8 @@ def main():
             p.error(f"unknown region(s) or no gauges: {', '.join(sorted(wanted - known))}")
     os.makedirs(a.out, exist_ok=True)
 
-    summary, md = {}, [f"## Gauge check of the LAT separation grids ({start:%Y-%m-%d} to {end:%Y-%m-%d})", ""]
+    label = "LAT" if a.to_datum == "lat" else a.to_datum.upper()
+    summary, md = {}, [f"## Gauge check of the {label} separation grids ({start:%Y-%m-%d} to {end:%Y-%m-%d})", ""]
     for grid in manifest["grids"]:
         rid = grid["region_id"]
         if (wanted and rid not in wanted) or rid not in all_gauges:

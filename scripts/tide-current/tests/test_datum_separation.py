@@ -28,7 +28,8 @@ if SOURCES_DIR not in sys.path:
 SURFACE = os.path.abspath(os.path.join(TC, "..", "..", "datums", "msl-lat.gz"))
 # Collectors whose water levels have a separation grid for every region
 # (cmems_med: for the regions of generate_datum_separation.ONLY_REGIONS).
-WITH_GRIDS = {"cmems_ibi": "model_native", "cmems_med": "model_native", "cmems_nws": "model_native",
+WITH_GRIDS = {"cmems_bal": "model_native", "cmems_ibi": "model_native", "cmems_med": "model_native",
+              "cmems_nws": "model_native",
               "noaa_stofs": "msl", "rws_dcsm": "model_native"}
 
 
@@ -50,10 +51,11 @@ def test_committed_grids_are_well_formed():
     assert len(keys) == len(set(keys))
     for g in grids:
         offsets = g["currents_source_id"] in gds.GAUGE_OFFSETS
-        assert g["to_datum"] == "lat"
-        assert g["datum_method"] == ("official_grid" if offsets else "tide_model_grid")
-        assert g["filename"] == (f"{g['region_id']}_sep_{DATUM_TAGS[g['from_datum']]}_lat_"
-                                 f"{g['sha256'][:12]}.grb2")
+        to_datum, method = gds.target_of(g["currents_source_id"]) if offsets else ("lat", "tide_model_grid")
+        assert g["to_datum"] == to_datum
+        assert g["datum_method"] == method
+        assert g["filename"] == (f"{g['region_id']}_sep_{DATUM_TAGS[g['from_datum']]}_"
+                                 f"{DATUM_TAGS[to_datum]}_{g['sha256'][:12]}.grb2")
         assert re.fullmatch(r"[0-9a-f]{64}", g["sha256"]) and g["size_bytes"] > 0
         b = g["bounds"]
         assert -90 <= b["min_lat"] < b["max_lat"] <= 90 and -180 <= b["min_lon"] < b["max_lon"] <= 180
@@ -62,9 +64,15 @@ def test_committed_grids_are_well_formed():
             # the exact offsets file the grid was built from
             _, path, table = gds.offsets_table(g["currents_source_id"])
             with open(path, "rb") as f:
-                assert g["gauge_offsets"] == {"file": os.path.basename(path),
-                                              "sha256": hashlib.sha256(f.read()).hexdigest()}
-            assert g["mdt"] is None and len(table["regions"][g["region_id"]]["gauges"]) >= 3
+                want = {"file": os.path.basename(path), "sha256": hashlib.sha256(f.read()).hexdigest()}
+            if g["currents_source_id"] in gds.OFFSETS_MAX_AGE_DAYS:  # its validated status lapses with the table
+                want["window_end"] = table["window"]["end"]
+            assert g["gauge_offsets"] == want
+            if gds.GAUGE_OFFSETS[g["currents_source_id"]][0] is None:  # one table for all regions
+                own = [x for x in table["gauges"] if g["region_id"] in x["regions"]]
+            else:
+                own = table["regions"][g["region_id"]]["gauges"]
+            assert g["mdt"] is None and len(own) >= 3
         elif g["currents_source_id"] in gds.CMEMS_MEAN:
             # a model mean in place of the MDT, the exact pinned months
             assert g["mdt"] is None and g["from_datum"] == "model_native"
@@ -88,8 +96,10 @@ def test_every_waterlevel_file_points_at_its_grid(name, capsys):
         g = grids[(cur["id"], f["region_id"])]
         assert g["from_datum"] == WITH_GRIDS[name]
         assert f["datum_conversions"] == [
-            {"to_datum": "lat", "source_id": ds.SOURCE_ID, "region_id": f["region_id"]}]
-    assert gi.check_cross_source([cur, wl, ds.source()]) == ([cur, wl, ds.source()], [])
+            {"to_datum": g["to_datum"], "source_id": ds.SEPARATION_SOURCES[g["to_datum"]]["id"],
+             "region_id": f["region_id"]}]
+    seps = [ds.source(to_datum=t) for t in ds.SEPARATION_SOURCES]
+    assert gi.check_cross_source([cur, wl, *seps]) == ([cur, wl, *seps], [])
 
 
 def test_no_grid_without_its_waterlevel_file(capsys):
@@ -102,7 +112,7 @@ def test_no_grid_without_its_waterlevel_file(capsys):
 
 
 def test_other_waterlevel_files_have_no_conversions(capsys):
-    _, wl = collector_output("cmems_bal", capsys)
+    _, wl = collector_output("norkyst", capsys)
     assert all("datum_conversions" not in f for f in wl["files"])
 
 
@@ -122,7 +132,7 @@ def test_source_validates_and_credits_its_inputs():
     src = ds.source()
     assert gi.validate_source(src, "lat_separation") == []
     assert src["type"] == gi.SEPARATION_TYPE and src["update_check"]["method"] == "sha256"
-    assert len(src["files"]) == len(manifest()["grids"])
+    assert len(src["files"]) == len([g for g in manifest()["grids"] if g["to_datum"] == "lat"])
     for f in src["files"]:
         assert f["url"] == f"{ds.RELEASE_BASE}/{f['filename']}"
     assert manifest()["surface_attribution"] in src["description"]
@@ -165,6 +175,26 @@ def test_unreleased_drops_source_and_pointers_together(released, capsys, monkeyp
     assert all("datum_conversions" not in f for f in wl["files"])
 
 
+def test_each_target_datum_is_released_on_its_own(capsys, monkeypatch):
+    # BAL grids missing on the release must not take the LAT ones out
+    monkeypatch.setenv("BSCD2000_SEPARATION_RELEASED", "0")
+    assert collector_output("bscd2000_separation", capsys) == []
+    assert collector_output("lat_separation", capsys) != []
+    _, wl = collector_output("cmems_ibi", capsys)
+    assert all(f.get("datum_conversions") for f in wl["files"] if f["region_id"].startswith("ibi_"))
+    assert not ds.conversions_for("cmems_bal", "bal_kattegat", "model_native")
+    assert ds.conversions_for("cmems_ibi", wl["files"][0]["region_id"], "model_native")
+
+
+def test_missing_per_target_datum():
+    grids = manifest()["grids"]
+    lat = [g["filename"] for g in grids if g["to_datum"] == "lat"]
+    bal = [g["filename"] for g in grids if g["to_datum"] == "bscd2000"]
+    assert ds.missing(lat, to_datum="lat") == []
+    assert ds.missing(lat, to_datum="bscd2000") == bal
+    assert ds.missing(lat) == bal
+
+
 def test_missing_names_the_grids_not_released():
     names = [g["filename"] for g in manifest()["grids"]]
     assert ds.missing(names) == []
@@ -187,7 +217,7 @@ def test_source_datum_validated_matches_report():
 
 
 def test_datum_validated_requires_matching_sha256():
-    g = copy.deepcopy(manifest()["grids"][0])
+    g = copy.deepcopy([x for x in manifest()["grids"] if x["to_datum"] == "lat"][0])
     rid, sha = g["region_id"], g["sha256"]
     assert ds.is_validated(g, {"regions": {rid: {"verdict": "pass", "sha256": sha}}}) is True
     assert ds.is_validated(g, {"regions": {rid: {"verdict": "pass", "sha256": "0" * 64}}}) is False
@@ -615,3 +645,14 @@ def test_a_failed_model_mean_is_not_fetched_again(tmp_path, monkeypatch):
             gds.build_region(cmems_med, "cmems_med", None, rid, {"vertical_datum": "model_native"},
                              None, str(tmp_path), str(tmp_path), cache)
     assert len(calls) == 1
+
+
+def test_the_index_workflow_checks_every_target_datum():
+    # the workflow sets <DATUM>_SEPARATION_RELEASED for each datum it loops over
+    wf = os.path.join(os.path.dirname(__file__), "..", "..", "..", ".github", "workflows",
+                      "generate-tide-current-index.yml")
+    with open(wf) as f:
+        loop = re.search(r"for datum in ([a-z0-9 ]+); do", f.read()).group(1).split()
+    assert sorted(loop) == sorted(ds.SEPARATION_SOURCES)
+    assert all(ds.SEPARATION_SOURCES[d]["released_env"] == f"{d.upper()}_SEPARATION_RELEASED" for d in loop)
+    assert ds.published("no_such_datum") is False

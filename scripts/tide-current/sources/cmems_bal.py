@@ -110,9 +110,10 @@ SURFACE_MAX_DEPTH_M = 1.0
 
 # Water level is `sla` (sea_surface_height_above_sea_level, m) in the same
 # dataset. It has no depth axis, so it is requested separately, without the
-# depth bounds above, and attached by cmems_common.attach_waterlevel. What it
-# is referenced to is not documented, so it is tagged model_native
-# (`<rid>_wl_native.grb2`); the datum question is tracked in #28.
+# depth bounds above, and attached by cmems_common.attach_waterlevel. It is
+# the height above the model's geoid, tagged model_native
+# (`<rid>_wl_native.grb2`); the bscd2000_separation grids (#52, offsets
+# measured at the In Situ BAL gauges) convert it to BSCD2000.
 WL_VARIABLE = "sla"
 
 # "Signal is alive" floor for the water-level check (it catches a frozen or
