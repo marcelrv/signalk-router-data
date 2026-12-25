@@ -43,7 +43,8 @@ If ECCC changes a domain's grid within a month, the rest of that month fails
 ("on another grid"). Then rename that month's bundle on the release (e.g. to
 ..._<YYYYMM>a.npz), run this script once by hand with --since <first day on
 the new grid> into an empty directory and upload the bundle it writes; the
-daily runs carry on from it. Stdlib, numpy and netCDF4.
+daily runs carry on from it. Disable the workflow while doing so, so a
+scheduled run cannot upload over the new bundle. Stdlib, numpy and netCDF4.
 """
 
 import argparse
@@ -253,19 +254,23 @@ def days_to_do(now, n_days):
     return [(last - timedelta(days=k)).strftime("%Y%m%d") for k in range(n_days - 1, -1, -1)]
 
 
-def archive_day(domain, day, bundle, base, gauges, final):
+def archive_day(domain, day, bundle, base, gauges, final, last=False):
     """The bundle with `day` added, or None when the day is left for a later
-    run (incomplete and not `final`). Once `final`, a file that cannot be
-    fetched or read, is at the wrong valid time or on another grid counts as
-    missing.
-    Raises NoFiles when no file of the day exists."""
+    run (incomplete and not `final`). Once `final`, a file that is not there
+    (404) or cannot be read, is at the wrong valid time or on another grid
+    counts as missing; a download error does so only on the day's `last` run
+    in the window, and fails the day before that.
+    Raises NoFiles when no file of the day exists (all 404)."""
     items = [(r, lead) for r in RUNS for lead in LEADS]
+    errors = []
+
     def get(it):
         try:
             return fetch(f"{base}/{file_path(domain, day, *it)}")
         except Exception as e:  # noqa: BLE001 - after fetch's retries
-            if not final:
+            if not last:
                 raise
+            errors.append(it)
             print(f"{domain} {day}: {it[0]}Z+{it[1]} left out ({type(e).__name__}: {e})", file=sys.stderr)
             return None
 
@@ -273,6 +278,8 @@ def archive_day(domain, day, bundle, base, gauges, final):
         raws = list(ex.map(get, items))
     n = sum(r is not None for r in raws)
     if n == 0:
+        if errors:
+            raise ValueError(f"no file could be downloaded ({len(errors)} errors)")
         raise NoFiles("no files (Datamart path or names changed?)")
     if n < HOURS_PER_DAY and not final:
         print(f"{domain} {day}: {n}/{HOURS_PER_DAY} hours, left for a later run", file=sys.stderr)
@@ -289,6 +296,8 @@ def archive_day(domain, day, bundle, base, gauges, final):
                                      f"{datetime.fromtimestamp(f[3], timezone.utc):%Y-%m-%dT%H:%MZ}")
                 if f[2].shape != (f[0].size, f[1].size):
                     raise ValueError(f"slot {k} of {day}: field {f[2].shape} does not fit its axes")
+                if np.nanmax(np.abs(f[2]), initial=0.0) > 32.767:
+                    raise ValueError(f"slot {k} of {day}: sossheig beyond the int16 mm range (32.767 m)")
                 if grid is None:
                     grid = f[0], f[1]
                 if not same_grid(grid, f[0], f[1]):
@@ -372,7 +381,8 @@ def main(argv=None):
                 age = (last_day - datetime.strptime(day, "%Y%m%d").date()).days
                 final = age >= PARTIAL_AFTER_DAYS
                 try:
-                    new = archive_day(domain, day, b, a.base, gauge_list.get(domain, []), final)
+                    new = archive_day(domain, day, b, a.base, gauge_list.get(domain, []), final,
+                                      last=day == days[0] and age >= a.days - 1)
                 except NoFiles:
                     if final or day == days[-1]:
                         # final: lost upstream, left out (the run stays green after

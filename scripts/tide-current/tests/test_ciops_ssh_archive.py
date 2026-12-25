@@ -393,3 +393,35 @@ def test_a_failed_download_is_left_out_once_final(tmp_path, monkeypatch):
     assert A.main([str(tmp_path), "--days", "21", *NOW]) == 1  # the young days fail
     b = A.load_bundle(str(tmp_path / A.bundle_name("east", "202611")))
     assert b["days"].tolist() == ["20261111"] and b["hours"].tolist() == [23]
+
+
+def test_a_download_error_waits_for_the_day_s_last_run(tmp_path, monkeypatch):
+    _fake_net(monkeypatch, broken=lambda url: "/20261111/" in url and "T00Z" in url and "_PT001H" in url)
+    monkeypatch.setattr(A.eccc_ciops, "DOMAINS", {"east": A.eccc_ciops.DOMAINS["east"]})
+    # 20261111 is final (20 days old) but not the window's last day: it fails and is not stored
+    assert A.main([str(tmp_path), "--days", "25", *NOW]) == 1
+    b = A.load_bundle(str(tmp_path / A.bundle_name("east", "202611")))
+    assert "20261111" not in b["days"].tolist() and "20261112" in b["days"].tolist()
+
+
+def test_a_last_day_with_only_download_errors_fails(tmp_path, monkeypatch):
+    _fake_net(monkeypatch, broken=lambda url: "/20261111/" in url)
+    monkeypatch.setattr(A.eccc_ciops, "DOMAINS", {"east": A.eccc_ciops.DOMAINS["east"]})
+    assert A.main([str(tmp_path), "--days", "21", *NOW]) == 1
+    b = A.load_bundle(str(tmp_path / A.bundle_name("east", "202611")))
+    assert "20261111" not in b["days"].tolist()
+
+
+def test_a_field_beyond_the_int16_range_is_left_out_once_final(tmp_path, monkeypatch):
+    _fake_net(monkeypatch)
+    monkeypatch.setattr(A.eccc_ciops, "DOMAINS", {"east": A.eccc_ciops.DOMAINS["east"]})
+    fake = A.read_field
+
+    def read(raw):
+        lat, lon, a, t, v = fake(raw)
+        return (lat, lon, a + 40.0, t, v) if "T06Z" in raw.decode() and "_PT001H" in raw.decode() else (lat, lon, a, t, v)
+
+    monkeypatch.setattr(A, "read_field", read)
+    assert A.main([str(tmp_path), "--days", "21", *NOW]) == 1  # the young days fail
+    b = A.load_bundle(str(tmp_path / A.bundle_name("east", "202611")))
+    assert b["days"].tolist() == ["20261111"] and b["hours"].tolist() == [23]

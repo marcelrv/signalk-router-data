@@ -8,6 +8,10 @@ on:
   schedule:
     - cron: '40 4 * * *'
   workflow_dispatch:
+    inputs:
+      days:
+        description: 'Past complete days to fill in (25; up to 29 to catch up while the Datamart, 30 days, still has them)'
+        default: '25'
 
 permissions:
   contents: write
@@ -46,14 +50,18 @@ jobs:
             --repo "${{ github.repository }}" \
             --title "ECCC CIOPS sea surface height archive (daily means)"
 
-      # The last 25 days span at most this month and the one before.
-      - name: Download this and last month's bundles
+      # Every month the window touches (the script refuses a month that is on
+      # the release but was not downloaded).
+      - name: Download the bundles of the window's months
         env:
           GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ github.event.inputs.days || '25' }}
         run: |
           mkdir -p ./bundles
-          this=$(date -u +%Y%m)
-          prev=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y%m)
+          case "$DAYS" in ''|*[!0-9]*) echo "days must be a number, not '$DAYS'" >&2; exit 1;; esac
+          DAYS=$((10#$DAYS))
+          if [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 29 ]; then echo "days must be 1-29" >&2; exit 1; fi
+          months=$(for k in $(seq 0 $((DAYS + 2))); do date -u -d "-$k day" +%Y%m; done | sort -u)
           # Every asset name, paginated (gh release view does not page, and
           # this release grows by 36 assets a year). Only a release that does
           # not exist yet counts as empty; any other failure stops the run
@@ -68,7 +76,7 @@ jobs:
             cat /tmp/release.err >&2
             exit 1
           fi
-          for m in "$prev" "$this"; do
+          for m in $months; do
             for f in $(grep -E "^ciops_ssh_[a-z-]+_${m}\.npz$" /tmp/released.txt || true); do
               gh release download ciops-ssh-archive --repo "${{ github.repository }}" \
                 --pattern "$f" --dir ./bundles
@@ -83,10 +91,15 @@ jobs:
         id: archive
         continue-on-error: true
         timeout-minutes: 45
+        env:
+          DAYS: ${{ github.event.inputs.days || '25' }}
         run: |
+          case "$DAYS" in ''|*[!0-9]*) echo "days must be a number, not '$DAYS'" >&2; exit 1;; esac
+          DAYS=$((10#$DAYS))
+          if [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 29 ]; then echo "days must be 1-29" >&2; exit 1; fi
           rc=0
           python scripts/tide-current/ciops_ssh_archive.py ./bundles --released /tmp/released.txt \
-            --deadline-minutes 40 \
+            --days "${DAYS}" --deadline-minutes 40 \
             > /tmp/changed.txt || rc=$?
           cat /tmp/changed.txt
           exit "$rc"
@@ -114,5 +127,5 @@ jobs:
       - name: Fail if a day could not be fetched
         if: steps.archive.outcome == 'failure'
         run: |
-          echo "::error::Some days could not be fetched (see the 'Add the missing days' step). The days that were fetched are uploaded; the others are retried tomorrow while the Datamart still has them."
+          echo "::error::Some days could not be fetched (see the 'Add the missing days' step). The days that were fetched are uploaded; the others are retried by the next run while they are in its window (25 days; run the workflow by hand with days up to 29 to reach older ones)."
           exit 1
