@@ -144,6 +144,18 @@ def test_accept_low_passes_only_a_below_floor_bias_with_a_reason():
     assert vd.accept_low({**row, "bias_m": -0.784}, "reason")["verdict"] == "fail"
 
 
+def test_accept_low_per_gauge_cap():
+    row = {"verdict": "fail", "below_floor": True, "reasons": ["bias"], "warnings": [], "min_bias_m": -0.35}
+    assert vd.accept_low({**row, "bias_m": -0.50}, "reason", 0.15)["verdict"] == "pass"   # exactly 0.15 m
+    for bad in (float("nan"), 0, -0.1, "invalid", "0.15", True):
+        r = vd.accept_low({**row, "bias_m": -0.36}, "reason", bad)
+        assert r["verdict"] == "fail" and "not a positive number" in r["reasons"][-1]
+    tight = vd.accept_low({**row, "bias_m": -0.501}, "reason", 0.15)
+    assert tight["verdict"] == "fail" and tight["reasons"][-1].startswith("more than 0.150 m below")
+    # A cap above the global one does not widen it.
+    assert vd.accept_low({**row, "bias_m": -0.86}, "reason", 2.0)["verdict"] == "fail"
+
+
 def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
     t = hours(30)
     obs = tide(t)
@@ -171,6 +183,10 @@ def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
     assert verdict == "fail"
     verdict, rows = vd.validate_region(grid, gauges[:1], None, start, end, str(tmp_path))
     assert verdict == "pass"
+    # A reason that cites a NOAA OFS offset never applies here.
+    ofs = [{**gauges[0], "accept_low_offset_m": 1.0}]
+    verdict, rows = vd.validate_region(grid, ofs, None, start, end, str(tmp_path))
+    assert verdict == "fail" and "only applies to NOAA OFS" in rows[0]["reasons"][-1]
 
 
 def test_cmems_series_uses_the_gauges_max_km(monkeypatch):
@@ -346,7 +362,8 @@ def test_read_insitu_file_depth_levels_other_layouts(tmp_path, layout):
 def test_discover_keeps_hand_edits():
     import discover_gauges
     prev = {"id": "X", "use": True, "to_chart_datum_m": 2.0, "reason": "offset = ...",
-            "accept_low": "a sourced reason", "max_km": 5}
+            "accept_low": "a sourced reason", "accept_low_max_m": 0.15, "accept_low_offset_m": 1.7,
+            "max_km": 5}
     g = discover_gauges.keep_hand_edits({"id": "X", "use": False, "to_chart_datum_m": 0.0,
                                          "reason": "drafted"}, prev)
     assert {k: g[k] for k in discover_gauges.HAND_KEYS} == {k: prev[k] for k in discover_gauges.HAND_KEYS}
@@ -462,7 +479,9 @@ def gauge_entry_problems(g):
     - A used gauge on any other datum needs an offset sourced for that datum
       (see OFFSET_SOURCES); a datum without a listed source can't be used.
     - `accept_low` (a used gauge's reason why a low bias is safe) is a few words;
-      `max_km` is a distance in km, at most 10.
+      `max_km` is a distance in km, at most 10. `accept_low_max_m` (cap on the
+      shortfall the reason explains, at most ACCEPT_LOW_MAX_M) and
+      `accept_low_offset_m` (NOAA OFS offset the reason cites) only with it.
     - An excluded gauge needs a reason; a datum it quotes as "datum '<name>'" is
       the gauge's own datum.
     """
@@ -474,6 +493,15 @@ def gauge_entry_problems(g):
             problems.append(f"accept_low must give the reason in a few words, not {low!r}")
         if use is not True:
             problems.append("accept_low only on a used gauge")
+    for key in ("accept_low_max_m", "accept_low_offset_m"):
+        if key in g:
+            x = g[key]
+            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+                problems.append(f"{key} must be a number of metres, not {x!r}")
+            elif key == "accept_low_max_m" and not 0 < x <= vd.ACCEPT_LOW_MAX_M:
+                problems.append(f"accept_low_max_m must be in (0, {vd.ACCEPT_LOW_MAX_M}], not {x!r}")
+            if "accept_low" not in g:
+                problems.append(f"{key} only with accept_low")
     if "max_km" in g:
         mk = g["max_km"]
         if isinstance(mk, bool) or not isinstance(mk, (int, float)) or not 0 < mk <= 10:
@@ -514,6 +542,9 @@ def gauge_entry_problems(g):
     return problems
 
 
+OFS_REGIONS = set(__import__("generate_ofs_gribs").MODELS)
+
+
 def test_gauge_list_covers_the_separation_grids():
     with open(GAUGES) as f:
         regions = json.load(f)["regions"]
@@ -524,6 +555,8 @@ def test_gauge_list_covers_the_separation_grids():
         assert len(ids) == len(set(ids)), rid
         for g in gauges:
             assert g["source"] in gauge_obs.READERS, (rid, g["id"])
+            # Only validate_ofs.py checks a cited NOAA OFS offset.
+            assert "accept_low_offset_m" not in g or rid in OFS_REGIONS, (rid, g["id"])
             assert gauge_entry_problems(g) == [], (rid, g["id"])
 
 
@@ -704,3 +737,22 @@ def test_insitu_files_are_cached_per_product(monkeypatch):
             pass  # no data is fine here; only the cache names matter
     assert names == ["insitu/IBI/XX_TS_TG_AlgecirasTG_20261201.nc",
                      "insitu/MED/XX_TS_TG_AlgecirasTG_20261201.nc"]
+
+@pytest.mark.parametrize("extra, want", [
+    ({"accept_low_max_m": 0.15, "accept_low_offset_m": 1.732}, None),
+    ({"accept_low_max_m": True}, "accept_low_max_m must be a number"),
+    ({"accept_low_max_m": float("nan")}, "accept_low_max_m must be a number"),
+    ({"accept_low_max_m": "0.15"}, "accept_low_max_m must be a number"),
+    ({"accept_low_max_m": 0}, "accept_low_max_m must be in"),
+    ({"accept_low_max_m": 0.6}, "accept_low_max_m must be in"),
+    ({"accept_low_offset_m": False}, "accept_low_offset_m must be a number"),
+    ({"accept_low_offset_m": float("inf")}, "accept_low_offset_m must be a number"),
+])
+def test_gauge_entry_accept_low_limits(extra, want):
+    base = {"id": "X", "datum": "MLLW", "use": True, "to_chart_datum_m": 0.0, "source": "coops",
+            "accept_low": "chart datum offset below the datum sheet value"}
+    problems = gauge_entry_problems({**base, **extra})
+    assert problems == [] if want is None else any(p.startswith(want) for p in problems), problems
+    if want is None:
+        no_reason = {k: v for k, v in {**base, **extra}.items() if k != "accept_low"}
+        assert sum("only with accept_low" in p for p in gauge_entry_problems(no_reason)) == 2

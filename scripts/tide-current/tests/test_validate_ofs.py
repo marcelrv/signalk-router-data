@@ -495,3 +495,59 @@ def test_discover_gauges_keeps_regions_it_does_not_draft(monkeypatch, tmp_path):
     monkeypatch.setattr("sys.argv", ["discover_gauges.py", "--out", str(out), "--month", "202611"])
     discover_gauges.main()
     assert json.loads(out.read_text())["regions"] == ofs
+
+
+def test_cell_offset_and_accept_low_reason():
+    class G:
+        ps = 2
+        offset = np.array([[1.0, 1.2, np.nan, 5.0], [1.1, 1.1, np.nan, np.nan]])
+        mask = np.array([[1, 1, 1, 0], [1, 0, 1, 1]])
+    assert vo.cell_offset(G, (0, 0)) == pytest.approx((1.1, 1.0, 1.2))   # the unmasked 1.1 is left out
+    assert vo.cell_offset(G, (0, 1)) is None                             # 5.0 is masked
+    g = {"accept_low": "sourced", "accept_low_offset_m": 1.732}
+    assert vo.accept_low_reason(g, (1.732, 1.727, 1.736)) == ("sourced", None)
+    reason, note = vo.accept_low_reason(g, (1.70, 1.69, 1.71))
+    assert reason is None and "1.690..1.710 m" in note and "1.732 m" in note
+    # The mean matches but scored cells may sit at either end: refused.
+    assert vo.accept_low_reason(g, (1.732, 1.700, 1.764))[0] is None
+    assert vo.accept_low_reason(g, None)[0] is None
+    assert vo.accept_low_reason({"accept_low": "sourced"}, None) == ("sourced", None)
+    assert vo.accept_low_reason({}, 1.0) == (None, None)
+    assert vo.accept_low_reason({**g, "accept_low_offset_m": float("nan")}, (1.73, 1.73, 1.73))[0] is None
+    assert vo.accept_low_reason(g, (1.732, 1.722, 1.742)) == ("sourced", None)   # exactly the tolerance, in mm
+
+
+def test_validate_region_ties_accept_low_to_the_cell_offset(monkeypatch):
+    t = np.arange(0, 30 * 86400, 3600.0)
+    obs = np.sin(t / 44712.0 * 2 * np.pi)
+
+    class Grid:
+        ps, version, fingerprint = 1, "v1", {"tiles": []}
+        offset = np.array([[1.732, 1.9]])
+        mask = np.array([[1, 1]])
+
+        def __init__(self, *a):
+            pass
+
+        def last_fingerprint(self, files):
+            return "v1", self.fingerprint, None
+
+    monkeypatch.setattr(vo, "OfsGrid", Grid)
+    monkeypatch.setattr(vo, "schedule", lambda m, s, e: [])
+    monkeypatch.setattr(vo, "sample_step_h", lambda m: 1)
+    cells = {"A": (0, 0), "B": (0, 1)}
+    monkeypatch.setattr(vo, "region_series", lambda mid, grid, gauges, files, w: (
+        {g["id"]: g["id"] for g in gauges}, {"v1": 0}, {"offset_changed": 0, "grid_changed": 0}))
+    monkeypatch.setattr(vo, "pick_cell", lambda s, grid: {"t": t, "v": obs - 0.367 - 0.0, "lat": 59.0,
+                                                          "lon": -154.0, "km": 1.0, "cell": cells[s]})
+    monkeypatch.setattr(gauge_obs, "observations", lambda g, s, e, c: (t, obs, {"MLLW"}))
+    reason = "NOAA offset below the CO-OPS datum sheet value here"
+    gauges = [{"id": k, "source": "coops", "datum": "MLLW", "use": True, "accept_low": reason,
+               "accept_low_max_m": 0.15, "accept_low_offset_m": 1.732} for k in ("A", "B")]
+    start = datetime(2026, 11, 23, tzinfo=timezone.utc)
+    res = vo.validate_region("ciofs", {}, gauges, start, start + timedelta(days=30), None, 1)
+    a, b = res["gauges"]
+    assert a["verdict"] == "pass" and a["accepted_low"] == reason and a["cell_offset_m"] == 1.732
+    assert a["cell_offset_range_m"] == [1.732, 1.732]
+    assert b["verdict"] == "fail" and b["cell_offset_m"] == 1.9
+    assert b["reasons"][-1].startswith("accept_low not applied: offset at the cell is 1.900..1.900 m")

@@ -88,6 +88,12 @@ LEAD_SPAN_H = 6
 FILL_ABS = 1e3
 # Range-read block size for the regulargrid files.
 BLOCK_SIZE = 2 ** 19
+# An accept_low that cites NOAA's offset at the cell (gauges.json
+# `accept_low_offset_m`) applies only while the offset there is within this
+# of the cited value.
+# The per-gauge cap (accept_low_max_m) stays fixed within the tolerance: at
+# most this much of the cap is then unexplained, always on the safe side.
+ACCEPT_LOW_OFFSET_TOL_M = 0.01
 # At most this many pooled cells within the radius (nearest first) are read
 # per gauge.
 CANDIDATES = 400
@@ -499,8 +505,41 @@ def pick_cell(s, grid):
     for k, (j, i, d) in enumerate(s["cells"]):
         if frac[k] >= vd.MIN_VALID_FRACTION:
             return {"t": s["t"], "v": s["v"][:, k], "lat": float(grid.lat_p[j, i]),
-                    "lon": float(grid.lon_p[j, i]), "km": d}
+                    "lon": float(grid.lon_p[j, i]), "km": d, "cell": (j, i)}
     return None
+
+
+def cell_offset(grid, cell):
+    """(mean, min, max) of NOAA's offset (field - zeta, first file) over the
+    masked (water, first file) native cells of a pooled cell; None where it
+    has none. block_means scores a subset of these cells (finite currents,
+    zeta + depth above min_depth, per file), so a check on the offset of the
+    scored samples uses the min and max: every subset lies between them."""
+    j, i = cell
+    sl = (slice(j * grid.ps, (j + 1) * grid.ps), slice(i * grid.ps, (i + 1) * grid.ps))
+    block = np.asarray(grid.offset[sl], dtype=np.float64)
+    ok = np.isfinite(block) & np.asarray(grid.mask[sl]).astype(bool)
+    if not ok.any():
+        return None
+    return float(block[ok].mean()), float(block[ok].min()), float(block[ok].max())
+
+
+def accept_low_reason(gauge, offset, tol=ACCEPT_LOW_OFFSET_TOL_M):
+    """(accept_low reason or None, note). A reason that cites NOAA's offset at
+    the cell (`accept_low_offset_m`) applies only while every native cell of
+    the scored cell (`offset`: cell_offset's mean, min, max) is within tol
+    of the cited value, whichever of them the score used."""
+    reason = gauge.get("accept_low")
+    want = gauge.get("accept_low_offset_m")
+    if not reason or want is None:
+        return reason, None
+    if offset is not None:
+        _, lo, hi = offset
+        # `not <=` also refuses a NaN; rounded to mm as vd.accept_low compares.
+        if all(round(abs(x - float(want)), 3) <= tol for x in (lo, hi)):
+            return reason, None
+    got = "none" if offset is None else f"{offset[1]:.3f}..{offset[2]:.3f} m"
+    return None, f"accept_low not applied: offset at the cell is {got}, the reason cites {float(want):.3f} m"
 
 
 def validate_region(mid, m, gauges, start, end, cache_dir, workers):
@@ -534,9 +573,15 @@ def validate_region(mid, m, gauges, start, end, cache_dir, workers):
             to, vo, datums = gauge_obs.observations(gauge, start - timedelta(hours=1),
                                                     end + timedelta(hours=1), cache_dir)
             row.update(vd.score(ms["t"], ms["v"], to, vo, expected, var, None, min_bias=-vd.OFFICIAL_MIN_M))
-            row = vd.accept_low(row, gauge.get("accept_low"))
+            offset = cell_offset(grid, ms["cell"])
+            reason, note = accept_low_reason(gauge, offset)
+            row = vd.accept_low(row, reason, gauge.get("accept_low_max_m"))
+            if note and row["verdict"] == "fail" and row.get("below_floor"):
+                row["reasons"] = row["reasons"] + [note]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
-                       obs_datums=sorted(datums))
+                       obs_datums=sorted(datums),
+                       cell_offset_m=None if offset is None else round(offset[0], 3),
+                       cell_offset_range_m=None if offset is None else [round(x, 3) for x in offset[1:]])
         except Exception as e:
             traceback.print_exc()
             row.update(verdict="error", reasons=[f"{type(e).__name__}: {e}"])
