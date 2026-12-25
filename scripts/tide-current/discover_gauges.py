@@ -81,12 +81,13 @@ def main():
     p.add_argument("--cache", default="/tmp/validate_datum/cache")
     a = p.parse_args()
 
-    old = {}
+    old, old_regions = {}, {}
     if os.path.exists(a.out):
         with open(a.out) as f:
-            for rid, gs in json.load(f)["regions"].items():
-                for g in gs:
-                    old[(rid, g["id"])] = g
+            old_regions = json.load(f)["regions"]
+        for rid, gs in old_regions.items():
+            for g in gs:
+                old[(rid, g["id"])] = g
 
     regions = {}
     insitu = {}
@@ -148,9 +149,16 @@ def main():
         n_use = sum(g["use"] for g in gauges)
         print(f"{rid:24s} {n_use:3d} used of {len(gauges)}", file=sys.stderr)
 
+    # Regions this script does not draft (the OFS regions of validate_ofs.py,
+    # hand-made) are kept as they are.
+    for rid, gs in old_regions.items():
+        if rid not in regions:
+            regions[rid] = gs
     with open(a.out, "w") as f:
         json.dump({"comment": "Tide gauges per region for validate_datum.py; drafted by discover_gauges.py "
-                              f"(month {a.month}), then edited by hand: {'/'.join(HAND_KEYS)}.",
+                              f"(month {a.month}), then edited by hand: {'/'.join(HAND_KEYS)}. "
+                              "Regions without a separation grid (the OFS regions of validate_ofs.py, #55) "
+                              "are kept as they are.",
                    "regions": regions}, f, indent=1, ensure_ascii=False)
         f.write("\n")
 

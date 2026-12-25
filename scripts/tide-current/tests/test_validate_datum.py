@@ -495,7 +495,8 @@ def gauge_entry_problems(g):
         problems.append("reason is empty")
     if use is True:
         name = datum.strip().lower()
-        on_cd = name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
+        on_cd = (name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
+                 or (g.get("source") == "coops" and name in gauge_obs.COOPS_CHART_DATUMS))
         if not on_cd and not sourced_offset(reason, OFFSET_SOURCES.get(datum, ())):
             problems.append(f"datum {datum!r} is not chart datum: the reason must be "
                             f"'offset = <what>, <source>', not {reason!r}")
