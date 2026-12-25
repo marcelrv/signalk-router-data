@@ -58,11 +58,13 @@ def build_grid_descriptor(stations, current_grids):
         not all(math.isfinite(v) for v in (step, lat0, lat1, lon0, lon1))
         or step <= 0
         or lat1 < lat0
-        or lon1 < lon0
     ):
         raise ValueError(
             f"invalid current_grid bounds/step: lat=[{lat0}, {lat1}], lon=[{lon0}, {lon1}], step={step}"
         )
+    if lon1 < lon0:
+        # Crosses 180°: the points are written in -180..180, off a plain lon0 + i * dlon.
+        return None
     # build_region rounds emitted coordinates to 4 decimal places; omit metadata.grid
     # if origin or step cannot be represented exactly at that precision.
     if any(abs(v - round(v, 4)) > 1e-9 for v in (lon0, lat0, step)):
@@ -449,11 +451,16 @@ def build_region(region_id, config, fes_root_dir, output_dir):
         if current_sampler is None:
             # The box plus every grid and station, which may reach outside it.
             lon0, lat0, lon1, lat1 = config["bbox"]
-            lons = [lon0, lon1] + [s["lon"] for s in stations]
+            spans = [(lon0, lon1)] + [(s["lon"], s["lon"]) for s in stations]
             lats = [lat0, lat1] + [s["lat"] for s in stations]
             for g in current_grids:
-                lons += [float(g["lon_min"]), float(g["lon_max"])]
+                spans.append((float(g["lon_min"]), float(g["lon_max"])))
                 lats += [float(g["lat_min"]), float(g["lat_max"])]
+            if any(east < west for west, east in spans):
+                # Something crosses 180°: work in 0..360, each span unbroken.
+                spans = [(west % 360.0, west % 360.0 + east - west + (360.0 if east < west else 0.0))
+                         for west, east in spans]
+            lons = [lon for span in spans for lon in span]
             current_sampler = RegionCurrentSampler(
                 fes_root_dir, [min(lons), min(lats), max(lons), max(lats)], CONSTITUENTS)
         return current_sampler
@@ -525,6 +532,8 @@ def build_region(region_id, config, fes_root_dir, output_dir):
         step = float(grid["step"])
         lat0, lat1 = float(grid["lat_min"]), float(grid["lat_max"])
         lon0, lon1 = float(grid["lon_min"]), float(grid["lon_max"])
+        if lon1 < lon0:  # the grid crosses 180°
+            lon1 += 360.0
         sampler = get_sampler()
         made = 0
         skipped_land = 0
@@ -537,6 +546,8 @@ def build_region(region_id, config, fes_root_dir, output_dir):
             glat = round(lat0 + r * step, 4)
             for c in range(ncols + 1):
                 glon = round(lon0 + c * step, 4)
+                if glon > 180.0:
+                    glon = round(glon - 360.0, 4)
                 if not sampler.is_water(glat, glon):
                     skipped_land += 1
                     continue
