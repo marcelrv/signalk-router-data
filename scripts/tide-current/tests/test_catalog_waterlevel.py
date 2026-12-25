@@ -31,10 +31,10 @@ if SOURCES_DIR not in sys.path:
 WL_COLLECTORS = ["cmems_ibi", "cmems_nws", "cmems_med", "cmems_bal", "nos_ofs", "eccc_ciops", "norkyst",
                  "rws_dcsm"]
 ALL_COLLECTORS = WL_COLLECTORS
-# Collectors of water levels on another datum (STOFS: msl) and of the LAT
-# separation grids, which the index needs for the water-level files'
+# Collectors of water levels on another datum (STOFS: msl) and of the LAT and
+# BSCD2000 separation grids, which the index needs for the water-level files'
 # datum_conversions to resolve.
-INDEX_COLLECTORS = ALL_COLLECTORS + ["noaa_stofs", "lat_separation"]
+INDEX_COLLECTORS = ALL_COLLECTORS + ["noaa_stofs", "lat_separation", "bscd2000_separation"]
 EXPECTED_WL_FILES = {"cmems_ibi": 4, "cmems_nws": 12, "cmems_med": 10, "cmems_bal": 10,
                      "nos_ofs": 15, "eccc_ciops": 9, "norkyst": 4, "rws_dcsm": 2}
 VOLATILE = ("last_checked", "generated")
@@ -106,7 +106,8 @@ print(json.dumps(sizes))
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     sizes = json.loads(r.stdout)
-    assert sizes == {**{k: 2 for k in WL_COLLECTORS}, "noaa_stofs": 2, "lat_separation": 1}
+    assert sizes == {**{k: 2 for k in WL_COLLECTORS}, "noaa_stofs": 2, "lat_separation": 1,
+                     "bscd2000_separation": 1}
 
 
 # --- builder ------------------------------------------------------------------
@@ -211,7 +212,8 @@ def test_collector_emits_currents_and_waterlevel(name, capsys):
         # Only a validated provider_field level leaves the model datum (#55).
         assert f["vertical_datum"] == "model_native" or f.get("datum_validated") is True
     assert gi.validate_source(wl, name) == [] and gi.validate_source(cur, name) == []
-    assert gi.check_cross_source(out + [datum_separation.source()])[1] == []
+    seps = [datum_separation.source(to_datum=t) for t in datum_separation.SEPARATION_SOURCES]
+    assert gi.check_cross_source(out + seps)[1] == []
 
 
 def test_dcsm_emits_waterlevel(capsys):
@@ -363,12 +365,12 @@ def collector_index(capsys):
 def test_index_from_collectors(capsys):
     index = collector_index(capsys)
     assert index["catalog_schema_version"] == "1.1.0"
-    assert index["source_count"] == 9 + 9 + 1
+    assert index["source_count"] == 9 + 9 + 2
     wl = [s for s in index["sources"] if s["type"] == "grib2-waterlevel"]
     assert sum(len(s["files"]) for s in wl) == 67
     assert {"rws_dcsm_waterlevel", "noaa_stofs_waterlevel"} <= {s["id"] for s in wl}
-    assert [s["id"] for s in index["sources"] if s["type"] == "grib2-datum-separation"] == \
-        ["lat_separation"]
+    assert sorted(s["id"] for s in index["sources"] if s["type"] == "grib2-datum-separation") == \
+        ["bscd2000_separation", "lat_separation"]
 
 
 def test_opencpn_catalog_has_no_waterlevel(capsys):

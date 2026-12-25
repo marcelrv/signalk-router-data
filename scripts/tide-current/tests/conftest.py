@@ -9,9 +9,10 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
-# The index workflow sets this once the LAT separation grids are on their
-# release; the tests build the catalog as that workflow does.
+# The index workflow sets these once the separation grids to each datum are on
+# their release; the tests build the catalog as that workflow does.
 os.environ.setdefault("LAT_SEPARATION_RELEASED", "1")
+os.environ.setdefault("BSCD2000_SEPARATION_RELEASED", "1")
 
 
 import pytest  # noqa: E402

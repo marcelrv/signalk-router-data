@@ -20,6 +20,7 @@ DATUM_TAGS = {
     "chs_cd": "cd",
     "igld85": "igld85",
     "lwd": "lwd",
+    "bscd2000": "bscd2000",
 }
 
 # Catalog `vertical_datum` -> S-100 vertical datum name; None where the datum
@@ -33,11 +34,12 @@ DATUM_S100 = {
     "chs_cd": "Canadian chart datum (local)",
     "igld85": "International Great Lakes Datum 1985 (local)",
     "lwd": "Great Lakes Low Water Datum (local)",
+    "bscd2000": "balticSeaChartDatum2000",
 }
 
 # Catalog `datum_method`: how the file's level was put on its datum.
 DATUM_METHODS = ("raw", "model_mdt", "model_mean", "provider_field",
-                 "official_grid", "tide_model_grid")
+                 "official_grid", "tide_model_grid", "gauge_offsets")
 
 # Method -> datums it may be used with, and the reverse.
 METHODS_FOR_DATUM = {
@@ -48,11 +50,12 @@ METHODS_FOR_DATUM = {
     "chs_cd": ("official_grid",),
     "igld85": ("official_grid",),
     "lwd": ("provider_field", "official_grid"),
+    "bscd2000": ("gauge_offsets",),
 }
 
 # Datums a consumer may use as a depth reference (spec 9.3). Only a file on
 # one of these can carry `datum_validated: true`.
-CHART_DATUMS = ("lat", "mllw", "chs_cd", "lwd")
+CHART_DATUMS = ("lat", "mllw", "chs_cd", "lwd", "bscd2000")
 
 
 def wl_filename(rid: str, vertical_datum: str) -> str:

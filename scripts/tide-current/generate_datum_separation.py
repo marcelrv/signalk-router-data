@@ -5,9 +5,10 @@
 """
 Datum separation grids (`grib2-datum-separation`, catalog section 10): for each
 water-level region listed in SOURCES, one static GRIB2 message on the grid of
-the region's water-level file that turns its level into a level above LAT:
+the region's water-level file that turns its level into a level above LAT
+(or, for CMEMS BAL, above BSCD2000; target_of()):
 
-    level_lat = level_from + separation
+    level_to = level_from + separation
 
   - from `msl` (STOFS): separation = how far LAT lies below MSL, from the
     MSL-LAT surface (datums/msl-lat.gz, scripts/EOT20).
@@ -28,11 +29,18 @@ the region's water-level file that turns its level into a level above LAT:
     or Scheldt beyond the border), none in NO_SEPARATION (inner Ems/Dollard,
     Haringvliet/Hollandsch Diep),
     so coverage is judged against MIN_COVERAGE_CLIPPED there.
+  - from `model_native` (CMEMS BAL `sla`, above the model geoid) to
+    `bscd2000`: no surface, the separation is the per-gauge offset of sla
+    from BSCD2000 alone (bal_datum_offsets.py), spread by inverse distance
+    over all the gauges of the table (`gauge_offsets`). A region needs
+    MIN_OFFSET_GAUGES of them inside it. None in NO_SEPARATION (waters whose
+    charts are not known to be on BSCD2000), and none from a table older than
+    OFFSETS_MAX_AGE_DAYS.
 
 The grid is read from the region's published water-level file, so the two
 agree node for node. A grid is written only where both parts have a value at
 nearly every wet node of that file (MIN_COVERAGE). Each run writes
-`<rid>_sep_<from tag>_lat_<hash>.grb2` and `datum_separation.json`, the list of
+`<rid>_sep_<from tag>_<to tag>_<hash>.grb2` and `datum_separation.json`, the list of
 grids with their hashes. A copy of that list is committed beside this script:
 datum_separation.py builds the catalog source and the water-level files'
 `datum_conversions` from it. The same inputs give the same bytes, so a
@@ -58,6 +66,7 @@ import time
 import traceback
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 
 import eccodes
 import numpy as np
@@ -66,6 +75,7 @@ import xarray as xr
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "sources"))
 
+import cmems_bal  # noqa: E402
 import cmems_ibi  # noqa: E402
 import cmems_med  # noqa: E402
 import cmems_nws  # noqa: E402
@@ -82,7 +92,7 @@ from grib2_writer import (  # noqa: E402
 MANIFEST_NAME = "datum_separation.json"
 HASH_CHARS = 12
 DEFAULT_SURFACE = os.path.join(HERE, "..", "..", "datums", "msl-lat.gz")
-TO_DATUM = "lat"
+TO_DATUM = "lat"  # the target unless GAUGE_OFFSET_TARGETS names another
 DATUM_METHOD = "tide_model_grid"
 # Share of a water-level file's wet cells that must get a separation.
 MIN_COVERAGE = 0.98
@@ -94,7 +104,12 @@ MIN_COVERAGE_CLIPPED = 0.85
 # Water-level sources whose separation is an official surface plus a
 # per-gauge offset of the model level from that surface's height datum:
 # currents source id -> (surface layer in msl-lat.gz, offsets file beside this script).
-GAUGE_OFFSETS = {"rws_dcsm": ("netherlands", "dcsm_datum_offsets.json")}
+# Layer None: no surface, the offsets are the separation (BAL to BSCD2000).
+GAUGE_OFFSETS = {"rws_dcsm": ("netherlands", "dcsm_datum_offsets.json"),
+                 "cmems_bal": (None, "bal_datum_offsets.json")}
+# Target datum and datum_method of a GAUGE_OFFSETS source, where not
+# (TO_DATUM, "official_grid").
+GAUGE_OFFSET_TARGETS = {"cmems_bal": ("bscd2000", "gauge_offsets")}
 MIN_OFFSET_GAUGES = 3  # as validate_datum.MIN_GAUGES, which dcsm_datum_offsets.py also requires
 # Boxes left without a separation although NLLAT2018 covers them. Inner
 # Ems/Dollard (east of Delfzijl): DCSM-FM does not resolve it, its tide at
@@ -109,6 +124,45 @@ MIN_OFFSET_GAUGES = 3  # as validate_datum.MIN_GAUGES, which dcsm_datum_offsets.
 # the Delta. Edges are matched with a margin (NO_SEPARATION_EDGE_DEG). Other lakes (Grevelingen,
 # Volkerak, Veerse Meer, IJsselmeer) have no water level in the files.
 NO_SEPARATION_EDGE_DEG = 1e-6
+# BAL: waters whose charts are not known to be on BSCD2000, cut coarsely so
+# that a cut takes some BSCD2000 water rather than leave other water in.
+# Russia charts on the Baltic Height System 1977 (Kronstadt; the gauge there
+# reports BHS77), and the move to BSCD2000 of Lithuania's charts (the Baltic
+# states' old chart datum was the Kronstadt level) and of Germany's is not
+# confirmed (checked 2026-12-25). The maritime boundaries are not straight
+# lines, so each box reaches well past them into the neighbour's water. Norwegian water in bal_kattegat north of the Hvaler islands
+# keeps its value: its charts are on LAT, below BSCD2000 there, so a level
+# above BSCD2000 reads less water than one above LAT.
+_BAL_NO_SEPARATION = {
+    "bal_gulf_of_finland": [
+        {"name": "Russian waters east of Finland (Vyborg Bay)", "min_lat": 60.35, "max_lat": 90.0,
+         "min_lon": 27.75, "max_lon": 180.0},
+        {"name": "Russian waters of the mid and eastern gulf (Gogland, Neva Bay)", "min_lat": 59.75,
+         "max_lat": 60.35, "min_lon": 26.4, "max_lon": 180.0},
+        {"name": "Russian Narva Bay", "min_lat": -90.0, "max_lat": 59.75, "min_lon": 27.9, "max_lon": 180.0},
+        # The Estonia-Russia line comes down to about 59.64 N off Bolshoy Tyuters and Kurgalsky:
+        # cut the strip north of the Estonian coast's offing too.
+        {"name": "Russian waters off Bolshoy Tyuters and Kurgalsky", "min_lat": 59.6, "max_lat": 59.75,
+         "min_lon": 26.6, "max_lon": 180.0},
+    ],
+    "bal_poland_lithuania": [
+        {"name": "Kaliningrad and Lithuanian coast", "min_lat": -90.0, "max_lat": 90.0,
+         "min_lon": 19.6, "max_lon": 180.0},
+        {"name": "Russian part of the Gulf of Gdansk and its offing", "min_lat": 54.45, "max_lat": 90.0,
+         "min_lon": 18.9, "max_lon": 180.0},
+        {"name": "German Pomeranian Bay and Adlergrund", "min_lat": 54.15, "max_lat": 55.0,
+         "min_lon": -180.0, "max_lon": 14.6},
+        # German territorial sea off Usedom, next to the Swinoujscie approach (cuts that too)
+        {"name": "German waters north of Usedom", "min_lat": -90.0, "max_lat": 54.15,
+         "min_lon": -180.0, "max_lon": 14.35},
+    ],
+    "bal_hano_bornholm": [
+        {"name": "German Adlergrund", "min_lat": 54.15, "max_lat": 55.0, "min_lon": -180.0, "max_lon": 14.6},
+    ],
+    "bal_riga_estonia": [
+        {"name": "Lithuanian coast", "min_lat": -90.0, "max_lat": 56.15, "min_lon": -180.0, "max_lon": 180.0},
+    ],
+}
 NO_SEPARATION = {
     "dcsm_wadden": [{"name": "inner Ems/Dollard", "min_lon": 6.98, "max_lon": 90.0,
                      "min_lat": -90.0, "max_lat": 53.40}],
@@ -116,7 +170,17 @@ NO_SEPARATION = {
                     "min_lon": 4.035, "max_lon": 4.068},
                    {"name": "Haringvliet", "min_lat": 51.69, "max_lat": 51.845, "min_lon": 4.05, "max_lon": 4.34},
                    {"name": "Hollandsch Diep", "min_lat": 51.69, "max_lat": 51.82, "min_lon": 4.34, "max_lon": 4.43}],
+    **_BAL_NO_SEPARATION,
 }
+# A gauge-offset table holds this long after its window's end, then the
+# region fails until it is refitted. BAL: post-glacial land uplift lowers the
+# sea against BSCD2000 (fixed to the land at epoch 2000) by up to ~7 mm a
+# year in the Bothnian Bay, which the model level does not have, so an old
+# offset drifts towards too much water. From the middle of the window to 18
+# months after its end that is up to ~1.5 cm, all of it in the lowest month
+# of the year, well within validate_datum.BIAS_MAX (in other months the
+# lowest-month offsets leave a further 2-6 cm). Refit yearly.
+OFFSETS_MAX_AGE_DAYS = {"cmems_bal": 548}
 # Inverse distance: the IDW_K nearest gauges, weight 1 / max(d, IDW_FLOOR_M)^2
 # (as the DCSM height grids, scripts/DCSM-FM/dcsm_heights.py).
 IDW_K = 4
@@ -212,6 +276,16 @@ CMEMS_MEAN = {
         ],
     },
 }
+# CMEMS water levels whose separation is a gauge-offset surface alone
+# (GAUGE_OFFSETS, no MDT or mean): the pin only binds the offsets to the model
+# version they were fitted on, so check_versions() stops a run once CMEMS
+# publishes a newer version of the water-level dataset. `variable` is the
+# water level in the dataset (validate_datum.Cmems reads it).
+CMEMS_WL = {
+    "cmems_bal": {"bucket": "mdl-native-11", "product": "BALTICSEA_ANALYSISFORECAST_PHY_003_006",
+                  "version": "202611", "variable": cmems_bal.WL_VARIABLE,
+                  "water_level": cmems_bal.DATASET_ID},
+}
 # Regions of a source that get a grid when not all of them do: those whose
 # grid passed the gauge check (#52). The others have no gauge on a known chart
 # datum (#85). Sources not listed here get a grid for every region.
@@ -220,9 +294,14 @@ ONLY_REGIONS = {
 }
 
 
+def cmems_pins():
+    """Every CMEMS pin: source id -> product, water-level dataset and version."""
+    return {**CMEMS_MDT, **CMEMS_MEAN, **CMEMS_WL}
+
+
 def cmems_pin(source_id):
     """The CMEMS pin of a source: product, water-level dataset and version."""
-    return CMEMS_MDT.get(source_id) or CMEMS_MEAN[source_id]
+    return cmems_pins()[source_id]
 
 
 def mean_url(m, name):
@@ -248,6 +327,7 @@ def mdt_url(m):
 # in its model's static files; None: its water level is already about mean
 # sea level, or the source takes a model mean from CMEMS_MEAN).
 SOURCES = [
+    (cmems_bal, "cmems_bal", None),  # gauge offsets to BSCD2000, GAUGE_OFFSETS
     (cmems_ibi, "cmems_ibi", mdt_url(CMEMS_MDT["cmems_ibi"])),
     (cmems_med, "cmems_med", None),  # model mean, CMEMS_MEAN
     (cmems_nws, "cmems_nws", mdt_url(CMEMS_MDT["cmems_nws"])),
@@ -267,10 +347,11 @@ def version_problems(m, prefixes):
         if version.isdigit():
             versions.setdefault(dataset, []).append(version)
     problems = []
-    pinned = m.get("static") or m["dataset"]  # the MDT's static dataset, or the mean's
-    newest_pinned = max(versions.get(pinned, []), default=None)
-    if newest_pinned != m["version"]:
-        problems.append(f"{pinned}: pinned {m['version']}, newest {newest_pinned}")
+    pinned = m.get("static") or m.get("dataset")  # the MDT's static dataset, the mean's, or none
+    if pinned:
+        newest_pinned = max(versions.get(pinned, []), default=None)
+        if newest_pinned != m["version"]:
+            problems.append(f"{pinned}: pinned {m['version']}, newest {newest_pinned}")
     newest_wl = max(versions.get(m["water_level"], []), default=None)
     if newest_wl != m["version"]:
         problems.append(f"{m['water_level']}: newest {newest_wl}, pinned to {m['version']}")
@@ -281,7 +362,7 @@ def check_versions(source_ids=None):
     """Problems of the CMEMS MDT and model-mean pins of `source_ids` (default: all) against the
     datasets CMEMS lists now."""
     problems = []
-    for source_id, m in {**CMEMS_MDT, **CMEMS_MEAN}.items():
+    for source_id, m in cmems_pins().items():
         if source_ids is not None and source_id not in source_ids:
             continue
         url = f"{_CMEMS_BUCKETS}/{m['bucket']}/?prefix=native/{m['product']}/&delimiter=/"
@@ -293,10 +374,15 @@ def check_versions(source_ids=None):
     return problems
 
 
-def sep_filename(rid, from_datum, sha256):
+def target_of(source_id):
+    """(to_datum, datum_method) of a source's gauge-offset grids."""
+    return GAUGE_OFFSET_TARGETS.get(source_id, (TO_DATUM, "official_grid"))
+
+
+def sep_filename(rid, from_datum, sha256, to_datum=TO_DATUM):
     """The grid's file name carries its hash, so a rebuilt grid is a new file and
     an index that lists the old one can still download what it lists."""
-    return f"{rid}_sep_{DATUM_TAGS[from_datum]}_{DATUM_TAGS[TO_DATUM]}_{sha256[:HASH_CHARS]}.grb2"
+    return f"{rid}_sep_{DATUM_TAGS[from_datum]}_{DATUM_TAGS[to_datum]}_{sha256[:HASH_CHARS]}.grb2"
 
 
 def download(url, path, attempts=3, wait_s=10):
@@ -448,6 +534,28 @@ def offsets_table(source_id):
         return layer, path, json.load(f)
 
 
+def outside_no_separation(rid, lats, lons):
+    """True at the nodes outside the region's NO_SEPARATION boxes."""
+    keep = np.ones(np.shape(lats), bool)
+    e = NO_SEPARATION_EDGE_DEG  # edges inclusive, with a margin: eccodes gives 4.05 as 4.04999999995
+    for b in NO_SEPARATION.get(rid, []):
+        keep &= ~((lats >= b["min_lat"] - e) & (lats <= b["max_lat"] + e)
+                  & (lons >= b["min_lon"] - e) & (lons <= b["max_lon"] + e))
+    return keep
+
+
+def table_too_old(source_id, table, now=None):
+    """Why a source's gauge-offset table is too old to build from, else None."""
+    limit = OFFSETS_MAX_AGE_DAYS.get(source_id)
+    if limit is None:
+        return None
+    end = datetime.fromisoformat(table["window"]["end"])
+    age = ((now or datetime.now(timezone.utc)) - end).days
+    if age > limit:
+        return f"offsets window ended {end:%Y-%m-%d}, {age} days ago (limit {limit}): refit them"
+    return None
+
+
 def gauge_offset_grid(lats, lons, surface, layer, table, rid):
     """Separation = surface layer (where it is the first with a value) plus the
     region's gauge offsets spread by inverse distance; NaN elsewhere."""
@@ -456,17 +564,29 @@ def gauge_offset_grid(lats, lons, surface, layer, table, rid):
         raise ValueError(f"{rid}: {len(gauges)} gauge offsets, need at least {MIN_OFFSET_GAUGES}")
     sep = np.full(lats.shape, np.nan)
     inside = msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel()).reshape(lats.shape) == layer
-    for b in NO_SEPARATION.get(rid, []):
-        # edges inclusive, with a margin: eccodes gives a node meant at 4.05 as 4.04999999995
-        e = NO_SEPARATION_EDGE_DEG
-        inside &= ~((lats >= b["min_lat"] - e) & (lats <= b["max_lat"] + e)
-                    & (lons >= b["min_lon"] - e) & (lons <= b["max_lon"] + e))
+    inside &= outside_no_separation(rid, lats, lons)
     base = msl_lat_surface.separation(surface, lats[inside], lons[inside])
     lat0 = float(np.mean([g["lat"] for g in gauges]))
     gx, gy = local_xy([g["lat"] for g in gauges], [g["lon"] for g in gauges], lat0)
     qx, qy = local_xy(lats[inside], lons[inside], lat0)
     sep[inside] = base + idw(gx, gy, [g["offset_m"] for g in gauges], qx, qy)
     return sep
+
+
+def gauge_only_grid(lats, lons, table, rid):
+    """Separation = the table's gauge offsets (all of them, on one projection
+    for the whole table, so regions that overlap agree node for node) spread by inverse distance at every node
+    outside the region's NO_SEPARATION boxes, NaN inside them; the region
+    needs MIN_OFFSET_GAUGES gauges of its own in the table."""
+    gauges = table["gauges"]
+    own = sum(1 for g in gauges if rid in g.get("regions", []))
+    if own < MIN_OFFSET_GAUGES:
+        raise ValueError(f"{rid}: {own} gauge offsets in the region, need at least {MIN_OFFSET_GAUGES}")
+    lat0 = float(np.mean([g["lat"] for g in gauges]))  # the table's, not the region's
+    gx, gy = local_xy([g["lat"] for g in gauges], [g["lon"] for g in gauges], lat0)
+    qx, qy = local_xy(lats, lons, lat0)
+    sep = idw(gx, gy, [g["offset_m"] for g in gauges], qx, qy).reshape(lats.shape)
+    return np.where(outside_no_separation(rid, lats, lons), sep, np.nan)
 
 
 def write_grid(path, grid, sep):
@@ -530,14 +650,25 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
         mdt = mdt_at(mdt_cache[mdt_url], lats, lons)
 
     min_coverage = MIN_COVERAGE
+    to_datum = TO_DATUM
     if source_id in GAUGE_OFFSETS:
         layer, table_path, table = offsets_table(source_id)
-        sep = gauge_offset_grid(lats, lons, surface, layer, table, rid)
+        to_datum, method = target_of(source_id)
+        old = table_too_old(source_id, table)
+        if old:
+            raise ValueError(old)
+        if layer is None:
+            sep = gauge_only_grid(lats, lons, table, rid)
+            wet = wet & outside_no_separation(rid, lats, lons)  # coverage of the water it is meant for
+        else:
+            sep = gauge_offset_grid(lats, lons, surface, layer, table, rid)
+            min_coverage = MIN_COVERAGE_CLIPPED
         with open(table_path, "rb") as f:
             table_sha = hashlib.sha256(f.read()).hexdigest()
-        extra = {"datum_method": "official_grid", "mdt": None,
+        extra = {"datum_method": method, "mdt": None,
                  "gauge_offsets": {"file": os.path.basename(table_path), "sha256": table_sha}}
-        min_coverage = MIN_COVERAGE_CLIPPED
+        if source_id in OFFSETS_MAX_AGE_DAYS:  # the catalog's validated status lapses with the table
+            extra["gauge_offsets"]["window_end"] = table["window"]["end"]
     else:
         sep = separation_grid(lats, lons, surface, mdt)
     covered = int((np.isfinite(sep) & wet).sum())
@@ -550,7 +681,7 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
     valid = write_grid(tmp, grid, sep)
     with open(tmp, "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
-    name = sep_filename(rid, datum, sha)
+    name = sep_filename(rid, datum, sha, to_datum)
     path = os.path.join(out_dir, name)
     shutil.move(tmp, path)
     print(f"  {rid}: {name}, {covered}/{n_wet} wet cells, separation "
@@ -564,7 +695,7 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
         "sha256": sha,
         "size_bytes": os.path.getsize(path),
         "from_datum": datum,
-        "to_datum": TO_DATUM,
+        "to_datum": to_datum,
         **extra,
     }
 
@@ -605,13 +736,14 @@ def main():
     only = set(args.regions.split(",")) if args.regions else None
 
     todo = list(regions_to_do(only))
-    problems = check_versions({source_id for _, source_id, mdt_url, _, _ in todo
-                               if mdt_url or source_id in CMEMS_MEAN})
+    problems = check_versions({source_id for _, source_id, _, _, _ in todo
+                               if source_id in cmems_pins()})
     for p in problems:
         print(f"  {p}", file=sys.stderr)
     if problems:
-        print("A CMEMS dataset has a newer version than its pinned MDT or model mean: check it "
-              "and update CMEMS_MDT or CMEMS_MEAN (version and months).", file=sys.stderr)
+        print("A CMEMS dataset has a newer version than its pinned MDT, model mean or gauge "
+              "offsets: check it and update CMEMS_MDT, CMEMS_MEAN (version and months) or "
+              "CMEMS_WL (version, and refit the offsets).", file=sys.stderr)
         sys.exit(4)
 
     header, surface = msl_lat_surface.read(args.surface)
@@ -628,7 +760,6 @@ def main():
                 failed.append(rid)
 
     manifest = {
-        "to_datum": TO_DATUM,
         "surface_attribution": header["attribution"],
         "grids": sorted(entries, key=lambda g: g["region_id"]),
     }

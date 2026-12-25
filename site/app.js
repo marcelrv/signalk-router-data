@@ -28,6 +28,7 @@ const DATUM_LABELS = {
   chs_cd: 'CHS chart datum',
   igld85: 'IGLD 1985',
   lwd: 'Great Lakes low water datum (LWD)',
+  bscd2000: 'Baltic Sea Chart Datum 2000 (BSCD2000)',
 };
 const DATUM_METHOD_LABELS = {
   raw: 'raw model output, unchanged',
@@ -36,9 +37,10 @@ const DATUM_METHOD_LABELS = {
   provider_field: 'converted by the data provider',
   official_grid: 'official separation grid applied',
   tide_model_grid: 'tide-model separation grid applied',
+  gauge_offsets: 'offset from the datum measured at tide gauges',
 };
 // Datums a chart depth may be referenced to; anything else is display only
-const CHART_DATUMS = new Set(['lat', 'mllw', 'chs_cd', 'lwd']);
+const CHART_DATUMS = new Set(['lat', 'mllw', 'chs_cd', 'lwd', 'bscd2000']);
 
 const BASEMAP = {
   url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

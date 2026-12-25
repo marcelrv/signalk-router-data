@@ -6,10 +6,12 @@
 Draft gauges.json for validate_datum.py: the tide gauges inside each region
 of datum_separation.json, with their datum.
 
-  - CMEMS In Situ TAC (IBI, MED, NWS): tide gauges (`/TG/`) with SLEV in the
-    month given, inside the region's bounds. Each one's datum is read from
+  - CMEMS In Situ TAC (BAL, IBI, MED, NWS): tide gauges (`/TG/`) with SLEV in
+    the month given, inside the region's bounds. Each one's datum is read from
     one of its files (`SLEV.sea_level_datum`); a gauge on a datum that is not
-    a chart datum gets use = false until its offset is known.
+    the chart datum of the region's grid (LAT regions: the national chart
+    datums; BSCD2000 regions: BSCD2000 in any realisation) gets use = false
+    until its offset is known.
   - Shom REFMAR (New Caledonia): stations inside the bounds; state OLD
     (stopped) gets use = false. Heights are above the hydrographic zero.
 
@@ -35,7 +37,8 @@ import gauge_obs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Region source -> where its gauges come from.
-INSITU_FOR = {"cmems_ibi": ("IBI", "NWS"), "cmems_med": ("MED",), "cmems_nws": ("NWS", "IBI")}
+INSITU_FOR = {"cmems_bal": ("BAL",), "cmems_ibi": ("IBI", "NWS"), "cmems_med": ("MED",),
+              "cmems_nws": ("NWS", "IBI")}
 SHOM_FOR = {"noaa_stofs"}  # Shom gauges elsewhere (BayonneBoucau, the MED RONIM ports) are added by hand and kept
 # Fields set by hand that a rerun keeps; the optional ones are dropped when
 # the existing entry has none.
@@ -53,6 +56,13 @@ def keep_hand_edits(g, prev):
         elif k in OPTIONAL_HAND_KEYS:
             g.pop(k, None)
     return g
+
+
+def on_chart_datum(datum, to_datum):
+    """True when an In Situ gauge's datum is the chart datum of a grid to `to_datum`."""
+    if to_datum == "bscd2000":
+        return gauge_obs.is_bscd2000(datum)
+    return datum.strip().lower() in gauge_obs.CHART_DATUM_NAMES
 
 
 def inside(b, lat, lon):
@@ -106,10 +116,11 @@ def main():
                 if not inside(b, lat, lon):
                     continue
                 if platform not in datum_of:
-                    data = gauge_obs._cached(f"{gauge_obs.INSITU_BASE}/{f}", a.cache, f"insitu/{os.path.basename(f)}")
+                    data = gauge_obs._cached(f"{gauge_obs.insitu_base(product)}/{f}", a.cache,
+                                             f"insitu/{product}/{os.path.basename(f)}")
                     datum_of[platform] = gauge_obs.read_insitu_file(data)[2]
                 datum = datum_of[platform] or "unknown"
-                cd = datum.strip().lower() in gauge_obs.CHART_DATUM_NAMES
+                cd = on_chart_datum(datum, grid.get("to_datum", "lat"))
                 gauges.append({
                     "id": platform.split("_TG_")[-1], "source": "cmems_insitu", "product": product,
                     "platform": platform, "lat": round(lat, 5), "lon": round(lon, 5),

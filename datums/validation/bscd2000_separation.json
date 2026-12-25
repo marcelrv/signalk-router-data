@@ -1,0 +1,3455 @@
+{
+ "start": "2026-11-24T00:00:00+00:00",
+ "end": "2026-12-24T00:00:00+00:00",
+ "regions": {
+  "bal_bothnian_bay": {
+   "verdict": "pass",
+   "sha256": "b1bc1b2df22357b79c05b074656273f5764bc57b03b27b2ffe97a476c12fe3a4",
+   "gauges": [
+    {
+     "id": "Raahe",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.029,
+     "median_m": -0.032,
+     "rmse_m": 0.054,
+     "drmse_m": 0.045,
+     "amp_ratio": 1.076,
+     "lag_min": -40,
+     "p95_m": 0.044,
+     "p95_calm_m": 0.044,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.89,
+     "cell": [
+      64.65811,
+      24.40249
+     ],
+     "separation_m": -0.032,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Furuogrund",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.025,
+     "median_m": -0.026,
+     "rmse_m": 0.046,
+     "drmse_m": 0.038,
+     "amp_ratio": 1.064,
+     "lag_min": -40,
+     "p95_m": 0.033,
+     "p95_calm_m": 0.033,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.87,
+     "cell": [
+      64.9081,
+      21.23586
+     ],
+     "separation_m": -0.072,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Oulu",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.033,
+     "median_m": -0.038,
+     "rmse_m": 0.075,
+     "drmse_m": 0.068,
+     "amp_ratio": 1.132,
+     "lag_min": -80,
+     "p95_m": 0.087,
+     "p95_calm_m": 0.087,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.75,
+     "cell": [
+      65.04144,
+      25.40248
+     ],
+     "separation_m": -0.033,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Stromoren",
+     "source": "cmems_insitu",
+     "n": 479,
+     "coverage": 0.665,
+     "surface": "gauge offsets",
+     "bias_m": -0.014,
+     "median_m": -0.013,
+     "rmse_m": 0.04,
+     "drmse_m": 0.038,
+     "amp_ratio": 0.983,
+     "lag_min": -30,
+     "p95_m": 0.044,
+     "p95_calm_m": 0.044,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.48,
+     "cell": [
+      65.54143,
+      22.26362
+     ],
+     "separation_m": -0.035,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Kemi",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.029,
+     "median_m": -0.024,
+     "rmse_m": 0.064,
+     "drmse_m": 0.057,
+     "amp_ratio": 1.12,
+     "lag_min": -40,
+     "p95_m": 0.058,
+     "p95_calm_m": 0.058,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.22,
+     "cell": [
+      65.67476,
+      24.5136
+     ],
+     "separation_m": -0.04,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "KalixStoron",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.029,
+     "median_m": -0.025,
+     "rmse_m": 0.054,
+     "drmse_m": 0.046,
+     "amp_ratio": 1.071,
+     "lag_min": -40,
+     "p95_m": 0.04,
+     "p95_calm_m": 0.04,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.62,
+     "cell": [
+      65.69142,
+      23.09695
+     ],
+     "separation_m": -0.031,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "KalixKarlsborg",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.017,
+     "median_m": -0.014,
+     "rmse_m": 0.052,
+     "drmse_m": 0.049,
+     "amp_ratio": 1.078,
+     "lag_min": -40,
+     "p95_m": 0.058,
+     "p95_calm_m": 0.058,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.65,
+     "cell": [
+      65.77476,
+      23.29139
+     ],
+     "separation_m": -0.038,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_bothnian_sea": {
+   "verdict": "pass",
+   "sha256": "d3614f4fcde64f7286f89197e492fe59a4dcad4beebf390cf92d21d3b408dead",
+   "gauges": [
+    {
+     "id": "GavleHamn",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.034,
+     "median_m": -0.035,
+     "rmse_m": 0.042,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.984,
+     "lag_min": -10,
+     "p95_m": 0.008,
+     "p95_calm_m": 0.008,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.63,
+     "cell": [
+      60.69151,
+      17.2359
+     ],
+     "separation_m": 0.009,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Bonan",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.027,
+     "rmse_m": 0.036,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.969,
+     "lag_min": -20,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.82,
+     "cell": [
+      60.72484,
+      17.31923
+     ],
+     "separation_m": 0.009,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Rauma",
+     "source": "cmems_insitu",
+     "n": 715,
+     "coverage": 0.993,
+     "surface": "gauge offsets",
+     "bias_m": -0.021,
+     "median_m": -0.022,
+     "rmse_m": 0.04,
+     "drmse_m": 0.035,
+     "amp_ratio": 1.114,
+     "lag_min": -30,
+     "p95_m": 0.04,
+     "p95_calm_m": 0.04,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.92,
+     "cell": [
+      61.1415,
+      21.4303
+     ],
+     "separation_m": 0.068,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "LjusneLotsstation",
+     "source": "cmems_insitu",
+     "n": 715,
+     "coverage": 0.993,
+     "surface": "gauge offsets",
+     "bias_m": -0.024,
+     "median_m": -0.025,
+     "rmse_m": 0.033,
+     "drmse_m": 0.023,
+     "amp_ratio": 0.998,
+     "lag_min": -30,
+     "p95_m": 0.012,
+     "p95_calm_m": 0.012,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.43,
+     "cell": [
+      61.20816,
+      17.15256
+     ],
+     "separation_m": -0.001,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Pori",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.025,
+     "median_m": -0.024,
+     "rmse_m": 0.035,
+     "drmse_m": 0.025,
+     "amp_ratio": 1.029,
+     "lag_min": -30,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.43,
+     "cell": [
+      61.59149,
+      21.45807
+     ],
+     "separation_m": 0.061,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Kaskinen",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.019,
+     "median_m": -0.019,
+     "rmse_m": 0.033,
+     "drmse_m": 0.027,
+     "amp_ratio": 1.046,
+     "lag_min": -30,
+     "p95_m": 0.025,
+     "p95_calm_m": 0.025,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.45,
+     "cell": [
+      62.34148,
+      21.20808
+     ],
+     "separation_m": 0.04,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Spikarna",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.026,
+     "rmse_m": 0.036,
+     "drmse_m": 0.024,
+     "amp_ratio": 1.005,
+     "lag_min": -30,
+     "p95_m": 0.01,
+     "p95_calm_m": 0.01,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.78,
+     "cell": [
+      62.35815,
+      17.54145
+     ],
+     "separation_m": -0.036,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_gulf_of_finland": {
+   "verdict": "pass",
+   "sha256": "dd540296d56f000c9ed1655dd36c063cc6358ce67f9c2f754e6725f67ca7cff4",
+   "gauges": [
+    {
+     "id": "Dirhami",
+     "source": "cmems_insitu",
+     "n": 659,
+     "coverage": 0.915,
+     "surface": "gauge offsets",
+     "bias_m": 0.006,
+     "median_m": 0.005,
+     "rmse_m": 0.032,
+     "drmse_m": 0.032,
+     "amp_ratio": 0.998,
+     "lag_min": -30,
+     "p95_m": 0.057,
+     "p95_calm_m": 0.057,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.91,
+     "cell": [
+      59.20819,
+      23.48583
+     ],
+     "separation_m": 0.147,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Paldiski",
+     "source": "cmems_insitu",
+     "n": 658,
+     "coverage": 0.914,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.025,
+     "rmse_m": 0.039,
+     "drmse_m": 0.029,
+     "amp_ratio": 1.019,
+     "lag_min": -30,
+     "p95_m": 0.019,
+     "p95_calm_m": 0.019,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.26,
+     "cell": [
+      59.32486,
+      24.06916
+     ],
+     "separation_m": 0.132,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Paldiski2",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.04,
+     "median_m": -0.04,
+     "rmse_m": 0.049,
+     "drmse_m": 0.029,
+     "amp_ratio": 1.023,
+     "lag_min": -30,
+     "p95_m": 0.006,
+     "p95_calm_m": 0.006,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.99,
+     "cell": [
+      59.34153,
+      24.04138
+     ],
+     "separation_m": 0.132,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Tallinn",
+     "source": "cmems_insitu",
+     "n": 680,
+     "coverage": 0.944,
+     "surface": "gauge offsets",
+     "bias_m": -0.041,
+     "median_m": -0.041,
+     "rmse_m": 0.053,
+     "drmse_m": 0.033,
+     "amp_ratio": 1.029,
+     "lag_min": -30,
+     "p95_m": 0.013,
+     "p95_calm_m": 0.013,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.53,
+     "cell": [
+      59.45819,
+      24.7636
+     ],
+     "separation_m": 0.136,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Muuga",
+     "source": "cmems_insitu",
+     "n": 668,
+     "coverage": 0.928,
+     "surface": "gauge offsets",
+     "bias_m": -0.045,
+     "median_m": -0.046,
+     "rmse_m": 0.057,
+     "drmse_m": 0.036,
+     "amp_ratio": 0.976,
+     "lag_min": -20,
+     "p95_m": 0.01,
+     "p95_calm_m": 0.01,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.93,
+     "cell": [
+      59.45819,
+      24.7636
+     ],
+     "separation_m": 0.136,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Miinisadam",
+     "source": "cmems_insitu",
+     "n": 695,
+     "coverage": 0.965,
+     "surface": "gauge offsets",
+     "bias_m": -0.032,
+     "median_m": -0.033,
+     "rmse_m": 0.047,
+     "drmse_m": 0.034,
+     "amp_ratio": 1.011,
+     "lag_min": -30,
+     "p95_m": 0.023,
+     "p95_calm_m": 0.023,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.85,
+     "cell": [
+      59.45819,
+      24.73582
+     ],
+     "separation_m": 0.14,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "NarvaJoesuu",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "NarvaJoesuu2",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Pirita",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.039,
+     "median_m": -0.039,
+     "rmse_m": 0.051,
+     "drmse_m": 0.034,
+     "amp_ratio": 1.027,
+     "lag_min": -30,
+     "p95_m": 0.014,
+     "p95_calm_m": 0.014,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.67,
+     "cell": [
+      59.47486,
+      24.81915
+     ],
+     "separation_m": 0.141,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Kunda",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.093,
+     "median_m": -0.097,
+     "rmse_m": 0.104,
+     "drmse_m": 0.047,
+     "amp_ratio": 1.04,
+     "lag_min": -40,
+     "p95_m": -0.011,
+     "p95_calm_m": -0.011,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.22,
+     "cell": [
+      59.52486,
+      26.54136
+     ],
+     "separation_m": 0.168,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Leppneeme",
+     "source": "cmems_insitu",
+     "n": 651,
+     "coverage": 0.904,
+     "surface": "gauge offsets",
+     "bias_m": -0.025,
+     "median_m": -0.025,
+     "rmse_m": 0.043,
+     "drmse_m": 0.035,
+     "amp_ratio": 0.992,
+     "lag_min": -40,
+     "p95_m": 0.035,
+     "p95_calm_m": 0.035,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.74,
+     "cell": [
+      59.55819,
+      24.87471
+     ],
+     "separation_m": 0.158,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Eisma",
+     "source": "cmems_insitu",
+     "n": 496,
+     "coverage": 0.689,
+     "surface": "gauge offsets",
+     "bias_m": -0.075,
+     "median_m": -0.079,
+     "rmse_m": 0.086,
+     "drmse_m": 0.041,
+     "amp_ratio": 0.998,
+     "lag_min": -30,
+     "p95_m": -0.004,
+     "p95_calm_m": -0.004,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.08,
+     "cell": [
+      59.57486,
+      26.29136
+     ],
+     "separation_m": 0.143,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Loksa",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.051,
+     "median_m": -0.051,
+     "rmse_m": 0.062,
+     "drmse_m": 0.036,
+     "amp_ratio": 1.018,
+     "lag_min": -10,
+     "p95_m": 0.007,
+     "p95_calm_m": 0.007,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.38,
+     "cell": [
+      59.59152,
+      25.68026
+     ],
+     "separation_m": 0.146,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Kelnase",
+     "source": "cmems_insitu",
+     "n": 667,
+     "coverage": 0.926,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.031,
+     "rmse_m": 0.047,
+     "drmse_m": 0.035,
+     "amp_ratio": 0.984,
+     "lag_min": -40,
+     "p95_m": 0.028,
+     "p95_calm_m": 0.028,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.4,
+     "cell": [
+      59.64152,
+      25.0136
+     ],
+     "separation_m": 0.143,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Tallinnamadal",
+     "source": "cmems_insitu",
+     "n": 667,
+     "coverage": 0.926,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.032,
+     "rmse_m": 0.063,
+     "drmse_m": 0.058,
+     "amp_ratio": 0.977,
+     "lag_min": -90,
+     "p95_m": 0.076,
+     "p95_calm_m": 0.076,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.48,
+     "cell": [
+      59.70819,
+      24.73582
+     ],
+     "separation_m": 0.134,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Hanko",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.028,
+     "rmse_m": 0.038,
+     "drmse_m": 0.027,
+     "amp_ratio": 0.949,
+     "lag_min": -30,
+     "p95_m": 0.022,
+     "p95_calm_m": 0.022,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.56,
+     "cell": [
+      59.82485,
+      22.98584
+     ],
+     "separation_m": 0.138,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Kronstadt",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'BHS77' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Helsinki",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.024,
+     "median_m": -0.026,
+     "rmse_m": 0.042,
+     "drmse_m": 0.035,
+     "amp_ratio": 0.967,
+     "lag_min": -40,
+     "p95_m": 0.034,
+     "p95_calm_m": 0.034,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.35,
+     "cell": [
+      60.14151,
+      24.95804
+     ],
+     "separation_m": 0.14,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Porvoo",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.028,
+     "rmse_m": 0.047,
+     "drmse_m": 0.039,
+     "amp_ratio": 0.995,
+     "lag_min": -40,
+     "p95_m": 0.04,
+     "p95_calm_m": 0.04,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.27,
+     "cell": [
+      60.20818,
+      25.6247
+     ],
+     "separation_m": 0.14,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Hamina",
+     "source": "cmems_insitu",
+     "n": 713,
+     "coverage": 0.99,
+     "surface": "gauge offsets",
+     "bias_m": -0.04,
+     "median_m": -0.043,
+     "rmse_m": 0.065,
+     "drmse_m": 0.051,
+     "amp_ratio": 1.061,
+     "lag_min": -30,
+     "p95_m": 0.045,
+     "p95_calm_m": 0.045,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.52,
+     "cell": [
+      60.55817,
+      27.18024
+     ],
+     "separation_m": 0.125,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    }
+   ]
+  },
+  "bal_hano_bornholm": {
+   "verdict": "pass",
+   "sha256": "c8f963d0ba09894a55c1f233e585de2edbf9d69b21ab058285c83ec80b85b90d",
+   "gauges": [
+    {
+     "id": "Ronne",
+     "source": "cmems_insitu",
+     "n": 246,
+     "coverage": 0.342,
+     "surface": "gauge offsets",
+     "bias_m": -0.024,
+     "median_m": -0.024,
+     "rmse_m": 0.037,
+     "drmse_m": 0.029,
+     "amp_ratio": 0.926,
+     "lag_min": -10,
+     "p95_m": 0.026,
+     "p95_calm_m": 0.026,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 34% < 60%"
+     ],
+     "km": 0.61,
+     "cell": [
+      55.09159,
+      14.68036
+     ],
+     "separation_m": 0.264,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Tejn",
+     "source": "cmems_insitu",
+     "n": 245,
+     "coverage": 0.34,
+     "surface": "gauge offsets",
+     "bias_m": -0.005,
+     "median_m": -0.006,
+     "rmse_m": 0.028,
+     "drmse_m": 0.027,
+     "amp_ratio": 0.93,
+     "lag_min": -30,
+     "p95_m": 0.041,
+     "p95_calm_m": 0.041,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 34% < 60%"
+     ],
+     "km": 1.27,
+     "cell": [
+      55.25826,
+      14.84703
+     ],
+     "separation_m": 0.249,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Kungsholmsfort",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.019,
+     "median_m": -0.017,
+     "rmse_m": 0.037,
+     "drmse_m": 0.031,
+     "amp_ratio": 0.879,
+     "lag_min": -20,
+     "p95_m": 0.027,
+     "p95_calm_m": 0.027,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.29,
+     "cell": [
+      56.10825,
+      15.56925
+     ],
+     "separation_m": 0.226,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Karlshamn",
+     "source": "cmems_insitu",
+     "n": 717,
+     "coverage": 0.996,
+     "surface": "gauge offsets",
+     "bias_m": -0.022,
+     "median_m": -0.021,
+     "rmse_m": 0.041,
+     "drmse_m": 0.035,
+     "amp_ratio": 0.884,
+     "lag_min": -20,
+     "p95_m": 0.033,
+     "p95_calm_m": 0.033,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.41,
+     "cell": [
+      56.14158,
+      14.81925
+     ],
+     "separation_m": 0.221,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Verko",
+     "source": "cmems_insitu",
+     "n": 711,
+     "coverage": 0.988,
+     "surface": "gauge offsets",
+     "bias_m": -0.022,
+     "median_m": -0.019,
+     "rmse_m": 0.042,
+     "drmse_m": 0.036,
+     "amp_ratio": 0.857,
+     "lag_min": -20,
+     "p95_m": 0.031,
+     "p95_calm_m": 0.031,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.95,
+     "cell": [
+      56.17491,
+      15.6248
+     ],
+     "separation_m": 0.226,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_high_coast_kvarken": {
+   "verdict": "pass",
+   "sha256": "5386350ee31c952d8a701949a75f795b62a7483755298768cadb278605232d23",
+   "gauges": [
+    {
+     "id": "Lunde",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Vaasa",
+     "source": "cmems_insitu",
+     "n": 714,
+     "coverage": 0.992,
+     "surface": "gauge offsets",
+     "bias_m": -0.023,
+     "median_m": -0.025,
+     "rmse_m": 0.047,
+     "drmse_m": 0.041,
+     "amp_ratio": 1.125,
+     "lag_min": -30,
+     "p95_m": 0.047,
+     "p95_calm_m": 0.047,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.75,
+     "cell": [
+      63.0748,
+      21.56919
+     ],
+     "separation_m": -0.016,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Skagsudde2",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.017,
+     "median_m": -0.017,
+     "rmse_m": 0.03,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.997,
+     "lag_min": -40,
+     "p95_m": 0.019,
+     "p95_calm_m": 0.019,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.32,
+     "cell": [
+      63.19146,
+      19.04143
+     ],
+     "separation_m": -0.054,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Holmsund",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.02,
+     "median_m": -0.02,
+     "rmse_m": 0.035,
+     "drmse_m": 0.029,
+     "amp_ratio": 1.032,
+     "lag_min": -80,
+     "p95_m": 0.023,
+     "p95_calm_m": 0.023,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.6,
+     "cell": [
+      63.70812,
+      20.34698
+     ],
+     "separation_m": -0.05,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Pietarsaari",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.025,
+     "median_m": -0.026,
+     "rmse_m": 0.047,
+     "drmse_m": 0.04,
+     "amp_ratio": 1.058,
+     "lag_min": -80,
+     "p95_m": 0.041,
+     "p95_calm_m": 0.041,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.46,
+     "cell": [
+      63.70812,
+      22.68028
+     ],
+     "separation_m": -0.02,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Ratan",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.024,
+     "median_m": -0.023,
+     "rmse_m": 0.041,
+     "drmse_m": 0.033,
+     "amp_ratio": 1.028,
+     "lag_min": -50,
+     "p95_m": 0.026,
+     "p95_calm_m": 0.026,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.31,
+     "cell": [
+      63.97478,
+      20.90252
+     ],
+     "separation_m": -0.048,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_kalmar_gotland": {
+   "verdict": "pass",
+   "sha256": "00b29c4268c52d5e480da04982e808fee77b82b249f8c2065c82870f181b90d7",
+   "gauges": [
+    {
+     "id": "Oskarshamn",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.019,
+     "median_m": -0.017,
+     "rmse_m": 0.035,
+     "drmse_m": 0.03,
+     "amp_ratio": 0.872,
+     "lag_min": -30,
+     "p95_m": 0.028,
+     "p95_calm_m": 0.028,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.47,
+     "cell": [
+      57.27489,
+      16.4859
+     ],
+     "separation_m": 0.159,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "OlandsNorraUdde",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.012,
+     "median_m": -0.009,
+     "rmse_m": 0.034,
+     "drmse_m": 0.032,
+     "amp_ratio": 0.817,
+     "lag_min": 30,
+     "p95_m": 0.028,
+     "p95_calm_m": 0.028,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.88,
+     "cell": [
+      57.35822,
+      17.09701
+     ],
+     "separation_m": 0.194,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Simpevarp",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": 0.01,
+     "median_m": 0.012,
+     "rmse_m": 0.028,
+     "drmse_m": 0.026,
+     "amp_ratio": 0.866,
+     "lag_min": -20,
+     "p95_m": 0.05,
+     "p95_calm_m": 0.05,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.29,
+     "cell": [
+      57.40822,
+      16.68035
+     ],
+     "separation_m": 0.177,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Visby",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.022,
+     "median_m": -0.022,
+     "rmse_m": 0.032,
+     "drmse_m": 0.023,
+     "amp_ratio": 0.887,
+     "lag_min": -30,
+     "p95_m": 0.013,
+     "p95_calm_m": 0.013,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.26,
+     "cell": [
+      57.64155,
+      18.26366
+     ],
+     "separation_m": 0.136,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Slite",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "gauge offsets",
+     "bias_m": 0.015,
+     "median_m": 0.019,
+     "rmse_m": 0.032,
+     "drmse_m": 0.028,
+     "amp_ratio": 0.841,
+     "lag_min": -30,
+     "p95_m": 0.058,
+     "p95_calm_m": 0.058,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.59,
+     "cell": [
+      57.70822,
+      18.81921
+     ],
+     "separation_m": 0.142,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Vastervik",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.013,
+     "median_m": -0.011,
+     "rmse_m": 0.028,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.856,
+     "lag_min": -30,
+     "p95_m": 0.027,
+     "p95_calm_m": 0.027,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.81,
+     "cell": [
+      57.74155,
+      16.68035
+     ],
+     "separation_m": 0.135,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Arko",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.018,
+     "median_m": -0.017,
+     "rmse_m": 0.029,
+     "drmse_m": 0.023,
+     "amp_ratio": 0.855,
+     "lag_min": -30,
+     "p95_m": 0.018,
+     "p95_calm_m": 0.018,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.06,
+     "cell": [
+      58.47487,
+      16.95812
+     ],
+     "separation_m": 0.093,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Juten",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.023,
+     "median_m": -0.022,
+     "rmse_m": 0.045,
+     "drmse_m": 0.039,
+     "amp_ratio": 0.858,
+     "lag_min": -80,
+     "p95_m": 0.042,
+     "p95_calm_m": 0.042,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.1,
+     "cell": [
+      58.62487,
+      16.31924
+     ],
+     "separation_m": 0.076,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "OxelosundVinterklasen",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.02,
+     "median_m": -0.02,
+     "rmse_m": 0.032,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.836,
+     "lag_min": -30,
+     "p95_m": 0.019,
+     "p95_calm_m": 0.019,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.65,
+     "cell": [
+      58.6582,
+      17.15256
+     ],
+     "separation_m": 0.088,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "LandsortNorra",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.02,
+     "median_m": -0.02,
+     "rmse_m": 0.031,
+     "drmse_m": 0.023,
+     "amp_ratio": 0.814,
+     "lag_min": -30,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.97,
+     "cell": [
+      58.77487,
+      17.847
+     ],
+     "separation_m": 0.098,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_kattegat": {
+   "verdict": "pass",
+   "sha256": "119738994eaeb7b1f9e861b6e5317ff3e5de937c035b999601ebf14962c40f66",
+   "gauges": [
+    {
+     "id": "Grena",
+     "source": "cmems_insitu",
+     "n": 403,
+     "coverage": 0.56,
+     "surface": "gauge offsets",
+     "bias_m": -0.053,
+     "median_m": -0.052,
+     "rmse_m": 0.081,
+     "drmse_m": 0.061,
+     "amp_ratio": 0.926,
+     "lag_min": 20,
+     "p95_m": 0.044,
+     "p95_calm_m": 0.044,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 56% < 60%"
+     ],
+     "km": 0.32,
+     "cell": [
+      56.40824,
+      10.9304
+     ],
+     "separation_m": 0.221,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Udbyhoej",
+     "source": "cmems_insitu",
+     "n": 523,
+     "coverage": 0.726,
+     "surface": "gauge offsets",
+     "bias_m": -0.022,
+     "median_m": -0.031,
+     "rmse_m": 0.113,
+     "drmse_m": 0.111,
+     "amp_ratio": 0.921,
+     "lag_min": 70,
+     "p95_m": 0.171,
+     "p95_calm_m": 0.171,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.17 m > +0.15"
+     ],
+     "km": 1.49,
+     "cell": [
+      56.60824,
+      10.3193
+     ],
+     "separation_m": 0.235,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Halmstad",
+     "source": "cmems_insitu",
+     "n": 707,
+     "coverage": 0.982,
+     "surface": "gauge offsets",
+     "bias_m": -0.04,
+     "median_m": -0.039,
+     "rmse_m": 0.068,
+     "drmse_m": 0.055,
+     "amp_ratio": 0.884,
+     "lag_min": 30,
+     "p95_m": 0.049,
+     "p95_calm_m": 0.049,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.8,
+     "cell": [
+      56.65824,
+      12.84705
+     ],
+     "separation_m": 0.223,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Falkenberg",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.012,
+     "median_m": -0.012,
+     "rmse_m": 0.054,
+     "drmse_m": 0.052,
+     "amp_ratio": 0.866,
+     "lag_min": 30,
+     "p95_m": 0.074,
+     "p95_calm_m": 0.074,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.9,
+     "cell": [
+      56.89157,
+      12.45817
+     ],
+     "separation_m": 0.262,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Varberg2",
+     "source": "cmems_insitu",
+     "n": 703,
+     "coverage": 0.976,
+     "surface": "gauge offsets",
+     "bias_m": -0.009,
+     "median_m": -0.011,
+     "rmse_m": 0.049,
+     "drmse_m": 0.048,
+     "amp_ratio": 0.889,
+     "lag_min": 40,
+     "p95_m": 0.07,
+     "p95_calm_m": 0.07,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.37,
+     "cell": [
+      57.10823,
+      12.23594
+     ],
+     "separation_m": 0.237,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Ringhals",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.013,
+     "median_m": -0.015,
+     "rmse_m": 0.051,
+     "drmse_m": 0.049,
+     "amp_ratio": 0.913,
+     "lag_min": 40,
+     "p95_m": 0.065,
+     "p95_calm_m": 0.065,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.75,
+     "cell": [
+      57.24156,
+      12.06928
+     ],
+     "separation_m": 0.229,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Onsala",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.036,
+     "median_m": -0.041,
+     "rmse_m": 0.065,
+     "drmse_m": 0.054,
+     "amp_ratio": 0.908,
+     "lag_min": 40,
+     "p95_m": 0.052,
+     "p95_calm_m": 0.052,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.98,
+     "cell": [
+      57.39156,
+      11.90261
+     ],
+     "separation_m": 0.19,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Frederikshavn",
+     "source": "cmems_insitu",
+     "n": 405,
+     "coverage": 0.562,
+     "surface": "gauge offsets",
+     "bias_m": -0.04,
+     "median_m": -0.044,
+     "rmse_m": 0.08,
+     "drmse_m": 0.07,
+     "amp_ratio": 0.997,
+     "lag_min": 50,
+     "p95_m": 0.076,
+     "p95_calm_m": 0.076,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 56% < 60%"
+     ],
+     "km": 0.93,
+     "cell": [
+      57.44156,
+      10.56929
+     ],
+     "separation_m": 0.187,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Vinga2",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "gauge offsets",
+     "bias_m": 0.001,
+     "median_m": -0.003,
+     "rmse_m": 0.059,
+     "drmse_m": 0.059,
+     "amp_ratio": 0.91,
+     "lag_min": 40,
+     "p95_m": 0.102,
+     "p95_calm_m": 0.102,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.98,
+     "cell": [
+      57.62489,
+      11.59706
+     ],
+     "separation_m": 0.218,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "TanguddenGBGHamn",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.034,
+     "rmse_m": 0.067,
+     "drmse_m": 0.06,
+     "amp_ratio": 0.926,
+     "lag_min": 40,
+     "p95_m": 0.075,
+     "p95_calm_m": 0.075,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.68,
+     "cell": [
+      57.67488,
+      11.84706
+     ],
+     "separation_m": 0.175,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "GoteborgKrossholmen",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.032,
+     "median_m": -0.034,
+     "rmse_m": 0.065,
+     "drmse_m": 0.057,
+     "amp_ratio": 0.935,
+     "lag_min": 40,
+     "p95_m": 0.067,
+     "p95_calm_m": 0.067,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.21,
+     "cell": [
+      57.69155,
+      11.7915
+     ],
+     "separation_m": 0.183,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "GoteborgEriksberg",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "GoteborgHisingsbron",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "GoteborgTingstadstunneln",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "GoteborgLarjeholm",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "GoteborgAgnesberg",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Marstrand",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.022,
+     "median_m": -0.026,
+     "rmse_m": 0.071,
+     "drmse_m": 0.067,
+     "amp_ratio": 0.945,
+     "lag_min": 40,
+     "p95_m": 0.102,
+     "p95_calm_m": 0.102,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.46,
+     "cell": [
+      57.89155,
+      11.56929
+     ],
+     "separation_m": 0.186,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Stenungsund",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.027,
+     "median_m": -0.033,
+     "rmse_m": 0.069,
+     "drmse_m": 0.063,
+     "amp_ratio": 0.942,
+     "lag_min": 10,
+     "p95_m": 0.087,
+     "p95_calm_m": 0.087,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.8,
+     "cell": [
+      58.09155,
+      11.81928
+     ],
+     "separation_m": 0.16,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Kristineberg",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'MSL' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Brofjorden",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.019,
+     "median_m": -0.025,
+     "rmse_m": 0.073,
+     "drmse_m": 0.071,
+     "amp_ratio": 0.987,
+     "lag_min": 40,
+     "p95_m": 0.112,
+     "p95_calm_m": 0.112,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.63,
+     "cell": [
+      58.34154,
+      11.40262
+     ],
+     "separation_m": 0.159,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Uddevalla",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.011,
+     "median_m": -0.015,
+     "rmse_m": 0.07,
+     "drmse_m": 0.069,
+     "amp_ratio": 0.925,
+     "lag_min": 20,
+     "p95_m": 0.114,
+     "p95_calm_m": 0.114,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.8,
+     "cell": [
+      58.34154,
+      11.90261
+     ],
+     "separation_m": 0.144,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Smogen",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.028,
+     "median_m": -0.032,
+     "rmse_m": 0.073,
+     "drmse_m": 0.068,
+     "amp_ratio": 0.978,
+     "lag_min": 40,
+     "p95_m": 0.092,
+     "p95_calm_m": 0.092,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.76,
+     "cell": [
+      58.35821,
+      11.20818
+     ],
+     "separation_m": 0.155,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Kungsvik",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.032,
+     "rmse_m": 0.083,
+     "drmse_m": 0.078,
+     "amp_ratio": 1.028,
+     "lag_min": 50,
+     "p95_m": 0.115,
+     "p95_calm_m": 0.115,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.59,
+     "cell": [
+      58.99153,
+      11.12484
+     ],
+     "separation_m": 0.097,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "VikerTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'MSL' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "bal_poland_lithuania": {
+   "verdict": "pass",
+   "sha256": "2442d41cd73052f39e608212b1749b7d91e696d4b94b6e92baceb4ca17e876ad",
+   "gauges": [
+    {
+     "id": "Gdansk",
+     "source": "cmems_insitu",
+     "n": 686,
+     "coverage": 0.953,
+     "surface": "gauge offsets",
+     "bias_m": -0.045,
+     "median_m": -0.045,
+     "rmse_m": 0.055,
+     "drmse_m": 0.033,
+     "amp_ratio": 0.881,
+     "lag_min": -20,
+     "p95_m": 0.011,
+     "p95_calm_m": 0.011,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.15,
+     "cell": [
+      54.40827,
+      18.7081
+     ],
+     "separation_m": 0.222,
+     "obs_datums": [
+      "BSCD2000(PL-EVRF2007-NH)"
+     ]
+    },
+    {
+     "id": "Darlowo",
+     "source": "cmems_insitu",
+     "n": 704,
+     "coverage": 0.978,
+     "surface": "gauge offsets",
+     "bias_m": 0.029,
+     "median_m": 0.03,
+     "rmse_m": 0.05,
+     "drmse_m": 0.04,
+     "amp_ratio": 0.914,
+     "lag_min": -30,
+     "p95_m": 0.091,
+     "p95_calm_m": 0.091,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.15,
+     "cell": [
+      54.45827,
+      16.37479
+     ],
+     "separation_m": 0.289,
+     "obs_datums": [
+      "BSCD2000(PL-EVRF2007-NH)"
+     ]
+    },
+    {
+     "id": "Ustka",
+     "source": "cmems_insitu",
+     "n": 703,
+     "coverage": 0.976,
+     "surface": "gauge offsets",
+     "bias_m": -0.032,
+     "median_m": -0.032,
+     "rmse_m": 0.045,
+     "drmse_m": 0.031,
+     "amp_ratio": 0.927,
+     "lag_min": -30,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.59,
+     "cell": [
+      54.5916,
+      16.84701
+     ],
+     "separation_m": 0.229,
+     "obs_datums": [
+      "BSCD2000(PL-EVRF2007-NH)"
+     ]
+    },
+    {
+     "id": "Wladyslawowo",
+     "source": "cmems_insitu",
+     "n": 707,
+     "coverage": 0.982,
+     "surface": "gauge offsets",
+     "bias_m": -0.043,
+     "median_m": -0.044,
+     "rmse_m": 0.057,
+     "drmse_m": 0.037,
+     "amp_ratio": 0.914,
+     "lag_min": -30,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.48,
+     "cell": [
+      54.80827,
+      18.43033
+     ],
+     "separation_m": 0.183,
+     "obs_datums": [
+      "BSCD2000(PL-EVRF2007-NH)"
+     ]
+    },
+    {
+     "id": "Ronne",
+     "source": "cmems_insitu",
+     "n": 246,
+     "coverage": 0.342,
+     "surface": "gauge offsets",
+     "bias_m": -0.024,
+     "median_m": -0.024,
+     "rmse_m": 0.037,
+     "drmse_m": 0.029,
+     "amp_ratio": 0.926,
+     "lag_min": -10,
+     "p95_m": 0.026,
+     "p95_calm_m": 0.026,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 34% < 60%"
+     ],
+     "km": 0.61,
+     "cell": [
+      55.09159,
+      14.68036
+     ],
+     "separation_m": 0.264,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Tejn",
+     "source": "cmems_insitu",
+     "n": 245,
+     "coverage": 0.34,
+     "surface": "gauge offsets",
+     "bias_m": -0.005,
+     "median_m": -0.006,
+     "rmse_m": 0.028,
+     "drmse_m": 0.027,
+     "amp_ratio": 0.93,
+     "lag_min": -30,
+     "p95_m": 0.041,
+     "p95_calm_m": 0.041,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "no data",
+     "reasons": [
+      "coverage 34% < 60%"
+     ],
+     "km": 1.27,
+     "cell": [
+      55.25826,
+      14.84703
+     ],
+     "separation_m": 0.249,
+     "obs_datums": [
+      "BSCD2000(DVR90)"
+     ]
+    },
+    {
+     "id": "Simrishamn",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.018,
+     "median_m": -0.018,
+     "rmse_m": 0.037,
+     "drmse_m": 0.032,
+     "amp_ratio": 0.897,
+     "lag_min": -20,
+     "p95_m": 0.033,
+     "p95_calm_m": 0.033,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.08,
+     "cell": [
+      55.55825,
+      14.37481
+     ],
+     "separation_m": 0.247,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_riga_estonia": {
+   "verdict": "pass",
+   "sha256": "1253b092ac41a9cf49b05ec829f5a0e5b0fd9929fd1c6f6e113357cbd5c5e1c5",
+   "gauges": [
+    {
+     "id": "Liepaja",
+     "source": "cmems_insitu",
+     "n": 699,
+     "coverage": 0.971,
+     "surface": "gauge offsets",
+     "bias_m": -0.034,
+     "median_m": -0.036,
+     "rmse_m": 0.049,
+     "drmse_m": 0.035,
+     "amp_ratio": 0.874,
+     "lag_min": 30,
+     "p95_m": 0.023,
+     "p95_calm_m": 0.023,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.93,
+     "cell": [
+      56.54157,
+      20.98586
+     ],
+     "separation_m": 0.147,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Lielupe",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Daugavgriva",
+     "source": "cmems_insitu",
+     "n": 678,
+     "coverage": 0.942,
+     "surface": "gauge offsets",
+     "bias_m": -0.021,
+     "median_m": -0.018,
+     "rmse_m": 0.041,
+     "drmse_m": 0.036,
+     "amp_ratio": 1.108,
+     "lag_min": -20,
+     "p95_m": 0.034,
+     "p95_calm_m": 0.034,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.93,
+     "cell": [
+      57.05823,
+      24.01361
+     ],
+     "separation_m": 0.135,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Skulte",
+     "source": "cmems_insitu",
+     "n": 713,
+     "coverage": 0.99,
+     "surface": "gauge offsets",
+     "bias_m": -0.011,
+     "median_m": -0.008,
+     "rmse_m": 0.041,
+     "drmse_m": 0.039,
+     "amp_ratio": 0.955,
+     "lag_min": -20,
+     "p95_m": 0.051,
+     "p95_calm_m": 0.051,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.92,
+     "cell": [
+      57.32489,
+      24.40249
+     ],
+     "separation_m": 0.164,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Mersrags",
+     "source": "cmems_insitu",
+     "n": 686,
+     "coverage": 0.953,
+     "surface": "gauge offsets",
+     "bias_m": -0.044,
+     "median_m": -0.041,
+     "rmse_m": 0.088,
+     "drmse_m": 0.076,
+     "amp_ratio": 0.803,
+     "lag_min": 30,
+     "p95_m": 0.067,
+     "p95_calm_m": 0.067,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.34,
+     "cell": [
+      57.34156,
+      23.1525
+     ],
+     "separation_m": 0.21,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Ventspils",
+     "source": "cmems_insitu",
+     "n": 679,
+     "coverage": 0.943,
+     "surface": "gauge offsets",
+     "bias_m": -0.038,
+     "median_m": -0.039,
+     "rmse_m": 0.047,
+     "drmse_m": 0.028,
+     "amp_ratio": 0.926,
+     "lag_min": 30,
+     "p95_m": 0.011,
+     "p95_calm_m": 0.011,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.05,
+     "cell": [
+      57.40822,
+      21.54141
+     ],
+     "separation_m": 0.181,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Roja",
+     "source": "cmems_insitu",
+     "n": 682,
+     "coverage": 0.947,
+     "surface": "gauge offsets",
+     "bias_m": -0.035,
+     "median_m": -0.031,
+     "rmse_m": 0.048,
+     "drmse_m": 0.033,
+     "amp_ratio": 0.967,
+     "lag_min": -20,
+     "p95_m": 0.014,
+     "p95_calm_m": 0.014,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.47,
+     "cell": [
+      57.50822,
+      22.81917
+     ],
+     "separation_m": 0.223,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Kolka",
+     "source": "cmems_insitu",
+     "n": 708,
+     "coverage": 0.983,
+     "surface": "gauge offsets",
+     "bias_m": -0.023,
+     "median_m": -0.021,
+     "rmse_m": 0.059,
+     "drmse_m": 0.054,
+     "amp_ratio": 0.89,
+     "lag_min": -30,
+     "p95_m": 0.059,
+     "p95_calm_m": 0.059,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.24,
+     "cell": [
+      57.72488,
+      22.59695
+     ],
+     "separation_m": 0.141,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Salacgriva",
+     "source": "cmems_insitu",
+     "n": 690,
+     "coverage": 0.958,
+     "surface": "gauge offsets",
+     "bias_m": -0.032,
+     "median_m": -0.03,
+     "rmse_m": 0.046,
+     "drmse_m": 0.033,
+     "amp_ratio": 0.989,
+     "lag_min": -30,
+     "p95_m": 0.019,
+     "p95_calm_m": 0.019,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.97,
+     "cell": [
+      57.75822,
+      24.31916
+     ],
+     "separation_m": 0.202,
+     "obs_datums": [
+      "BSCD2000(LAS2000,5)"
+     ]
+    },
+    {
+     "id": "Ruhnu",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.042,
+     "median_m": -0.041,
+     "rmse_m": 0.057,
+     "drmse_m": 0.038,
+     "amp_ratio": 0.927,
+     "lag_min": -30,
+     "p95_m": 0.017,
+     "p95_calm_m": 0.017,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.79,
+     "cell": [
+      57.77488,
+      23.26361
+     ],
+     "separation_m": 0.19,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Montu",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.049,
+     "median_m": -0.049,
+     "rmse_m": 0.058,
+     "drmse_m": 0.03,
+     "amp_ratio": 0.932,
+     "lag_min": -20,
+     "p95_m": 0.001,
+     "p95_calm_m": 0.001,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.88,
+     "cell": [
+      57.94155,
+      22.12473
+     ],
+     "separation_m": 0.159,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Haademeeste",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.064,
+     "median_m": -0.065,
+     "rmse_m": 0.073,
+     "drmse_m": 0.036,
+     "amp_ratio": 1.007,
+     "lag_min": -30,
+     "p95_m": -0.009,
+     "p95_calm_m": -0.009,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.54,
+     "cell": [
+      58.04155,
+      24.45804
+     ],
+     "separation_m": 0.196,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Kihnu",
+     "source": "cmems_insitu",
+     "n": 676,
+     "coverage": 0.939,
+     "surface": "gauge offsets",
+     "bias_m": -0.041,
+     "median_m": -0.042,
+     "rmse_m": 0.054,
+     "drmse_m": 0.035,
+     "amp_ratio": 1.035,
+     "lag_min": -30,
+     "p95_m": 0.016,
+     "p95_calm_m": 0.016,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.17,
+     "cell": [
+      58.14154,
+      24.04138
+     ],
+     "separation_m": 0.202,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Roomassaare",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.067,
+     "median_m": -0.067,
+     "rmse_m": 0.076,
+     "drmse_m": 0.036,
+     "amp_ratio": 0.986,
+     "lag_min": -20,
+     "p95_m": -0.007,
+     "p95_calm_m": -0.007,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.02,
+     "cell": [
+      58.20821,
+      22.51362
+     ],
+     "separation_m": 0.153,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Munalaiu",
+     "source": "cmems_insitu",
+     "n": 700,
+     "coverage": 0.972,
+     "surface": "gauge offsets",
+     "bias_m": -0.04,
+     "median_m": -0.04,
+     "rmse_m": 0.055,
+     "drmse_m": 0.037,
+     "amp_ratio": 1.015,
+     "lag_min": -30,
+     "p95_m": 0.018,
+     "p95_calm_m": 0.018,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.5,
+     "cell": [
+      58.22488,
+      24.12472
+     ],
+     "separation_m": 0.2,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Papissaare",
+     "source": "cmems_insitu",
+     "n": 706,
+     "coverage": 0.981,
+     "surface": "gauge offsets",
+     "bias_m": -0.043,
+     "median_m": -0.045,
+     "rmse_m": 0.057,
+     "drmse_m": 0.037,
+     "amp_ratio": 0.884,
+     "lag_min": -30,
+     "p95_m": 0.021,
+     "p95_calm_m": 0.021,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.63,
+     "cell": [
+      58.35821,
+      21.95807
+     ],
+     "separation_m": 0.153,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Parnu",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.023,
+     "rmse_m": 0.062,
+     "drmse_m": 0.057,
+     "amp_ratio": 1.039,
+     "lag_min": -20,
+     "p95_m": 0.07,
+     "p95_calm_m": 0.07,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.36,
+     "cell": [
+      58.37487,
+      24.45804
+     ],
+     "separation_m": 0.168,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Kuivastu",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "gauge offsets",
+     "bias_m": -0.059,
+     "median_m": -0.061,
+     "rmse_m": 0.068,
+     "drmse_m": 0.034,
+     "amp_ratio": 1.019,
+     "lag_min": -20,
+     "p95_m": -0.004,
+     "p95_calm_m": -0.004,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.53,
+     "cell": [
+      58.57487,
+      23.4025
+     ],
+     "separation_m": 0.175,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Virtsu2",
+     "source": "cmems_insitu",
+     "n": 713,
+     "coverage": 0.99,
+     "surface": "gauge offsets",
+     "bias_m": -0.081,
+     "median_m": -0.083,
+     "rmse_m": 0.088,
+     "drmse_m": 0.034,
+     "amp_ratio": 1.029,
+     "lag_min": -20,
+     "p95_m": -0.023,
+     "p95_calm_m": -0.023,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.41,
+     "cell": [
+      58.57487,
+      23.48583
+     ],
+     "separation_m": 0.15,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Virtsu",
+     "source": "cmems_insitu",
+     "n": 700,
+     "coverage": 0.972,
+     "surface": "gauge offsets",
+     "bias_m": -0.054,
+     "median_m": -0.056,
+     "rmse_m": 0.064,
+     "drmse_m": 0.035,
+     "amp_ratio": 1.026,
+     "lag_min": -20,
+     "p95_m": 0.006,
+     "p95_calm_m": 0.006,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.3,
+     "cell": [
+      58.57487,
+      23.48583
+     ],
+     "separation_m": 0.15,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Triigi",
+     "source": "cmems_insitu",
+     "n": 639,
+     "coverage": 0.887,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.031,
+     "rmse_m": 0.044,
+     "drmse_m": 0.031,
+     "amp_ratio": 0.974,
+     "lag_min": 30,
+     "p95_m": 0.021,
+     "p95_calm_m": 0.021,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.07,
+     "cell": [
+      58.59154,
+      22.73584
+     ],
+     "separation_m": 0.149,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Soru",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.032,
+     "rmse_m": 0.042,
+     "drmse_m": 0.029,
+     "amp_ratio": 0.962,
+     "lag_min": 30,
+     "p95_m": 0.02,
+     "p95_calm_m": 0.02,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.59,
+     "cell": [
+      58.69154,
+      22.51362
+     ],
+     "separation_m": 0.154,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Heltermaa2",
+     "source": "cmems_insitu",
+     "n": 713,
+     "coverage": 0.99,
+     "surface": "gauge offsets",
+     "bias_m": -0.016,
+     "median_m": -0.016,
+     "rmse_m": 0.034,
+     "drmse_m": 0.03,
+     "amp_ratio": 1.039,
+     "lag_min": -30,
+     "p95_m": 0.031,
+     "p95_calm_m": 0.031,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.99,
+     "cell": [
+      58.87487,
+      23.04139
+     ],
+     "separation_m": 0.171,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Heltermaa",
+     "source": "cmems_insitu",
+     "n": 590,
+     "coverage": 0.819,
+     "surface": "gauge offsets",
+     "bias_m": -0.033,
+     "median_m": -0.032,
+     "rmse_m": 0.045,
+     "drmse_m": 0.031,
+     "amp_ratio": 0.972,
+     "lag_min": 30,
+     "p95_m": 0.011,
+     "p95_calm_m": 0.011,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.99,
+     "cell": [
+      58.87487,
+      23.04139
+     ],
+     "separation_m": 0.171,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Rohukula",
+     "source": "cmems_insitu",
+     "n": 654,
+     "coverage": 0.908,
+     "surface": "gauge offsets",
+     "bias_m": -0.01,
+     "median_m": -0.007,
+     "rmse_m": 0.04,
+     "drmse_m": 0.039,
+     "amp_ratio": 1.115,
+     "lag_min": -20,
+     "p95_m": 0.048,
+     "p95_calm_m": 0.048,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.33,
+     "cell": [
+      58.9082,
+      23.4025
+     ],
+     "separation_m": 0.145,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Ristna",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "gauge offsets",
+     "bias_m": -0.069,
+     "median_m": -0.063,
+     "rmse_m": 0.08,
+     "drmse_m": 0.041,
+     "amp_ratio": 0.79,
+     "lag_min": -30,
+     "p95_m": -0.014,
+     "p95_calm_m": -0.014,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.98,
+     "cell": [
+      58.92487,
+      22.0414
+     ],
+     "separation_m": 0.155,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Haapsalu",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.058,
+     "median_m": -0.059,
+     "rmse_m": 0.067,
+     "drmse_m": 0.034,
+     "amp_ratio": 0.992,
+     "lag_min": -20,
+     "p95_m": 0.003,
+     "p95_calm_m": 0.003,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.79,
+     "cell": [
+      58.9582,
+      23.51361
+     ],
+     "separation_m": 0.148,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Dirhami",
+     "source": "cmems_insitu",
+     "n": 659,
+     "coverage": 0.915,
+     "surface": "gauge offsets",
+     "bias_m": 0.006,
+     "median_m": 0.005,
+     "rmse_m": 0.032,
+     "drmse_m": 0.032,
+     "amp_ratio": 0.998,
+     "lag_min": -30,
+     "p95_m": 0.057,
+     "p95_calm_m": 0.057,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.91,
+     "cell": [
+      59.20819,
+      23.48583
+     ],
+     "separation_m": 0.147,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    }
+   ]
+  },
+  "bal_stockholm_aland": {
+   "verdict": "pass",
+   "sha256": "1d5b5d0ffe7cd3b1958c5ee169e830d9ba51859c269279a2a273f422b3dee54d",
+   "gauges": [
+    {
+     "id": "Soru",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "gauge offsets",
+     "bias_m": -0.03,
+     "median_m": -0.032,
+     "rmse_m": 0.042,
+     "drmse_m": 0.029,
+     "amp_ratio": 0.962,
+     "lag_min": 30,
+     "p95_m": 0.02,
+     "p95_calm_m": 0.02,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.59,
+     "cell": [
+      58.69154,
+      22.51362
+     ],
+     "separation_m": 0.154,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "LandsortNorra",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.02,
+     "median_m": -0.02,
+     "rmse_m": 0.031,
+     "drmse_m": 0.023,
+     "amp_ratio": 0.814,
+     "lag_min": -30,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.97,
+     "cell": [
+      58.77487,
+      17.847
+     ],
+     "separation_m": 0.098,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "NynasFiskehamn",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.019,
+     "median_m": -0.02,
+     "rmse_m": 0.032,
+     "drmse_m": 0.026,
+     "amp_ratio": 0.809,
+     "lag_min": -30,
+     "p95_m": 0.021,
+     "p95_calm_m": 0.021,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.88,
+     "cell": [
+      58.9082,
+      17.95811
+     ],
+     "separation_m": 0.091,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Ristna",
+     "source": "cmems_insitu",
+     "n": 698,
+     "coverage": 0.969,
+     "surface": "gauge offsets",
+     "bias_m": -0.069,
+     "median_m": -0.063,
+     "rmse_m": 0.08,
+     "drmse_m": 0.041,
+     "amp_ratio": 0.79,
+     "lag_min": -30,
+     "p95_m": -0.014,
+     "p95_calm_m": -0.014,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.98,
+     "cell": [
+      58.92487,
+      22.0414
+     ],
+     "separation_m": 0.155,
+     "obs_datums": [
+      "BSCD2000(EH2000)"
+     ]
+    },
+    {
+     "id": "Norvik",
+     "source": "cmems_insitu",
+     "n": 699,
+     "coverage": 0.971,
+     "surface": "gauge offsets",
+     "bias_m": 0.017,
+     "median_m": 0.005,
+     "rmse_m": 0.113,
+     "drmse_m": 0.112,
+     "amp_ratio": 0.493,
+     "lag_min": -80,
+     "p95_m": 0.041,
+     "p95_calm_m": 0.04,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.54,
+     "cell": [
+      58.94153,
+      17.98589
+     ],
+     "separation_m": 0.091,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "E4BronSodertalje",
+     "source": "cmems_insitu",
+     "verdict": "no cell",
+     "reasons": [
+      "no model cell with a separation nearby"
+     ]
+    },
+    {
+     "id": "Stockholm",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.025,
+     "median_m": -0.023,
+     "rmse_m": 0.036,
+     "drmse_m": 0.026,
+     "amp_ratio": 0.93,
+     "lag_min": -40,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.71,
+     "cell": [
+      59.32486,
+      18.06922
+     ],
+     "separation_m": 0.054,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "StockholmFrihamnen",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.011,
+     "median_m": -0.009,
+     "rmse_m": 0.028,
+     "drmse_m": 0.026,
+     "amp_ratio": 0.929,
+     "lag_min": -40,
+     "p95_m": 0.032,
+     "p95_calm_m": 0.032,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.55,
+     "cell": [
+      59.34153,
+      18.12477
+     ],
+     "separation_m": 0.054,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Degerby",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "gauge offsets",
+     "bias_m": -0.028,
+     "median_m": -0.027,
+     "rmse_m": 0.034,
+     "drmse_m": 0.02,
+     "amp_ratio": 0.925,
+     "lag_min": -30,
+     "p95_m": 0.004,
+     "p95_calm_m": 0.004,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.36,
+     "cell": [
+      60.04152,
+      20.34698
+     ],
+     "separation_m": 0.067,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Forsmark",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.028,
+     "median_m": -0.028,
+     "rmse_m": 0.037,
+     "drmse_m": 0.024,
+     "amp_ratio": 0.98,
+     "lag_min": -30,
+     "p95_m": 0.011,
+     "p95_calm_m": 0.011,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.38,
+     "cell": [
+      60.40818,
+      18.23589
+     ],
+     "separation_m": 0.012,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    },
+    {
+     "id": "Turku",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "gauge offsets",
+     "bias_m": -0.023,
+     "median_m": -0.023,
+     "rmse_m": 0.044,
+     "drmse_m": 0.038,
+     "amp_ratio": 1.12,
+     "lag_min": -30,
+     "p95_m": 0.037,
+     "p95_calm_m": 0.037,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.43,
+     "cell": [
+      60.42484,
+      22.09696
+     ],
+     "separation_m": 0.093,
+     "obs_datums": [
+      "BSCD2000(N2000)"
+     ]
+    },
+    {
+     "id": "Bonan",
+     "source": "cmems_insitu",
+     "n": 718,
+     "coverage": 0.997,
+     "surface": "gauge offsets",
+     "bias_m": -0.026,
+     "median_m": -0.027,
+     "rmse_m": 0.036,
+     "drmse_m": 0.025,
+     "amp_ratio": 0.969,
+     "lag_min": -20,
+     "p95_m": 0.015,
+     "p95_calm_m": 0.015,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.82,
+     "cell": [
+      60.72484,
+      17.31923
+     ],
+     "separation_m": 0.009,
+     "obs_datums": [
+      "BSCD2000(RH2000)"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -3,13 +3,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Licensed under the GNU General Public License v3.0 or later.
 """
-Catalog side of the LAT separation grids (type `grib2-datum-separation`,
-specs/tide-current-catalog.md section 10).
+Catalog side of the datum separation grids (type `grib2-datum-separation`,
+specs/tide-current-catalog.md section 10): one source per target datum
+(SEPARATION_SOURCES), `lat_separation` for LAT and `bscd2000_separation` for
+the Baltic Sea Chart Datum 2000, so a consumer that knows only LAT is never
+offered a grid to another datum.
 
 The grids are made by generate_datum_separation.py and hosted on the release
 RELEASE_TAG; MANIFEST, committed beside this file, lists them with their
-hashes. From it this module builds the separation source (printed by
-sources/lat_separation.py) and the `datum_conversions` of each water-level
+hashes. From it this module builds the separation sources (printed by
+sources/lat_separation.py and sources/bscd2000_separation.py) and the
+`datum_conversions` of each water-level
 file that has a grid (used by catalog_waterlevel.py), so both always name
 the same grids. A grid's file name carries its hash, so a rebuilt grid never
 replaces what an older index lists. The index workflow leaves the
@@ -24,6 +28,7 @@ numpy.
 import json
 import os
 import sys
+from datetime import datetime, timezone
 
 # Off: neither the separation source nor the water-level files' pointers to
 # it reach the catalog (a pointer to a missing source drops its water level).
@@ -36,9 +41,55 @@ SOURCE_ID = "lat_separation"
 RELEASE_TAG = "datum-separation"
 RELEASE_BASE = f"https://github.com/marcelrv/signalk-router-data/releases/download/{RELEASE_TAG}"
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datum_separation.json")
-VALIDATION_REPORT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                 "datums", "validation", "lat_separation.json"))
+VALIDATION_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "datums", "validation"))
+VALIDATION_REPORT = os.path.join(VALIDATION_DIR, "lat_separation.json")
+
+# Target datum -> its separation source: id, gauge-validation report, and the
+# catalog text. Grids of datum_separation.json go to the source of their
+# `to_datum`.
+SEPARATION_SOURCES = {
+    "lat": {
+        "id": SOURCE_ID,
+        "released_env": RELEASED_ENV,
+        "report": VALIDATION_REPORT,
+        "name": "Datum separations to LAT for the water-level forecasts",
+        "intro": ("Static grids that turn a water-level forecast of this index into a level above "
+                  "Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid "
+                  "of its water-level file, made by signalk-router-data scripts "
+                  "(https://github.com/marcelrv/signalk-router-data). LAT below mean sea level comes from "
+                  "the MSL-LAT surface (datums/msl-lat.gz), which leans towards less water: use it for "
+                  "an estimate of the tide above chart datum, never for under-keel clearance."),
+        "url": "https://github.com/marcelrv/signalk-router-data/tree/main/scripts/EOT20",
+        "tags": ["grib2", "datum", "lat", "water-level", "static"],
+        "surface": True,
+    },
+    "bscd2000": {
+        "id": "bscd2000_separation",
+        "report": os.path.join(VALIDATION_DIR, "bscd2000_separation.json"),
+        "name": "Datum separations to BSCD2000 for the Baltic water-level forecasts",
+        "intro": ("Static grids that turn the CMEMS Baltic water-level forecast of this index into a "
+                  "level above the Baltic Sea Chart Datum 2000 (BSCD2000, IHO chart datum 44, the datum "
+                  "of most Baltic charts; level_bscd2000 = level + separation), one per region on the grid "
+                  "of its water-level file, made by signalk-router-data scripts "
+                  "(https://github.com/marcelrv/signalk-router-data). The separation is the offset of the "
+                  "model level from BSCD2000 measured at the CMEMS In Situ BAL tide gauges over a year, "
+                  "spread by inverse distance; each gauge's lowest monthly offset is used, so the level "
+                  "leans towards less water. No value in Russian waters, on the Lithuanian coast or in German "
+                  "waters, whose charts are not known to be on BSCD2000; Norwegian charts in the Kattegat region are on "
+                  "LAT. Land uplift moves the offsets, so a grid counts as validated for 18 months after "
+                  "the window of its offsets (and of its gauge check). Use it for an estimate of the water level above chart datum, never for "
+                  "under-keel clearance."),
+        "url": "https://github.com/marcelrv/signalk-router-data/tree/main/scripts/tide-current",
+        "tags": ["grib2", "datum", "bscd2000", "water-level", "static"],
+        "surface": False,
+        # Land uplift moves the gauges against the model level by up to ~7 mm a
+        # year (generate_datum_separation.OFFSETS_MAX_AGE_DAYS): a pass counts
+        # this long after the end of its validation window.
+        "max_age_days": 548,
+        "released_env": "BSCD2000_SEPARATION_RELEASED",
+    },
+}
 
 # Credit for the CMEMS mean dynamic topography a grid takes from a model's
 # static files, or the model mean it takes from its monthly means (catalog id
@@ -65,14 +116,28 @@ DCSM_NOTE = ("RWS DCSM-FM (Wadden, Delta): NAP-LAT from NSGI NLLAT2018 and NLGEO
              "Haringvliet sluices.")
 
 
-def published() -> bool:
-    return PUBLISH_TO_CATALOG and os.environ.get(RELEASED_ENV) == "1"
+# Description of the BAL grids (generate_datum_separation.GAUGE_OFFSETS,
+# scripts/tide-current/bal_datum_offsets.py).
+BAL_NOTE = ("CMEMS BAL: model level (sla) plus its offset from BSCD2000 measured at the tide gauges of "
+            "SMHI, FMI, the Estonian Environment Agency, TalTech (MSI), LEGMC, IMGW-PIB, DMI and the "
+            "Danish Coastal Authority (CMEMS In Situ TAC). "
+            "Generated using E.U. Copernicus Marine Service Information "
+            "(https://doi.org/10.48670/moi-00010, https://doi.org/10.48670/moi-00032).")
 
 
-def missing(released_names, manifest: dict | None = None) -> list:
-    """Listed grids that are not among the release's asset names."""
+def published(to_datum: str = "lat") -> bool:
+    """True when the index workflow found every grid to `to_datum` on the
+    release. Each target has its own variable, so grids to one datum that
+    failed to upload do not take the others out of the catalog."""
+    env = SEPARATION_SOURCES.get(to_datum, {}).get("released_env")  # an unknown target: never
+    return PUBLISH_TO_CATALOG and bool(env) and os.environ.get(env) == "1"
+
+
+def missing(released_names, manifest: dict | None = None, to_datum: str | None = None) -> list:
+    """Listed grids (to `to_datum`, else all) that are not among the release's asset names."""
     names = set(released_names)
-    return [g["filename"] for g in (manifest or load())["grids"] if g["filename"] not in names]
+    return [g["filename"] for g in (manifest or load())["grids"]
+            if g["filename"] not in names and to_datum in (None, g.get("to_datum", "lat"))]
 
 
 def load(path: str | None = None) -> dict:
@@ -84,21 +149,36 @@ def load(path: str | None = None) -> dict:
         return json.load(f)
 
 
-def load_validation(path: str | None = None) -> dict:
-    """The committed tide-gauge validation report; empty when absent."""
-    path = path or VALIDATION_REPORT
+def load_validation(path: str | None = None, to_datum: str = "lat") -> dict:
+    """The committed tide-gauge validation report of the grids to `to_datum`;
+    empty when absent."""
+    path = path or SEPARATION_SOURCES[to_datum]["report"]
     if not os.path.exists(path):
         return {"regions": {}}
     with open(path) as f:
         return json.load(f)
 
 
-def is_validated(grid: dict, report: dict | None = None) -> bool:
-    """True only when `grid` passed tide-gauge validation for its exact sha256."""
-    rep = load_validation() if report is None else report
+def is_validated(grid: dict, report: dict | None = None, now: datetime | None = None) -> bool:
+    """True only when `grid` passed tide-gauge validation for its exact sha256
+    (in `report`, else the report of the grid's target datum), and, for a
+    target with a `max_age_days`, both the report's window and that of the
+    grid's gauge offsets (`gauge_offsets.window_end`, which also stops the
+    build) ended within it."""
+    to_datum = grid.get("to_datum", "lat")
+    rep = load_validation(to_datum=to_datum) if report is None else report
     entry = (rep.get("regions") or {}).get(grid.get("region_id"))
     if not isinstance(entry, dict):
         return False
+    limit = SEPARATION_SOURCES.get(to_datum, {}).get("max_age_days")
+    if limit is not None:
+        try:
+            ends = [datetime.fromisoformat(rep["end"]),
+                    datetime.fromisoformat(grid["gauge_offsets"]["window_end"])]
+            if ((now or datetime.now(timezone.utc)) - min(ends)).days > limit:
+                return False
+        except (KeyError, TypeError, ValueError):  # missing, or a date without a time zone
+            return False
     sha = grid.get("sha256")
     return bool(sha) and entry.get("verdict") == "pass" and entry.get("sha256") == sha
 
@@ -107,10 +187,8 @@ def conversions_for(currents_source_id: str, rid: str, vertical_datum: str,
                     manifest: dict | None = None) -> list:
     """`datum_conversions` of the water-level file of region `rid` (of the currents
     source `currents_source_id`) on `vertical_datum`."""
-    if not published():
-        return []
-    grids = (manifest or load())["grids"]
-    return [{"to_datum": g["to_datum"], "source_id": SOURCE_ID, "region_id": rid}
+    grids = [g for g in (manifest or load())["grids"] if published(g.get("to_datum", "lat"))]
+    return [{"to_datum": g["to_datum"], "source_id": SEPARATION_SOURCES[g["to_datum"]]["id"], "region_id": rid}
             for g in grids if g["currents_source_id"] == currents_source_id
             and g["region_id"] == rid and g["from_datum"] == vertical_datum]
 
@@ -121,13 +199,16 @@ def _polygon(b: dict) -> list:
              [b["min_lon"], b["min_lat"]]]]
 
 
-def source(manifest: dict | None = None, validation: dict | None = None) -> dict | None:
-    """The `grib2-datum-separation` source, or None when no grid is listed."""
+def source(manifest: dict | None = None, validation: dict | None = None,
+           to_datum: str = "lat") -> dict | None:
+    """The `grib2-datum-separation` source of the grids to `to_datum`, or None
+    when no such grid is listed."""
     manifest = manifest or load()
-    grids = manifest["grids"]
+    spec = SEPARATION_SOURCES[to_datum]
+    grids = [g for g in manifest["grids"] if g.get("to_datum", "lat") == to_datum]
     if not grids:
         return None
-    report = load_validation() if validation is None else validation
+    report = load_validation(to_datum=to_datum) if validation is None else validation
     files = [{
         "filename": g["filename"],
         "url": f"{RELEASE_BASE}/{g['filename']}",
@@ -145,15 +226,9 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
                    if g["currents_source_id"] in _CMEMS_DOI and g.get("mdt")})
     mean_dois = sorted({_CMEMS_DOI[g["currents_source_id"]] for g in grids
                         if g["currents_source_id"] in _CMEMS_DOI and g.get("model_mean")})
-    parts = [
-        "Static grids that turn a water-level forecast of this index into a level above "
-        "Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid "
-        "of its water-level file, made by signalk-router-data scripts "
-        "(https://github.com/marcelrv/signalk-router-data). LAT below mean sea level comes from "
-        "the MSL-LAT surface (datums/msl-lat.gz), which leans towards less water: use it for "
-        "an estimate of the tide above chart datum, never for under-keel clearance.",
-        manifest["surface_attribution"] + ".",
-    ]
+    parts = [spec["intro"]]
+    if spec["surface"]:
+        parts.append(manifest["surface_attribution"] + ".")
     if dois:
         parts.append("Mean dynamic topography of the model water levels: Generated using E.U. "
                      f"Copernicus Marine Service Information ({', '.join(dois)}).")
@@ -165,19 +240,21 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
         parts.append("Model mean level over whole months, in place of a mean dynamic topography "
                      f"({spans}): Generated using E.U. Copernicus Marine Service Information "
                      f"({', '.join(mean_dois)}).")
-    if any(g.get("gauge_offsets") for g in grids):
+    if any(g.get("gauge_offsets") and g["currents_source_id"] == "rws_dcsm" for g in grids):
         parts.append(DCSM_NOTE)
+    if any(g["currents_source_id"] == "cmems_bal" for g in grids):
+        parts.append(BAL_NOTE)
     return {
-        "id": SOURCE_ID,
+        "id": spec["id"],
         "source": "signalk-router-data",
         "type": "grib2-datum-separation",
         "quantity": "datum_separation",
         "units": "m",
-        "name": "Datum separations to LAT for the water-level forecasts",
+        "name": spec["name"],
         "description": " ".join(parts),
         "contributor": "signalk-router-data",
-        "url": "https://github.com/marcelrv/signalk-router-data/tree/main/scripts/EOT20",
-        "tags": ["grib2", "datum", "lat", "water-level", "static"],
+        "url": spec["url"],
+        "tags": list(spec["tags"]),
         "region": {
             "name": "Regions of the water-level forecasts",
             "bounding_box": {"min_lat": min(p[1] for p in pts), "min_lon": min(p[0] for p in pts),
@@ -190,9 +267,10 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
 
 
 if __name__ == "__main__":
-    # The release's asset names, one per line, on stdin: lists the grids
-    # still missing there and exits 1 if there are any.
-    gone = missing(line.strip() for line in sys.stdin)
+    # The release's asset names, one per line, on stdin: lists the grids to
+    # the target datum in argv[1] (default lat) still missing there and
+    # exits 1 if there are any.
+    gone = missing((line.strip() for line in sys.stdin), to_datum=sys.argv[1] if len(sys.argv) > 1 else "lat")
     for name in gone:
         print(name)
     sys.exit(1 if gone else 0)

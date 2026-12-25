@@ -1,7 +1,226 @@
 {
- "to_datum": "lat",
  "surface_attribution": "Chart datum below MSL: Shom BathyElli and R\u00e9f\u00e9rences Altim\u00e9triques Maritimes (Licence Ouverte Etalab 2.0); SDFI DKLAT, DKMSL and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, https://doi.org/10.17882/79489 (CC BY 4.0); TICON-3, Hart-Davis et al. 2022, https://doi.org/10.1594/PANGAEA.951610 (CC BY 4.0)",
  "grids": [
+  {
+   "region_id": "bal_bothnian_bay",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 64.108116,
+    "max_lat": 65.891418,
+    "min_lon": 20.513639,
+    "max_lon": 25.680256
+   },
+   "filename": "bal_bothnian_bay_sep_native_bscd2000_b1bc1b2df223.grb2",
+   "sha256": "b1bc1b2df22357b79c05b074656273f5764bc57b03b27b2ffe97a476c12fe3a4",
+   "size_bytes": 32998,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_bothnian_sea",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 60.508175,
+    "max_lat": 62.591473,
+    "min_lon": 16.819233,
+    "max_lon": 22.374733
+   },
+   "filename": "bal_bothnian_sea_sep_native_bscd2000_d3614f4fcde6.grb2",
+   "sha256": "d3614f4fcde64f7286f89197e492fe59a4dcad4beebf390cf92d21d3b408dead",
+   "size_bytes": 41334,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_gulf_of_finland",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 59.008198,
+    "max_lat": 60.891502,
+    "min_lon": 22.319178,
+    "max_lon": 30.207987
+   },
+   "filename": "bal_gulf_of_finland_sep_native_bscd2000_dd540296d56f.grb2",
+   "sha256": "dd540296d56f000c9ed1655dd36c063cc6358ce67f9c2f754e6725f67ca7cff4",
+   "size_bytes": 34828,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_hano_bornholm",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 54.808266,
+    "max_lat": 56.991566,
+    "min_lon": 14.5137,
+    "max_lon": 16.985897
+   },
+   "filename": "bal_hano_bornholm_sep_native_bscd2000_c8f963d0ba09.grb2",
+   "sha256": "c8f963d0ba09894a55c1f233e585de2edbf9d69b21ab058285c83ec80b85b90d",
+   "size_bytes": 19412,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_high_coast_kvarken",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 62.408146,
+    "max_lat": 64.291451,
+    "min_lon": 16.819233,
+    "max_lon": 23.985828
+   },
+   "filename": "bal_high_coast_kvarken_sep_native_bscd2000_5386350ee31c.grb2",
+   "sha256": "5386350ee31c952d8a701949a75f795b62a7483755298768cadb278605232d23",
+   "size_bytes": 48159,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_kalmar_gotland",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 56.008247,
+    "max_lat": 58.891533,
+    "min_lon": 15.902575,
+    "max_lon": 19.485872
+   },
+   "filename": "bal_kalmar_gotland_sep_native_bscd2000_00b29c4268c5.grb2",
+   "sha256": "00b29c4268c52d5e480da04982e808fee77b82b249f8c2065c82870f181b90d7",
+   "size_bytes": 36937,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_kattegat",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 56.308243,
+    "max_lat": 59.191528,
+    "min_lon": 10.319298,
+    "max_lon": 12.874827
+   },
+   "filename": "bal_kattegat_sep_native_bscd2000_119738994eae.grb2",
+   "sha256": "119738994eaeb7b1f9e861b6e5317ff3e5de937c035b999601ebf14962c40f66",
+   "size_bytes": 26475,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_poland_lithuania",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 53.908279,
+    "max_lat": 55.891582,
+    "min_lon": 14.319258,
+    "max_lon": 21.29141
+   },
+   "filename": "bal_poland_lithuania_sep_native_bscd2000_2442d41cd730.grb2",
+   "sha256": "2442d41cd73052f39e608212b1749b7d91e696d4b94b6e92baceb4ca17e876ad",
+   "size_bytes": 34060,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_riga_estonia",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 55.80825,
+    "max_lat": 59.291527,
+    "min_lon": 20.402531,
+    "max_lon": 24.596933
+   },
+   "filename": "bal_riga_estonia_sep_native_bscd2000_1253b092ac41.grb2",
+   "sha256": "1253b092ac41a9cf49b05ec829f5a0e5b0fd9929fd1c6f6e113357cbd5c5e1c5",
+   "size_bytes": 47261,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
+  {
+   "region_id": "bal_stockholm_aland",
+   "currents_source_id": "cmems_bal",
+   "bounds": {
+    "min_lat": 58.608204,
+    "max_lat": 60.891502,
+    "min_lon": 17.319227,
+    "max_lon": 22.596952
+   },
+   "filename": "bal_stockholm_aland_sep_native_bscd2000_1d5b5d0ffe7c.grb2",
+   "sha256": "1d5b5d0ffe7cd3b1958c5ee169e830d9ba51859c269279a2a273f422b3dee54d",
+   "size_bytes": 43011,
+   "from_datum": "model_native",
+   "to_datum": "bscd2000",
+   "datum_method": "gauge_offsets",
+   "mdt": null,
+   "gauge_offsets": {
+    "file": "bal_datum_offsets.json",
+    "sha256": "f6262ee2cf6f408930a66b7d31014cda1c6ede43c579c3431125daea752753fe",
+    "window_end": "2026-11-01T00:00:00+00:00"
+   }
+  },
   {
    "region_id": "dcsm_delta",
    "currents_source_id": "rws_dcsm",
