@@ -23,6 +23,11 @@ Readers:
     the station's datum page defines it. Recent data are preliminary, not
     verified by CO-OPS; samples CO-OPS flags as flat, too fast or out of
     limits are dropped.
+  - kartverket: Kartverket's water-level API (vannstand.kartverket.no,
+    CC BY 4.0): observed water level (10 min) in cm above LAT (refcode LAT,
+    `datum` "LAT"), asked for by the gauge's position; the answer must name
+    the gauge's station (a position without a gauge of its own answers with
+    a neighbour's). Recent data are not yet quality-controlled.
 
 Every reader's result goes through despike() as well, so one stuck or
 spiking sample cannot dominate a percentile.
@@ -90,6 +95,11 @@ COOPS_APPLICATION = "signalk_router_data"
 # A chunk is cached only once it ended this long ago and all its data are
 # verified (preliminary data get verified and corrected later).
 COOPS_CACHE_AFTER_DAYS = 30
+KARTVERKET_API = "https://vannstand.kartverket.no/tideapi.php"
+# One request per month or less (a month of 10-min data is ~4,500 samples).
+KARTVERKET_CHUNK_DAYS = 31
+# Answers for windows that ended this long ago are cached; newer ones may still change.
+KARTVERKET_CACHE_AFTER_DAYS = 30
 
 # despike(): a sample further than this from the median of its window is dropped.
 SPIKE_M = 0.3
@@ -462,8 +472,77 @@ def coops(gauge, start, end, cache_dir=None):
     return t[sel], v[sel], {gauge["datum"]}
 
 
+def parse_kartverket(raw):
+    """(t, v metres, station code, reference level) of a Kartverket
+    `locationdata` answer (XML). Only observations (flag "obs") are kept."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(raw)
+    err = root.find(".//error")
+    if err is not None:
+        raise ValueError(f"Kartverket: {(err.text or '').strip()[:200]}")
+    loc = root.find(".//location")
+    code = (loc.get("obscode") or loc.get("code")) if loc is not None else None
+    ref = (root.findtext(".//reflevelcode") or "").strip()
+    t, v = [], []
+    for w in root.iter("waterlevel"):
+        if w.get("flag") != "obs" or w.get("value") in (None, ""):
+            continue
+        t.append(datetime.fromisoformat(w.get("time")).timestamp())
+        v.append(float(w.get("value")) / 100.0)
+    t, v = np.array(t, dtype=np.float64), np.array(v, dtype=np.float64)
+    t, idx = np.unique(t, return_index=True)
+    return t, v[idx], code, ref
+
+
+def kartverket(gauge, start, end, cache_dir=None):
+    """Water level (m) of Kartverket station gauge["station"] above LAT.
+
+    The grids go to LAT, so the API is asked for LAT (sjøkartnull, the charts'
+    datum, lies 0.2-0.3 m below it from Utsira to the Oslofjord). A chunk the
+    API has no data for (`<nodata>`) adds nothing; observations not on LAT
+    raise."""
+    start, end = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+    ts, vs, refs = [np.zeros(0)], [np.zeros(0)], set()
+    a = start
+    while a < end:
+        b = min(a + timedelta(days=KARTVERKET_CHUNK_DAYS), end)
+        q = urllib.parse.urlencode({
+            "tide_request": "locationdata", "lat": gauge["lat"], "lon": gauge["lon"],
+            "datatype": "OBS", "refcode": "LAT", "fromtime": f"{a:%Y-%m-%dT%H:%M}Z",
+            "totime": f"{b:%Y-%m-%dT%H:%M}Z", "interval": 10, "lang": "en", "tzone": 0})
+        name = f"kartverket/{gauge['station']}_{a:%Y%m%d%H}_{b:%Y%m%d%H}.xml"
+        final = b < datetime.now(timezone.utc) - timedelta(days=KARTVERKET_CACHE_AFTER_DAYS)
+        raw = _cached(f"{KARTVERKET_API}?{q}", cache_dir if final else None, name)
+        try:
+            t, v, code, ref = parse_kartverket(raw)
+            if code is None and not len(t):  # <nodata>: an outage over the whole chunk
+                a = b
+                continue
+            if len(t) and ref != "LAT":
+                raise ValueError(f"Kartverket answered on {ref!r}, not LAT")
+            if code != gauge["station"]:
+                raise ValueError(f"Kartverket answered for station {code!r}, not {gauge['station']!r}")
+        except Exception:
+            if final and cache_dir:  # a rejected answer is not kept for the next run
+                try:
+                    os.remove(os.path.join(cache_dir, name))
+                except FileNotFoundError:
+                    pass
+            raise
+        if ref:
+            refs.add(ref)
+        ts.append(t)
+        vs.append(v)
+        a = b
+    t, v = np.concatenate(ts), np.concatenate(vs)
+    t, idx = np.unique(t, return_index=True)
+    v = v[idx]
+    sel = (t >= start.timestamp()) & (t < end.timestamp())
+    return t[sel], v[sel], refs
+
+
 READERS = {"cmems_insitu": cmems_insitu, "shom_refmar": shom_refmar, "rws_ddapi": rws_ddapi,
-           "coops": coops}
+           "coops": coops, "kartverket": kartverket}
 
 
 def drop_stuck(t, v, min_s=STUCK_S):

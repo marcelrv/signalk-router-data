@@ -1,0 +1,10 @@
+{
+ "comment": "MET Norway NorKyst v3 zeta, mean over one year on each region's water-level grid (scripts/tide-current/norkyst_mean.py), for generate_datum_separation.py (NATIVE_MEANS). Based on data from MET Norway (CC BY 4.0).",
+ "file": "https://github.com/marcelrv/signalk-router-data/releases/download/datum-separation/norkyst_mean_20251101_20261101.npz",
+ "sha256": "e75f6a629b510d90c035564f4eb3131ec63148fa846582121614bc007379d671",
+ "start": "2025-11-01T00:00:00+00:00",
+ "end": "2026-11-01T00:00:00+00:00",
+ "hours": 8760,
+ "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+ "dataset": "https://thredds.met.no/thredds/dodsC/fou-hi/norkystv3_800m_m00_be"
+}

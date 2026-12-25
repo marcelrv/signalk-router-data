@@ -19,6 +19,21 @@ the region's water-level file that turns its level into a level above LAT
     MDT, separation = MSL-LAT - mean(zos) over CMEMS_MEAN's pinned months.
     MED `zos` sits about 0.37 m below its static MDT in every month and
     sub-basin, while zos minus its own mean matches the tide gauges (#52).
+  - from `model_native` (MET Norway NorKyst v3 `zeta`, whose zero lies
+    0.10-0.24 m below the tide gauges' mean on NN2000, #54): separation = MSL-LAT
+    from the `norway` layer of the surface (Kartverket "Middelvann over LAT")
+    minus the model's own mean over a year, put on each region's water-level
+    grid by norkyst_mean.py and pinned by sha256 in norkyst_mean.json
+    (NATIVE_MEANS), minus a seasonal margin (NATIVE_MEAN_MARGIN_M). Every
+    build checks that the live model grid is the one of the pinned mean
+    (NATIVE_MEAN_LIVE_GRID). `official_grid`: only nodes inside the `norway`
+    layer get a value (no Swedish or Russian coast), so coverage is judged
+    against MIN_COVERAGE_CLIPPED, or MIN_COVERAGE_REGION where a region has
+    its own floor. A mean older than MEAN_MAX_AGE_DAYS after its
+    window is refused: Kartverket's MSL is for 1996-2014 and land uplift and
+    sea-level rise move today's sea level against it, and the model mean
+    follows the ocean's year-to-year level, so the grid is recomputed and
+    checked again.
   - from `model_native` (RWS DCSM-FM `sep`, near NAP): separation = NAP-LAT
     from the `netherlands` layer of the surface (NLGEO2018 - NLLAT2018, the
     surface of the Dutch charts) plus a per-gauge offset of sep from NAP,
@@ -81,6 +96,7 @@ import cmems_med  # noqa: E402
 import cmems_nws  # noqa: E402
 import msl_lat_surface  # noqa: E402
 import noaa_stofs  # noqa: E402
+import norkyst  # noqa: E402
 import rws_dcsm  # noqa: E402
 from datum_vocab import DATUM_TAGS, wl_filename  # noqa: E402
 from grib2_writer import (  # noqa: E402
@@ -101,6 +117,10 @@ MIN_COVERAGE = 0.98
 # 2026-12-24: 89.9 % Wadden, 89.3 % Delta), so this catches a broken grid,
 # not the clip.
 MIN_COVERAGE_CLIPPED = 0.85
+# Clipped regions with more wet cells outside the official surface than that
+# leaves room for: norkyst_south takes in the Swedish west coast and the
+# Danish Skagen waters, none in Kartverket's grid (76.5 % inside, 2026-12-25).
+MIN_COVERAGE_REGION = {"norkyst_south": 0.70}
 # Water-level sources whose separation is an official surface plus a
 # per-gauge offset of the model level from that surface's height datum:
 # currents source id -> (surface layer in msl-lat.gz, offsets file beside this script).
@@ -323,6 +343,24 @@ def mdt_url(m):
             f"{m['static']}_{m['version']}/{m['file']}")
 
 
+# Model means made by a script of this repository (not CMEMS files): currents
+# source id -> (pin file beside this script, layer of the surface the grid is
+# clipped to). The pin names the mean file, its sha256, window and the model
+# grid it was made on.
+NATIVE_MEANS = {"norkyst": ("norkyst_mean.json", "norway")}
+# grid_sha256 of the live model dataset, compared with the pin on every build.
+NATIVE_MEAN_LIVE_GRID = {"norkyst": lambda: norkyst.live_grid_sha256()}
+# A model mean counts this long after the end of its window: the build refuses
+# it, and the catalog drops `datum_validated` (datum_separation.is_validated).
+MEAN_MAX_AGE_DAYS = {"norkyst": 548}
+# Taken off the separation (towards less water). NorKyst: the gauge check
+# (2026-12-25) gave a bias of 0.00 m at Oslo in Nov-Dec but +0.07 m in May and
+# +0.04 m in August (the model's seasonal cycle and Kartverket's 1996-2014
+# MSL epoch), against validate_datum.BIAS_MAX = +0.10; with 0.05 m the worst
+# month is +0.03 m (Oslo, May 2026).
+NATIVE_MEAN_MARGIN_M = {"norkyst": 0.05}
+
+
 # (Collector module, its currents source id, URL of the mean dynamic topography
 # in its model's static files; None: its water level is already about mean
 # sea level, or the source takes a model mean from CMEMS_MEAN).
@@ -332,6 +370,7 @@ SOURCES = [
     (cmems_med, "cmems_med", None),  # model mean, CMEMS_MEAN
     (cmems_nws, "cmems_nws", mdt_url(CMEMS_MDT["cmems_nws"])),
     (noaa_stofs, "noaa_stofs", None),
+    (norkyst, "norkyst", None),  # model mean of zeta, NATIVE_MEANS
     (rws_dcsm, "rws_dcsm", None),
 ]
 
@@ -470,6 +509,74 @@ def model_mean(m, work_dir):
     xr.Dataset({"mdt": (("latitude", "longitude"), total / len(m["months"]))},
                coords={"latitude": lat, "longitude": lon}).to_netcdf(out)
     return out
+
+
+def native_mean_pin(source_id):
+    """(surface layer, pin path, parsed pin) of a source's model mean."""
+    name, layer = NATIVE_MEANS[source_id]
+    path = os.path.join(HERE, name)
+    with open(path) as f:
+        return layer, path, json.load(f)
+
+
+def mean_too_old(source_id, pin, now=None):
+    """Why a source's pinned model mean is too old to build from, else None."""
+    limit = MEAN_MAX_AGE_DAYS.get(source_id)
+    if limit is None:
+        return None
+    end = datetime.fromisoformat(pin["end"])
+    age = ((now or datetime.now(timezone.utc)) - end).days
+    if age > limit:
+        return f"model mean window ended {end:%Y-%m-%d}, {age} days ago (limit {limit}): recompute it"
+    return None
+
+
+def load_native_mean(pin, work_dir):
+    """The pinned mean file (norkyst_mean.py output) as a dict of arrays, after
+    checking its sha256 and that it is the window and grid the pin names. The
+    file is a path in the repository, or downloaded when the pin gives a URL."""
+    where = pin["file"]
+    if where.startswith("https://"):
+        path = os.path.join(work_dir, os.path.basename(where))
+        download(where, path)
+    else:
+        path = os.path.join(HERE, "..", "..", where)
+    with open(path, "rb") as f:
+        got = hashlib.sha256(f.read()).hexdigest()
+    if got != pin["sha256"]:
+        raise ValueError(f"{where}: sha256 {got}, pinned {pin['sha256']}")
+    with np.load(path) as z:
+        data = {k: z[k] for k in z.files}
+    for key in ("start", "end", "grid_sha256"):
+        if str(data[key]) != str(pin[key]):
+            raise ValueError(f"{where}: {key} {data[key]}, pinned {pin[key]}")
+    return data
+
+
+def native_mean_at(data, rid, grid, nodata_mm=-32768):
+    """The region's mean (metres) at each node of its water-level grid, NaN where
+    it has none. The mean file must have been made on that same grid."""
+    try:
+        values, g = data[f"{rid}__mean_mm"], data[f"{rid}__grid"]
+    except KeyError:
+        raise ValueError(f"{rid}: not in the model mean file") from None
+    want = [grid["lat0"], grid["lon0"], grid["inc_lat"], grid["inc_lon"], grid["ni"], grid["nj"]]
+    if not np.allclose(g, want, rtol=0, atol=1e-6) or values.shape != (grid["nj"], grid["ni"]):
+        raise ValueError(f"{rid}: the model mean is on grid {g.tolist()}, the water level on {want}")
+    return np.where(values == nodata_mm, np.nan, values.astype(np.float64) / 1000.0)
+
+
+def mean_pin_ref(source_id, pin, layer):
+    """What the manifest records of a pinned model mean. `max_age_days` is how
+    long after `window_end` the catalog counts the grid as validated."""
+    ref = {"file": os.path.basename(pin["file"]), "sha256": pin["sha256"],
+           "window_start": pin["start"], "window_end": pin["end"],
+           "grid_sha256": pin["grid_sha256"], "surface_layer": layer}
+    if source_id in MEAN_MAX_AGE_DAYS:
+        ref["max_age_days"] = MEAN_MAX_AGE_DAYS[source_id]
+    if source_id in NATIVE_MEAN_MARGIN_M:
+        ref["margin_m"] = NATIVE_MEAN_MARGIN_M[source_id]
+    return ref
 
 
 def mdt_at(mdt_path, lats, lons):
@@ -615,7 +722,8 @@ def regions_to_do(only=None):
                 continue
             datum = r.get("vertical_datum")
             known = datum == "msl" or (datum == "model_native" and (
-                mdt_url is not None or source_id in GAUGE_OFFSETS or source_id in CMEMS_MEAN))
+                mdt_url is not None or source_id in GAUGE_OFFSETS or source_id in CMEMS_MEAN
+                or source_id in NATIVE_MEANS))
             if not known:
                 print(f"  {rid}: no separation from {datum!r}, skipped", file=sys.stderr)
                 continue
@@ -642,6 +750,34 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
             raise mdt_cache[source_id]
         mdt = mdt_at(mdt_cache[source_id], lats, lons)
         extra = {"datum_method": DATUM_METHOD, "mdt": None, "model_mean": mean_ref(m)}
+    elif datum == "model_native" and source_id in NATIVE_MEANS:
+        layer, _, pin = native_mean_pin(source_id)
+        old = mean_too_old(source_id, pin)
+        if old:
+            raise ValueError(old)
+        if source_id not in mdt_cache:
+            try:
+                mdt_cache[source_id] = load_native_mean(pin, work_dir)
+            except Exception as e:  # noqa: BLE001 - the source's other regions fail alike
+                mdt_cache[source_id] = e
+        if isinstance(mdt_cache[source_id], Exception):
+            raise mdt_cache[source_id]
+        # The model's grid and bathymetry must still be those the mean was made
+        # on: a change in place moves the model's levels, not the pinned mean.
+        live_key = f"{source_id}:live_grid"
+        if live_key not in mdt_cache:
+            try:
+                live = NATIVE_MEAN_LIVE_GRID[source_id]()
+                mdt_cache[live_key] = None if live == pin["grid_sha256"] else ValueError(
+                    f"{source_id}: the model grid is now {live[:12]}, the pinned mean was made on "
+                    f"{pin['grid_sha256'][:12]}: recompute the mean")
+            except Exception as e:  # noqa: BLE001
+                mdt_cache[live_key] = e
+        if mdt_cache[live_key] is not None:
+            raise mdt_cache[live_key]
+        mdt = native_mean_at(mdt_cache[source_id], rid, grid)
+        extra = {"datum_method": "official_grid", "mdt": None,
+                 "model_mean": mean_pin_ref(source_id, pin, layer)}
     elif datum == "model_native" and source_id not in GAUGE_OFFSETS:
         if mdt_url not in mdt_cache:
             path = os.path.join(work_dir, f"mdt_{len(mdt_cache)}.nc")
@@ -669,6 +805,12 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
                  "gauge_offsets": {"file": os.path.basename(table_path), "sha256": table_sha}}
         if source_id in OFFSETS_MAX_AGE_DAYS:  # the catalog's validated status lapses with the table
             extra["gauge_offsets"]["window_end"] = table["window"]["end"]
+    elif source_id in NATIVE_MEANS:
+        layer = NATIVE_MEANS[source_id][1]
+        sep = separation_grid(lats, lons, surface, mdt) - NATIVE_MEAN_MARGIN_M.get(source_id, 0.0)
+        names = msl_lat_surface.source_names(surface, lats.ravel(), lons.ravel()).reshape(lats.shape)
+        sep = np.where(names == layer, sep, np.nan)
+        min_coverage = MIN_COVERAGE_REGION.get(rid, MIN_COVERAGE_CLIPPED)
     else:
         sep = separation_grid(lats, lons, surface, mdt)
     covered = int((np.isfinite(sep) & wet).sum())

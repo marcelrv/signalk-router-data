@@ -19,6 +19,7 @@ on:
       - 'scripts/tide-current/datum_separation.json'
       - 'scripts/tide-current/dcsm_datum_offsets.json'
       - 'scripts/tide-current/bal_datum_offsets.json'
+      - 'scripts/tide-current/norkyst_mean.json'
       - 'scripts/tide-current/generate_datum_separation.py'
       - 'scripts/tide-current/msl_lat_surface.py'
       - '.github/workflows/generate-datum-separation.yml'
@@ -105,5 +106,5 @@ jobs:
             python3 scripts/release_upload.py datum-separation "${new[@]}" \
               --repo "${{ github.repository }}" \
               --title "Datum Separation Grids (water level to LAT and BSCD2000)" \
-              --notes "Static GRIB2 grids that turn the water-level forecasts into levels above Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid of its water-level file. Listed with their hashes in tide-current-index.json (type grib2-datum-separation). LAT below mean sea level: datums/msl-lat.gz (see scripts/EOT20/README.md for sources and licences); DCSM-FM grids: NAP above LAT (NLGEO2018 - NLLAT2018) plus the model offset at Rijkswaterstaat gauges (scripts/tide-current/dcsm_datum_offsets.json, CC0); CMEMS BAL grids: level above BSCD2000 (level_bscd2000 = level + separation), the model offset at CMEMS In Situ BAL gauges (scripts/tide-current/bal_datum_offsets.json). Not for navigation."
+              --notes "Static GRIB2 grids that turn the water-level forecasts into levels above Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid of its water-level file. Listed with their hashes in tide-current-index.json (type grib2-datum-separation). LAT below mean sea level: datums/msl-lat.gz (see scripts/EOT20/README.md for sources and licences); DCSM-FM grids: NAP above LAT (NLGEO2018 - NLLAT2018) plus the model offset at Rijkswaterstaat gauges (scripts/tide-current/dcsm_datum_offsets.json, CC0); CMEMS BAL grids: level above BSCD2000 (level_bscd2000 = level + separation), the model offset at CMEMS In Situ BAL gauges (scripts/tide-current/bal_datum_offsets.json); NorKyst grids: Kartverket MSL above LAT minus the model's mean over a year (scripts/tide-current/norkyst_mean.json, data from MET Norway, CC BY 4.0). Not for navigation."
           fi

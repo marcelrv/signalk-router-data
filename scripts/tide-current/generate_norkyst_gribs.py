@@ -48,6 +48,7 @@ wheels), eccodes.
 """
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -88,6 +89,61 @@ MIN_STEPS_FOR_STUCK_CHECK = 13
 # region whose water-level step would start after the budget skips it, a zeta
 # read checks it before every chunk, and the later regions skip too.
 WL_TIME_BUDGET_S = 40 * 60
+MEAN_PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "norkyst_mean.json")
+
+
+GRID_CHECK_TIMEOUT_S = 10 * 60
+
+
+def _grid_hash_child(conn):
+    """In a child process: send ("ok", hash) or ("error", text)."""
+    try:
+        conn.send(("ok", norkyst.live_grid_sha256()))
+    except Exception as e:  # noqa: BLE001
+        conn.send(("error", f"{type(e).__name__}: {e}"))
+    conn.close()
+
+
+def live_grid_hash(timeout=GRID_CHECK_TIMEOUT_S, target=_grid_hash_child):
+    """(hash, None) or (None, why): norkyst.live_grid_sha256 in a child process
+    on its own connection, killed after `timeout` s, so a stalled transfer
+    cannot hold up the currents and no netCDF call runs beside theirs
+    (netcdf-c is not thread-safe)."""
+    import multiprocessing
+    ctx = multiprocessing.get_context("spawn")
+    parent, child = ctx.Pipe(duplex=False)
+    p = ctx.Process(target=target, args=(child,), daemon=True)
+    p.start()
+    child.close()
+    try:
+        if not parent.poll(timeout):
+            return None, f"the grid check took over {timeout} s"
+        kind, value = parent.recv()
+    except EOFError:
+        return None, "the grid check ended without an answer"
+    finally:
+        if p.is_alive():
+            p.kill()
+        p.join(10)
+        parent.close()
+    return (value, None) if kind == "ok" else (None, f"the grid could not be checked: {value}")
+
+
+def grid_changed(pin_path=MEAN_PIN):
+    """Why the water level must not be written, or None: the model grid and
+    bathymetry must be those the pinned model mean was made on, or the LAT
+    separation the catalog offers for these files no longer fits them (#54)."""
+    with open(pin_path) as f:
+        pinned = json.load(f)["grid_sha256"]
+    live, why = live_grid_hash()
+    if live is None:
+        return why
+    if live == pinned:
+        return None
+    return (f"the model grid is now {live[:12]}, the pinned mean (norkyst_mean.json) was made "
+            f"on {pinned[:12]}: recompute the mean (norkyst_mean.py) and the separation grids")
+
+
 # Tolerance around 00 UTC for snapping forecast_reference_time. MET Norway
 # rewrites the day's _AN.nc around 21:45 UTC with a reference time that
 # drifts slightly before midnight (seen 22:58Z..23:54Z) while the time axis
@@ -375,6 +431,11 @@ def main():
 
     generated, failed, wl_failed = 0, [], []
     wl_state = {"zeta_failed": False, "stop_reason": "", "deadline": t0 + WL_TIME_BUDGET_S}
+    if not args.no_waterlevel:
+        changed = grid_changed()
+        if changed:
+            print(f"WATER LEVEL STOPPED: {changed}", file=sys.stderr)
+            wl_state.update(zeta_failed=True, stop_reason=changed)
     try:
         for rid in selected:
             r = REGIONS[rid]

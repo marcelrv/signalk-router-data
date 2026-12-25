@@ -19,12 +19,20 @@ value at a position.
 1. **France**: Shom BathyElli v2.1, NM minus ZH (mean level minus chart
    datum), gridded at 0.01° within 2 km of its points. Licence Ouverte
    Etalab 2.0.
-2. **Denmark**: SDFI DKMSL(2023) minus DKLAT(2023), within the EPSG area of
+2. **Norway** (mainland coast, out to the territorial border): Kartverket's
+   [Middelvann over LAT](https://kartkatalog.geonorge.no/metadata/dd1c9967-86c4-479c-b7b4-fc326c5d8783)
+   v2026b, mean sea level (1996-2014) above LAT, rounded down to whole cm (0.005° × 0.01°,
+   standard error 2.4 cm median). CC BY 4.0, from Geonorge. Ahead of Denmark,
+   whose DKLAT area of use reaches over the Norwegian south coast. LAT is the
+   Norwegian charts' datum (sjøkartnull) north of Utsira; from Utsira to Sweden
+   sjøkartnull lies 0.2 m below LAT (0.3 m in the inner Oslofjord), so there
+   the level reads that much low against the charts.
+3. **Denmark**: SDFI DKMSL(2023) minus DKLAT(2023), within the EPSG area of
    use of DKLAT. CC BY 4.0, from the PROJ CDN.
-3. **Netherlands**: NSGI NLGEO2018 (NAP, standing in for mean sea level)
+4. **Netherlands**: NSGI NLGEO2018 (NAP, standing in for mean sea level)
    minus NLLAT2018, within its EPSG area of use. CC BY 4.0, from the PROJ
    CDN.
-4. **French overseas ports**: Shom's [Références Altimétriques
+5. **French overseas ports**: Shom's [Références Altimétriques
    Maritimes](https://diffusion.shom.fr/references-altimetriques-maritimes-ram.html)
    (RAM, Licence Ouverte Etalab 2.0) give mean sea level above chart datum
    (NM) at 162 ports of New Caledonia, Polynesia, the Antilles, Guiana,
@@ -34,7 +42,7 @@ value at a position.
    median -0.01 m; 13 % give more than 0.1 m too much water, 2.3 % more
    than 0.3 m.
    Metropolitan ports are left out: BathyElli covers them.
-5. **Everywhere else**: the [EOT20](https://doi.org/10.17882/79489) tide
+6. **Everywhere else**: the [EOT20](https://doi.org/10.17882/79489) tide
    model (DGFI-TUM, CC BY 4.0) on its 1/8° grid. LAT is the lowest tide
    predicted hourly over 19 years from its astronomical constituents (S1,
    SA and SSA left out). Within 100 km of a coastal tide gauge of
@@ -82,11 +90,23 @@ is metres LAT lies below MSL; `nodata` marks no value.
 - From https://cdn.proj.org: `dk_sdfi_dkmsl_2023.tif`,
   `dk_sdfi_dklat_2023.tif`, `nl_nsgi_nlgeo2018.tif`,
   `nl_nsgi_nllat2018.tif`.
+- Kartverket "Middelvann over LAT" v2026b as NetCDF
+  (`MeanSeaLevel1996-2014_above_LAT_v2026b.nc`): Geonorge download
+  (https://kartkatalog.geonorge.no/metadata/dd1c9967-86c4-479c-b7b4-fc326c5d8783,
+  area "Hele landet", format NetCDF; also anonymously through
+  `https://nedlasting.geonorge.no/api/order`). The script checks its
+  `model_version`.
 
 ```sh
 pip install -r requirements.txt
 python3 msl_lat.py --eot20 <dir>/ocean_tides --ticon TICON_3.txt \
-  --bathyelli <dir> --proj <dir> --ram RAM.csv ../../datums/msl-lat.gz
+  --bathyelli <dir> --proj <dir> --ram RAM.csv \
+  --kartverket MeanSeaLevel1996-2014_above_LAT_v2026b.nc ../../datums/msl-lat.gz
 ```
 
 It takes about 15 minutes on four cores and 4 GB of memory.
+
+The `norway` grid was added in #54 by inserting it into the existing file, so
+the other grids kept their bytes: a full rebuild with other library versions
+moved 53 of the 2.75 million EOT20 cells by 1-2 cm (2026-12-25), which would
+have rebuilt separation grids of unrelated regions.

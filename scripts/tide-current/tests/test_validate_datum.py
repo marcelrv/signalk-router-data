@@ -537,7 +537,8 @@ def gauge_entry_problems(g, to_datum="lat"):
             on_cd = gauge_obs.is_bscd2000(datum)
         else:
             on_cd = (name in gauge_obs.CHART_DATUM_NAMES or name == "zero_hydrographique"
-                     or (g.get("source") == "coops" and name in gauge_obs.COOPS_CHART_DATUMS))
+                     or (g.get("source") == "coops" and name in gauge_obs.COOPS_CHART_DATUMS)
+                     or (g.get("source") == "kartverket" and name == "lat" == to_datum))
         if not on_cd and not sourced_offset(reason, OFFSET_SOURCES.get(datum, ())):
             problems.append(f"datum {datum!r} is not chart datum: the reason must be "
                             f"'offset = <what>, <source>', not {reason!r}")

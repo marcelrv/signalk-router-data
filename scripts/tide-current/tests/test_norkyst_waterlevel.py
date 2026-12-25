@@ -179,6 +179,7 @@ def test_off_reads_no_zeta(tmp_path):
 def _patch_main(monkeypatch, tmp_path, ds, regions, extra=()):
     monkeypatch.setattr(gen, "_open", lambda: ds)
     monkeypatch.setattr(gen, "REGIONS", regions)
+    monkeypatch.setattr(gen, "grid_changed", lambda: None)
     monkeypatch.setattr(sys, "argv", ["g", "--output-dir", str(tmp_path),
                                       "--forecast-hours", str(NT - 1), *extra])
 
@@ -451,3 +452,49 @@ def test_currents_on_disk_before_zeta_read(tmp_path, monkeypatch):
     monkeypatch.setattr(gen, "read_zeta", fn)
     _run(tmp_path, FakeDs())
     assert seen == [True]
+
+
+def test_main_stops_the_water_level_when_the_model_grid_changed(tmp_path, monkeypatch):
+    ds = FakeDs()
+    _patch_main(monkeypatch, tmp_path, ds, _regions(2))
+    monkeypatch.setattr(gen, "grid_changed", lambda: "the model grid is now cdcd")
+    with pytest.raises(SystemExit) as e:
+        gen.main()
+    assert e.value.code == 2
+    assert ds.zeta_reads == 0
+    assert len(list(tmp_path.glob("*_currents.grb2"))) == 2 and not list(tmp_path.glob("*_wl_*"))
+
+
+def test_grid_changed_compares_with_the_pinned_mean(tmp_path, monkeypatch):
+    import json
+    pin = tmp_path / "pin.json"
+    pin.write_text(json.dumps({"grid_sha256": "ab" * 32}))
+    monkeypatch.setattr(gen, "live_grid_hash", lambda: ("ab" * 32, None))
+    assert gen.grid_changed(str(pin)) is None
+    monkeypatch.setattr(gen, "live_grid_hash", lambda: ("cd" * 32, None))
+    assert "recompute the mean" in gen.grid_changed(str(pin))
+    monkeypatch.setattr(gen, "live_grid_hash", lambda: (None, "the grid check took over 600 s"))
+    assert "took over" in gen.grid_changed(str(pin))
+
+
+def _child_hangs(conn):
+    import time
+    time.sleep(60)
+
+
+def _child_fails(conn):
+    conn.send(("error", "OSError: NetCDF: Access failure"))
+
+
+def _child_ok(conn):
+    conn.send(("ok", "ab" * 32))
+
+
+def test_live_grid_hash_runs_in_a_child_and_gives_up_in_time():
+    import time
+    t0 = time.monotonic()
+    assert gen.live_grid_hash(timeout=2, target=_child_hangs) == (None, "the grid check took over 2 s")
+    assert time.monotonic() - t0 < 30
+    assert gen.live_grid_hash(timeout=30, target=_child_ok) == ("ab" * 32, None)
+    live, why = gen.live_grid_hash(timeout=30, target=_child_fails)
+    assert live is None and "Access failure" in why

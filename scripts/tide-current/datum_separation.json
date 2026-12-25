@@ -1,5 +1,5 @@
 {
- "surface_attribution": "Chart datum below MSL: Shom BathyElli and R\u00e9f\u00e9rences Altim\u00e9triques Maritimes (Licence Ouverte Etalab 2.0); SDFI DKLAT, DKMSL and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, https://doi.org/10.17882/79489 (CC BY 4.0); TICON-3, Hart-Davis et al. 2022, https://doi.org/10.1594/PANGAEA.951610 (CC BY 4.0)",
+ "surface_attribution": "Chart datum below MSL: Shom BathyElli and R\u00e9f\u00e9rences Altim\u00e9triques Maritimes (Licence Ouverte Etalab 2.0); SDFI DKLAT, DKMSL and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); Kartverket Middelvann over LAT v2026b (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, https://doi.org/10.17882/79489 (CC BY 4.0); TICON-3, Hart-Davis et al. 2022, https://doi.org/10.1594/PANGAEA.951610 (CC BY 4.0)",
  "grids": [
   {
    "region_id": "bal_bothnian_bay",
@@ -651,6 +651,114 @@
    "to_datum": "lat",
    "datum_method": "tide_model_grid",
    "mdt": null
+  },
+  {
+   "region_id": "norkyst_nordland",
+   "currents_source_id": "norkyst",
+   "bounds": {
+    "min_lat": 63.7,
+    "max_lat": 67.9984,
+    "min_lon": 9.5,
+    "max_lon": 16.9976
+   },
+   "filename": "norkyst_nordland_sep_native_lat_cc5b059e92ca.grb2",
+   "sha256": "cc5b059e92ca5abd82367f957ba038348057c6383a1c0549ec54d1c504e73ad7",
+   "size_bytes": 59841,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "official_grid",
+   "mdt": null,
+   "model_mean": {
+    "file": "norkyst_mean_20251101_20261101.npz",
+    "sha256": "e75f6a629b510d90c035564f4eb3131ec63148fa846582121614bc007379d671",
+    "window_start": "2025-11-01T00:00:00+00:00",
+    "window_end": "2026-11-01T00:00:00+00:00",
+    "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+    "surface_layer": "norway",
+    "max_age_days": 548,
+    "margin_m": 0.05
+   }
+  },
+  {
+   "region_id": "norkyst_north",
+   "currents_source_id": "norkyst",
+   "bounds": {
+    "min_lat": 67.5,
+    "max_lat": 71.5032,
+    "min_lon": 12.0,
+    "max_lon": 31.4814
+   },
+   "filename": "norkyst_north_sep_native_lat_a1248e739a59.grb2",
+   "sha256": "a1248e739a59d514c0d0e4659ccd59f37e6af8cb8bd692894a5499940c4e2c37",
+   "size_bytes": 57778,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "official_grid",
+   "mdt": null,
+   "model_mean": {
+    "file": "norkyst_mean_20251101_20261101.npz",
+    "sha256": "e75f6a629b510d90c035564f4eb3131ec63148fa846582121614bc007379d671",
+    "window_start": "2025-11-01T00:00:00+00:00",
+    "window_end": "2026-11-01T00:00:00+00:00",
+    "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+    "surface_layer": "norway",
+    "max_age_days": 548,
+    "margin_m": 0.05
+   }
+  },
+  {
+   "region_id": "norkyst_south",
+   "currents_source_id": "norkyst",
+   "bounds": {
+    "min_lat": 57.8,
+    "max_lat": 60.1976,
+    "min_lon": 5.5,
+    "max_lon": 11.506
+   },
+   "filename": "norkyst_south_sep_native_lat_f8ae35ffe024.grb2",
+   "sha256": "f8ae35ffe02496710641c6a3cbd2c439638addccebe4212480a7b06314d9b562",
+   "size_bytes": 54945,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "official_grid",
+   "mdt": null,
+   "model_mean": {
+    "file": "norkyst_mean_20251101_20261101.npz",
+    "sha256": "e75f6a629b510d90c035564f4eb3131ec63148fa846582121614bc007379d671",
+    "window_start": "2025-11-01T00:00:00+00:00",
+    "window_end": "2026-11-01T00:00:00+00:00",
+    "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+    "surface_layer": "norway",
+    "max_age_days": 548,
+    "margin_m": 0.05
+   }
+  },
+  {
+   "region_id": "norkyst_west",
+   "currents_source_id": "norkyst",
+   "bounds": {
+    "min_lat": 58.8,
+    "max_lat": 63.9948,
+    "min_lon": 4.0,
+    "max_lon": 11.0074
+   },
+   "filename": "norkyst_west_sep_native_lat_993d051eea5f.grb2",
+   "sha256": "993d051eea5f96a11028836c6d4c9c0e604988870abf337f4a809a13923b4cd1",
+   "size_bytes": 66261,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "official_grid",
+   "mdt": null,
+   "model_mean": {
+    "file": "norkyst_mean_20251101_20261101.npz",
+    "sha256": "e75f6a629b510d90c035564f4eb3131ec63148fa846582121614bc007379d671",
+    "window_start": "2025-11-01T00:00:00+00:00",
+    "window_end": "2026-11-01T00:00:00+00:00",
+    "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+    "surface_layer": "norway",
+    "max_age_days": 548,
+    "margin_m": 0.05
+   }
   }
  ]
 }

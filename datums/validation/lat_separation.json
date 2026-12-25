@@ -5434,6 +5434,1198 @@
      ]
     }
    ]
+  },
+  "norkyst_nordland": {
+   "verdict": "pass",
+   "sha256": "cc5b059e92ca5abd82367f957ba038348057c6383a1c0549ec54d1c504e73ad7",
+   "gauges": [
+    {
+     "id": "BOO",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.69,
+     "bias_m": -0.125,
+     "median_m": -0.121,
+     "rmse_m": 0.179,
+     "drmse_m": 0.128,
+     "amp_ratio": 1.014,
+     "lag_min": 0,
+     "p95_m": 0.088,
+     "p95_calm_m": 0.051,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.81,
+     "cell": [
+      67.2964,
+      14.384
+     ],
+     "separation_m": 1.868,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "TAZ",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.54,
+     "bias_m": -0.122,
+     "median_m": -0.12,
+     "rmse_m": 0.171,
+     "drmse_m": 0.12,
+     "amp_ratio": 1.018,
+     "lag_min": 0,
+     "p95_m": 0.081,
+     "p95_calm_m": 0.06,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.14,
+     "cell": [
+      66.4864,
+      12.0872
+     ],
+     "separation_m": 1.753,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "RVK",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.54,
+     "bias_m": -0.121,
+     "median_m": -0.121,
+     "rmse_m": 0.17,
+     "drmse_m": 0.119,
+     "amp_ratio": 1.017,
+     "lag_min": 0,
+     "p95_m": 0.086,
+     "p95_calm_m": 0.077,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.73,
+     "cell": [
+      64.8448,
+      11.2424
+     ],
+     "separation_m": 1.727,
+     "obs_datums": [
+      "LAT"
+     ]
+    }
+   ]
+  },
+  "norkyst_north": {
+   "verdict": "pass",
+   "sha256": "a1248e739a59d514c0d0e4659ccd59f37e6af8cb8bd692894a5499940c4e2c37",
+   "gauges": [
+    {
+     "id": "HVG",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.67,
+     "bias_m": -0.154,
+     "median_m": -0.148,
+     "rmse_m": 0.208,
+     "drmse_m": 0.14,
+     "amp_ratio": 1.036,
+     "lag_min": 0,
+     "p95_m": 0.046,
+     "p95_calm_m": 0.037,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.5,
+     "cell": [
+      70.9848,
+      25.974
+     ],
+     "separation_m": 1.908,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "HFT",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.695,
+     "bias_m": -0.14,
+     "median_m": -0.133,
+     "rmse_m": 0.194,
+     "drmse_m": 0.134,
+     "amp_ratio": 1.058,
+     "lag_min": 0,
+     "p95_m": 0.064,
+     "p95_calm_m": 0.057,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.43,
+     "cell": [
+      70.668,
+      23.6724
+     ],
+     "separation_m": 1.909,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "VAW",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.94,
+     "bias_m": -0.138,
+     "median_m": -0.124,
+     "rmse_m": 0.199,
+     "drmse_m": 0.143,
+     "amp_ratio": 1.029,
+     "lag_min": 0,
+     "p95_m": 0.081,
+     "p95_calm_m": 0.066,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.62,
+     "cell": [
+      70.38,
+      31.1115
+     ],
+     "separation_m": 2.204,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "TOS",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.675,
+     "bias_m": -0.13,
+     "median_m": -0.132,
+     "rmse_m": 0.187,
+     "drmse_m": 0.135,
+     "amp_ratio": 1.062,
+     "lag_min": 10,
+     "p95_m": 0.085,
+     "p95_calm_m": 0.067,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.35,
+     "cell": [
+      69.6456,
+      18.9459
+     ],
+     "separation_m": 1.883,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "ANX",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.33,
+     "bias_m": -0.163,
+     "median_m": -0.168,
+     "rmse_m": 0.202,
+     "drmse_m": 0.119,
+     "amp_ratio": 1.025,
+     "lag_min": 0,
+     "p95_m": 0.045,
+     "p95_calm_m": -0.007,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.71,
+     "cell": [
+      69.3288,
+      16.1511
+     ],
+     "separation_m": 1.553,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "HAR",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.4,
+     "bias_m": -0.132,
+     "median_m": -0.135,
+     "rmse_m": 0.18,
+     "drmse_m": 0.122,
+     "amp_ratio": 1.028,
+     "lag_min": 0,
+     "p95_m": 0.061,
+     "p95_calm_m": 0.037,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.81,
+     "cell": [
+      68.796,
+      16.5621
+     ],
+     "separation_m": 1.616,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "NVK",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.87,
+     "bias_m": -0.115,
+     "median_m": -0.118,
+     "rmse_m": 0.181,
+     "drmse_m": 0.14,
+     "amp_ratio": 1.022,
+     "lag_min": 0,
+     "p95_m": 0.113,
+     "p95_calm_m": 0.083,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.74,
+     "cell": [
+      68.4216,
+      17.4252
+     ],
+     "separation_m": 2.021,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "KAB",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.77,
+     "bias_m": -0.151,
+     "median_m": -0.154,
+     "rmse_m": 0.201,
+     "drmse_m": 0.133,
+     "amp_ratio": 1.002,
+     "lag_min": 0,
+     "p95_m": 0.068,
+     "p95_calm_m": 0.031,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.03,
+     "cell": [
+      68.2056,
+      14.466
+     ],
+     "separation_m": 1.943,
+     "obs_datums": [
+      "LAT"
+     ]
+    }
+   ]
+  },
+  "norkyst_south": {
+   "verdict": "pass",
+   "sha256": "f8ae35ffe02496710641c6a3cbd2c439638addccebe4212480a7b06314d9b562",
+   "gauges": [
+    {
+     "id": "OSL",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.416,
+     "bias_m": -0.046,
+     "median_m": -0.056,
+     "rmse_m": 0.16,
+     "drmse_m": 0.154,
+     "amp_ratio": 0.924,
+     "lag_min": 40,
+     "p95_m": 0.21,
+     "p95_calm_m": 0.183,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.18 m > +0.15"
+     ],
+     "km": 0.69,
+     "cell": [
+      59.9024,
+      10.736
+     ],
+     "separation_m": 0.561,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "LEH",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.75,
+     "bias_m": -0.157,
+     "median_m": -0.154,
+     "rmse_m": 0.198,
+     "drmse_m": 0.121,
+     "amp_ratio": 0.838,
+     "lag_min": 10,
+     "p95_m": 0.022,
+     "p95_calm_m": 0.002,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.22,
+     "cell": [
+      59.7656,
+      5.5
+     ],
+     "separation_m": 0.957,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SOY",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.41,
+     "bias_m": -0.059,
+     "median_m": -0.061,
+     "rmse_m": 0.155,
+     "drmse_m": 0.143,
+     "amp_ratio": 0.894,
+     "lag_min": 60,
+     "p95_m": 0.172,
+     "p95_calm_m": 0.161,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.16 m > +0.15"
+     ],
+     "km": 0.3,
+     "cell": [
+      59.708,
+      10.274
+     ],
+     "separation_m": 0.524,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "OSC",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.4,
+     "bias_m": -0.055,
+     "median_m": -0.056,
+     "rmse_m": 0.153,
+     "drmse_m": 0.143,
+     "amp_ratio": 0.918,
+     "lag_min": 30,
+     "p95_m": 0.178,
+     "p95_calm_m": 0.157,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.16 m > +0.15"
+     ],
+     "km": 0.31,
+     "cell": [
+      59.6792,
+      10.61
+     ],
+     "separation_m": 0.546,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "VIK",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.37,
+     "bias_m": -0.062,
+     "median_m": -0.063,
+     "rmse_m": 0.139,
+     "drmse_m": 0.124,
+     "amp_ratio": 0.905,
+     "lag_min": 0,
+     "p95_m": 0.125,
+     "p95_calm_m": 0.118,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.58,
+     "cell": [
+      59.0312,
+      10.946
+     ],
+     "separation_m": 0.523,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "HRO",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.34,
+     "bias_m": -0.092,
+     "median_m": -0.087,
+     "rmse_m": 0.158,
+     "drmse_m": 0.128,
+     "amp_ratio": 0.928,
+     "lag_min": 0,
+     "p95_m": 0.096,
+     "p95_calm_m": 0.083,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.14,
+     "cell": [
+      58.9952,
+      9.854
+     ],
+     "separation_m": 0.506,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SVG",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.48,
+     "bias_m": -0.154,
+     "median_m": -0.163,
+     "rmse_m": 0.197,
+     "drmse_m": 0.123,
+     "amp_ratio": 0.629,
+     "lag_min": 0,
+     "p95_m": 0.038,
+     "p95_calm_m": -0.004,
+     "storm_days": 6,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.36,
+     "cell": [
+      58.9736,
+      5.724
+     ],
+     "separation_m": 0.704,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SBG",
+     "source": "kartverket",
+     "verdict": "excluded",
+     "reasons": [
+      "Kartverket serves no gauge here: its observations at Sandnes are the tide for Sandnes plus the weather effect measured at Stavanger (obscode SVG), checked 2026-12-25"
+     ]
+    },
+    {
+     "id": "SIE",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.23,
+     "bias_m": -0.165,
+     "median_m": -0.164,
+     "rmse_m": 0.202,
+     "drmse_m": 0.117,
+     "amp_ratio": 0.492,
+     "lag_min": -50,
+     "p95_m": 0.002,
+     "p95_calm_m": -0.013,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.68,
+     "cell": [
+      58.5056,
+      5.78
+     ],
+     "separation_m": 0.466,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "EYD",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.32,
+     "bias_m": -0.111,
+     "median_m": -0.1,
+     "rmse_m": 0.171,
+     "drmse_m": 0.129,
+     "amp_ratio": 0.906,
+     "lag_min": 0,
+     "p95_m": 0.081,
+     "p95_calm_m": 0.077,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.39,
+     "cell": [
+      58.4912,
+      8.874
+     ],
+     "separation_m": 0.521,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "TRG",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.29,
+     "bias_m": -0.156,
+     "median_m": -0.147,
+     "rmse_m": 0.195,
+     "drmse_m": 0.118,
+     "amp_ratio": 0.896,
+     "lag_min": 0,
+     "p95_m": 0.016,
+     "p95_calm_m": 0.008,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.33,
+     "cell": [
+      58.0088,
+      7.558
+     ],
+     "separation_m": 0.513,
+     "obs_datums": [
+      "LAT"
+     ]
+    }
+   ]
+  },
+  "norkyst_west": {
+   "verdict": "pass",
+   "sha256": "993d051eea5f96a11028836c6d4c9c0e604988870abf337f4a809a13923b4cd1",
+   "gauges": [
+    {
+     "id": "MSU",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.43,
+     "bias_m": -0.131,
+     "median_m": -0.139,
+     "rmse_m": 0.18,
+     "drmse_m": 0.123,
+     "amp_ratio": 1.012,
+     "lag_min": 0,
+     "p95_m": 0.085,
+     "p95_calm_m": 0.038,
+     "storm_days": 5,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.56,
+     "cell": [
+      63.8652,
+      8.6716
+     ],
+     "separation_m": 1.629,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "TRD",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.676,
+     "bias_m": -0.093,
+     "median_m": -0.101,
+     "rmse_m": 0.164,
+     "drmse_m": 0.135,
+     "amp_ratio": 1.025,
+     "lag_min": 0,
+     "p95_m": 0.131,
+     "p95_calm_m": 0.128,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.39,
+     "cell": [
+      63.4332,
+      10.3891
+     ],
+     "separation_m": 1.837,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "HEI",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.49,
+     "bias_m": -0.118,
+     "median_m": -0.126,
+     "rmse_m": 0.169,
+     "drmse_m": 0.121,
+     "amp_ratio": 0.997,
+     "lag_min": 0,
+     "p95_m": 0.088,
+     "p95_calm_m": 0.074,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.41,
+     "cell": [
+      63.4224,
+      9.1067
+     ],
+     "separation_m": 1.672,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "KSU",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.34,
+     "bias_m": -0.148,
+     "median_m": -0.151,
+     "rmse_m": 0.191,
+     "drmse_m": 0.12,
+     "amp_ratio": 0.996,
+     "lag_min": 0,
+     "p95_m": 0.045,
+     "p95_calm_m": 0.038,
+     "storm_days": 2,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.11,
+     "cell": [
+      63.1092,
+      7.7556
+     ],
+     "separation_m": 1.519,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "AES",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.25,
+     "bias_m": -0.159,
+     "median_m": -0.164,
+     "rmse_m": 0.201,
+     "drmse_m": 0.123,
+     "amp_ratio": 0.987,
+     "lag_min": 0,
+     "p95_m": 0.029,
+     "p95_calm_m": 0.004,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.29,
+     "cell": [
+      62.472,
+      6.1526
+     ],
+     "separation_m": 1.434,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "MAY",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.18,
+     "bias_m": -0.161,
+     "median_m": -0.17,
+     "rmse_m": 0.198,
+     "drmse_m": 0.115,
+     "amp_ratio": 0.969,
+     "lag_min": 0,
+     "p95_m": 0.014,
+     "p95_calm_m": -0.014,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.76,
+     "cell": [
+      61.932,
+      5.0992
+     ],
+     "separation_m": 1.373,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "KAZ",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.07,
+     "bias_m": -0.106,
+     "median_m": -0.106,
+     "rmse_m": 0.161,
+     "drmse_m": 0.121,
+     "amp_ratio": 0.95,
+     "lag_min": 0,
+     "p95_m": 0.084,
+     "p95_calm_m": 0.042,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.92,
+     "cell": [
+      61.1652,
+      7.2518
+     ],
+     "separation_m": 1.23,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "BOH",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 1.04,
+     "bias_m": -0.173,
+     "median_m": -0.176,
+     "rmse_m": 0.209,
+     "drmse_m": 0.116,
+     "amp_ratio": 0.923,
+     "lag_min": 0,
+     "p95_m": -0.003,
+     "p95_calm_m": -0.02,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.67,
+     "cell": [
+      61.122,
+      5.3282
+     ],
+     "separation_m": 1.232,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "BRJ",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.92,
+     "bias_m": -0.134,
+     "median_m": -0.133,
+     "rmse_m": 0.197,
+     "drmse_m": 0.144,
+     "amp_ratio": 0.842,
+     "lag_min": 10,
+     "p95_m": 0.102,
+     "p95_calm_m": 0.065,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.61,
+     "cell": [
+      60.4956,
+      6.8854
+     ],
+     "separation_m": 1.097,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "BGO",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.95,
+     "bias_m": -0.152,
+     "median_m": -0.154,
+     "rmse_m": 0.19,
+     "drmse_m": 0.115,
+     "amp_ratio": 0.882,
+     "lag_min": 10,
+     "p95_m": 0.017,
+     "p95_calm_m": 0.004,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.84,
+     "cell": [
+      60.3984,
+      5.3053
+     ],
+     "separation_m": 1.165,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "OSL",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.413,
+     "bias_m": -0.049,
+     "median_m": -0.06,
+     "rmse_m": 0.161,
+     "drmse_m": 0.154,
+     "amp_ratio": 0.924,
+     "lag_min": 40,
+     "p95_m": 0.207,
+     "p95_calm_m": 0.18,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.18 m > +0.15"
+     ],
+     "km": 0.78,
+     "cell": [
+      59.9016,
+      10.7326
+     ],
+     "separation_m": 0.558,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "LEH",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.75,
+     "bias_m": -0.157,
+     "median_m": -0.155,
+     "rmse_m": 0.198,
+     "drmse_m": 0.121,
+     "amp_ratio": 0.84,
+     "lag_min": 10,
+     "p95_m": 0.022,
+     "p95_calm_m": 0.002,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.72,
+     "cell": [
+      59.7612,
+      5.5114
+     ],
+     "separation_m": 0.957,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SOY",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.41,
+     "bias_m": -0.059,
+     "median_m": -0.061,
+     "rmse_m": 0.155,
+     "drmse_m": 0.143,
+     "amp_ratio": 0.894,
+     "lag_min": 60,
+     "p95_m": 0.172,
+     "p95_calm_m": 0.161,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.16 m > +0.15"
+     ],
+     "km": 0.39,
+     "cell": [
+      59.7072,
+      10.2746
+     ],
+     "separation_m": 0.524,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "OSC",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.4,
+     "bias_m": -0.056,
+     "median_m": -0.057,
+     "rmse_m": 0.154,
+     "drmse_m": 0.143,
+     "amp_ratio": 0.915,
+     "lag_min": 30,
+     "p95_m": 0.175,
+     "p95_calm_m": 0.155,
+     "storm_days": 4,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "p95 +0.15 m > +0.15"
+     ],
+     "km": 0.65,
+     "cell": [
+      59.6748,
+      10.5952
+     ],
+     "separation_m": 0.546,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "VIK",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.369,
+     "bias_m": -0.062,
+     "median_m": -0.062,
+     "rmse_m": 0.139,
+     "drmse_m": 0.124,
+     "amp_ratio": 0.906,
+     "lag_min": 0,
+     "p95_m": 0.124,
+     "p95_calm_m": 0.117,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.66,
+     "cell": [
+      59.0376,
+      10.9387
+     ],
+     "separation_m": 0.524,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "HRO",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.34,
+     "bias_m": -0.092,
+     "median_m": -0.087,
+     "rmse_m": 0.158,
+     "drmse_m": 0.128,
+     "amp_ratio": 0.928,
+     "lag_min": 0,
+     "p95_m": 0.096,
+     "p95_calm_m": 0.082,
+     "storm_days": 3,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.36,
+     "cell": [
+      58.9944,
+      9.8624
+     ],
+     "separation_m": 0.506,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SVG",
+     "source": "kartverket",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "norway",
+     "sep_surface_m": 0.48,
+     "bias_m": -0.154,
+     "median_m": -0.162,
+     "rmse_m": 0.197,
+     "drmse_m": 0.123,
+     "amp_ratio": 0.629,
+     "lag_min": 0,
+     "p95_m": 0.038,
+     "p95_calm_m": -0.004,
+     "storm_days": 6,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.61,
+     "cell": [
+      58.9728,
+      5.7404
+     ],
+     "separation_m": 0.704,
+     "obs_datums": [
+      "LAT"
+     ]
+    },
+    {
+     "id": "SBG",
+     "source": "kartverket",
+     "verdict": "excluded",
+     "reasons": [
+      "Kartverket serves no gauge here: its observations at Sandnes are the tide for Sandnes plus the weather effect measured at Stavanger (obscode SVG), checked 2026-12-25"
+     ]
+    }
+   ]
   }
  }
 }

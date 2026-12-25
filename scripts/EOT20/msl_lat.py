@@ -6,7 +6,9 @@ The file holds several grids; a reader takes the first one with a value:
 1. National surfaces where they are open, which match the charts there:
    France (Shom BathyElli NM - ZH, Licence Ouverte Etalab 2.0), Denmark
    (SDFI DKMSL - DKLAT) and the Netherlands (NSGI NLGEO2018 - NLLAT2018;
-   NAP stands in for mean sea level), both CC BY 4.0 from the PROJ CDN.
+   NAP stands in for mean sea level), both CC BY 4.0 from the PROJ CDN, and
+   mainland Norway (Kartverket "Middelvann over LAT", MSL 1996-2014 above
+   LAT, CC BY 4.0 from Geonorge).
 2. Around the overseas French ports of Shom's Références Altimétriques
    Maritimes (RAM, Licence Ouverte Etalab 2.0: New Caledonia, Polynesia,
    the Antilles, Guiana, Réunion, Mayotte, Saint-Pierre-et-Miquelon): EOT20 scaled to the ports' mean sea
@@ -19,7 +21,7 @@ The file holds several grids; a reader takes the first one with a value:
    margin from how far that still misses the gauges (leave-one-out).
 
     python3 msl_lat.py --eot20 DIR --ticon TICON_3.txt --bathyelli DIR --proj DIR \
-        --ram RAM.csv OUT.gz
+        --ram RAM.csv --kartverket MeanSeaLevel1996-2014_above_LAT_v2026b.nc OUT.gz
 """
 
 import argparse
@@ -83,7 +85,7 @@ TICON_NAMES = {
 
 ATTRIBUTION = (
     "Chart datum below MSL: Shom BathyElli and Références Altimétriques Maritimes (Licence Ouverte Etalab 2.0); SDFI DKLAT, DKMSL "
-    "and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, "
+    "and NSGI NLLAT2018, NLGEO2018 (CC BY 4.0); Kartverket Middelvann over LAT v2026b (CC BY 4.0); EOT20, Hart-Davis et al. 2021, DGFI-TUM, "
     "https://doi.org/10.17882/79489 (CC BY 4.0); TICON-3, Hart-Davis et al. 2022, "
     "https://doi.org/10.1594/PANGAEA.951610 (CC BY 4.0)"
 )
@@ -383,6 +385,35 @@ def bilinear(lon, lat, grid, qlat, qlon):
     return np.where(inside, v, np.nan)
 
 
+# Kartverket's model version the file was made from (its `model_version`).
+KARTVERKET_VERSION = "v2026b"
+KARTVERKET_NODATA_ABOVE = 9000.0  # the file's missing_value is 9999.999
+
+
+def norway(path):
+    """Mean sea level (1996-2014) above LAT along the Norwegian mainland coast,
+    Kartverket's grid as it is (0.005 x 0.01 deg, every value flagged good or
+    probably good, standard error 2.4 cm median). North of Utsira LAT is the
+    charts' datum (sjøkartnull); from Utsira to Sweden sjøkartnull lies 0.2 m
+    below LAT (0.3 m in the inner Oslofjord), so there the level reads low
+    against the charts, the safe side."""
+    with xr.open_dataset(path, mask_and_scale=False) as ds:
+        version = ds.attrs.get("model_version")
+        if version != KARTVERKET_VERSION:
+            raise SystemExit(f"{path}: model_version {version!r}, expected {KARTVERKET_VERSION}")
+        lon = ds["lon"].values.astype(np.float64)
+        lat = ds["lat"].values.astype(np.float64)
+        grid = ds["msl2lat"].values.astype(np.float64)
+    grid[~(grid < KARTVERKET_NODATA_ABOVE)] = np.nan
+    if lat[0] > lat[-1]:
+        lat, grid = lat[::-1], grid[::-1]
+    # The axes are stored with float noise (0.00500000000000256); round them
+    # to the grid's step so the header carries the exact spacing.
+    lon = np.round(lon, 6)
+    lat = np.round(lat, 6)
+    return lon, lat, grid
+
+
 def difference_grid(proj, msl_name, lat_name, area):
     """MSL minus LAT, both heights above the ellipsoid, on the LAT grid, cut
     to the LAT surface's EPSG area of use (west, south, east, north): the
@@ -462,11 +493,19 @@ def main():
         "--proj", required=True, help="directory holding the PROJ CDN grids"
     )
     ap.add_argument("--ram", required=True, help="RAM.csv of Shom's RAM_PACK")
+    ap.add_argument(
+        "--kartverket",
+        required=True,
+        help="Kartverket's MeanSeaLevel1996-2014_above_LAT NetCDF (Middelvann over LAT)",
+    )
     ap.add_argument("out")
     args = ap.parse_args()
 
     grids = [
         encode("france", *france(args.bathyelli)),
+        # Before Denmark: DKLAT's area of use reaches 58.27 N, over the Norwegian
+        # south coast, while Kartverket's grid has values only in Norwegian waters.
+        encode("norway", *norway(args.kartverket)),
         encode(
             "denmark",
             *difference_grid(

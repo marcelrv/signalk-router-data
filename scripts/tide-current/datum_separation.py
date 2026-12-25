@@ -28,7 +28,7 @@ numpy.
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # Off: neither the separation source nor the water-level files' pointers to
 # it reach the catalog (a pointer to a missing source drops its water level).
@@ -116,6 +116,18 @@ DCSM_NOTE = ("RWS DCSM-FM (Wadden, Delta): NAP-LAT from NSGI NLLAT2018 and NLGEO
              "Haringvliet sluices.")
 
 
+# Description of the NorKyst grids (generate_datum_separation.NATIVE_MEANS,
+# scripts/tide-current/norkyst_mean.py); {spans} = the mean's window.
+NORKYST_NOTE = ("MET Norway NorKyst v3 (Norwegian coast): mean sea level (1996-2014) above LAT from "
+                "Kartverket's \"Middelvann over LAT\" (CC BY 4.0), minus the model's own mean level over "
+                "a year ({spans}), based on data from MET Norway (CC BY 4.0), and {margin} m towards less "
+                "water for the seasons. No value outside Kartverket's grid (Swedish, Danish and Russian coasts, "
+                "beyond the territorial border). Norwegian charts (sjøkartnull) are on LAT north of Utsira; "
+                "from Utsira to Sweden they lie 0.2 m below LAT (0.3 m in the inner Oslofjord), so there the "
+                "level reads that much lower against the chart. A grid counts as validated for 18 months "
+                "after the end of its mean's window, then the mean is recomputed and checked again.")
+
+
 # Description of the BAL grids (generate_datum_separation.GAUGE_OFFSETS,
 # scripts/tide-current/bal_datum_offsets.py).
 BAL_NOTE = ("CMEMS BAL: model level (sla) plus its offset from BSCD2000 measured at the tide gauges of "
@@ -164,7 +176,8 @@ def is_validated(grid: dict, report: dict | None = None, now: datetime | None = 
     (in `report`, else the report of the grid's target datum), and, for a
     target with a `max_age_days`, both the report's window and that of the
     grid's gauge offsets (`gauge_offsets.window_end`, which also stops the
-    build) ended within it."""
+    build) ended within it; for a grid whose `model_mean` gives a
+    `max_age_days`, its `window_end` ended within that."""
     to_datum = grid.get("to_datum", "lat")
     rep = load_validation(to_datum=to_datum) if report is None else report
     entry = (rep.get("regions") or {}).get(grid.get("region_id"))
@@ -178,6 +191,16 @@ def is_validated(grid: dict, report: dict | None = None, now: datetime | None = 
             if ((now or datetime.now(timezone.utc)) - min(ends)).days > limit:
                 return False
         except (KeyError, TypeError, ValueError):  # missing, or a date without a time zone
+            return False
+    mean = grid.get("model_mean")
+    if isinstance(mean, dict) and "max_age_days" in mean:
+        # A model mean of this repository's own (generate_datum_separation.NATIVE_MEANS)
+        # lapses this long after its window, whatever the target datum.
+        try:
+            end = datetime.fromisoformat(mean["window_end"])
+            if ((now or datetime.now(timezone.utc)) - end).days > int(mean["max_age_days"]):
+                return False
+        except (KeyError, TypeError, ValueError):
             return False
     sha = grid.get("sha256")
     return bool(sha) and entry.get("verdict") == "pass" and entry.get("sha256") == sha
@@ -197,6 +220,16 @@ def _polygon(b: dict) -> list:
     return [[[b["min_lon"], b["min_lat"]], [b["max_lon"], b["min_lat"]],
              [b["max_lon"], b["max_lat"]], [b["min_lon"], b["max_lat"]],
              [b["min_lon"], b["min_lat"]]]]
+
+
+def _month(day: str) -> str:
+    """'2025-11-01' -> 'Nov 2025'."""
+    return datetime.strptime(day[:10], "%Y-%m-%d").strftime("%b %Y")
+
+
+def _last_day(day: str) -> str:
+    """The day before an exclusive end date."""
+    return (datetime.strptime(day[:10], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
 
 
 def source(manifest: dict | None = None, validation: dict | None = None,
@@ -234,7 +267,7 @@ def source(manifest: dict | None = None, validation: dict | None = None,
                      f"Copernicus Marine Service Information ({', '.join(dois)}).")
     means = sorted({(_MEAN_NAMES.get(g["currents_source_id"], g["currents_source_id"]),
                      g["model_mean"]["first_month"], g["model_mean"]["last_month"])
-                    for g in grids if g.get("model_mean")})
+                    for g in grids if g.get("model_mean") and g["currents_source_id"] in _CMEMS_DOI})
     if means:
         spans = "; ".join(f"{n}, {a[:4]}-{a[4:]} to {b[:4]}-{b[4:]}" for n, a, b in means)
         parts.append("Model mean level over whole months, in place of a mean dynamic topography "
@@ -244,6 +277,14 @@ def source(manifest: dict | None = None, validation: dict | None = None,
         parts.append(DCSM_NOTE)
     if any(g["currents_source_id"] == "cmems_bal" for g in grids):
         parts.append(BAL_NOTE)
+    norkyst = sorted({(g["model_mean"]["window_start"][:10], g["model_mean"]["window_end"][:10],
+                       g["model_mean"].get("margin_m", 0.0))
+                      for g in grids if g["currents_source_id"] == "norkyst" and g.get("model_mean")})
+    if norkyst:
+        # the window's end is exclusive: name the last month it takes
+        spans = "; ".join(f"{_month(a)} to {_month(_last_day(b))}" for a, b, _ in norkyst)
+        margin = "/".join(sorted({f"{m:g}" for _, _, m in norkyst}))
+        parts.append(NORKYST_NOTE.format(spans=spans, margin=margin))
     return {
         "id": spec["id"],
         "source": "signalk-router-data",
