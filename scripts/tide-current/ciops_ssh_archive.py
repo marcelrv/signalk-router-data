@@ -43,8 +43,9 @@ If ECCC changes a domain's grid within a month, the rest of that month fails
 ("on another grid"). Then rename that month's bundle on the release (e.g. to
 ..._<YYYYMM>a.npz), run this script once by hand with --since <first day on
 the new grid> into an empty directory and upload the bundle it writes; the
-daily runs carry on from it. Disable the workflow while doing so, so a
-scheduled run cannot upload over the new bundle. Stdlib, numpy and netCDF4.
+daily runs carry on from it. Disable the workflow while doing so, and wait
+for any run already going to end (disabling does not stop it), so no
+scheduled run can upload over the new bundle. Stdlib, numpy and netCDF4.
 """
 
 import argparse
@@ -258,8 +259,8 @@ def archive_day(domain, day, bundle, base, gauges, final, last=False):
     """The bundle with `day` added, or None when the day is left for a later
     run (incomplete and not `final`). Once `final`, a file that is not there
     (404) or cannot be read, is at the wrong valid time or on another grid
-    counts as missing; a download error does so only on the day's `last` run
-    in the window, and fails the day before that.
+    counts as missing; a download error does so only when the day is also on
+    its `last` run in the window, and fails the day before that.
     Raises NoFiles when no file of the day exists (all 404)."""
     items = [(r, lead) for r in RUNS for lead in LEADS]
     errors = []
@@ -268,7 +269,7 @@ def archive_day(domain, day, bundle, base, gauges, final, last=False):
         try:
             return fetch(f"{base}/{file_path(domain, day, *it)}")
         except Exception as e:  # noqa: BLE001 - after fetch's retries
-            if not last:
+            if not (final and last):
                 raise
             errors.append(it)
             print(f"{domain} {day}: {it[0]}Z+{it[1]} left out ({type(e).__name__}: {e})", file=sys.stderr)

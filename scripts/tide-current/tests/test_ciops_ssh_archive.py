@@ -404,6 +404,14 @@ def test_a_download_error_waits_for_the_day_s_last_run(tmp_path, monkeypatch):
     assert "20261111" not in b["days"].tolist() and "20261112" in b["days"].tolist()
 
 
+def test_a_download_error_on_a_young_last_day_fails(tmp_path, monkeypatch):
+    # --days 1: the newest day is the window's last but not final, so an error fails the run
+    _fake_net(monkeypatch, broken=lambda url: "/20261201/" in url and "T00Z" in url and "_PT001H" in url)
+    monkeypatch.setattr(A.eccc_ciops, "DOMAINS", {"east": A.eccc_ciops.DOMAINS["east"]})
+    assert A.main([str(tmp_path), "--days", "1", *NOW]) == 1
+    assert not (tmp_path / A.bundle_name("east", "202612")).exists()
+
+
 def test_a_last_day_with_only_download_errors_fails(tmp_path, monkeypatch):
     _fake_net(monkeypatch, broken=lambda url: "/20261111/" in url)
     monkeypatch.setattr(A.eccc_ciops, "DOMAINS", {"east": A.eccc_ciops.DOMAINS["east"]})
