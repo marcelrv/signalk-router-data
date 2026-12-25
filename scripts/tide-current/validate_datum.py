@@ -244,15 +244,17 @@ def accept_low(row, reason, max_m=ACCEPT_LOW_MAX_M):
     reason explains."""
     if not reason or row.get("verdict") != "fail" or not row.get("below_floor") or len(row["reasons"]) != 1:
         return row
-    # Fail closed: a broken cap (not a finite positive number) is no cap, and
-    # the gauge keeps its fail (an error row would not count against the region).
-    # Callers pass gauge.get("accept_low_max_m", ACCEPT_LOW_MAX_M): an explicit
-    # null is broken too. An int is never converted to float (it may overflow).
+    # Fail closed: a broken cap (not a finite positive number up to the global
+    # ACCEPT_LOW_MAX_M) is no cap, and the gauge keeps its fail (an error row
+    # would not count against the region). Callers pass
+    # gauge.get("accept_low_max_m", ACCEPT_LOW_MAX_M): an explicit null is
+    # broken too. An int is compared, never converted to float (it may overflow).
     ok = (isinstance(max_m, (int, float)) and not isinstance(max_m, bool)
-          and (isinstance(max_m, int) or math.isfinite(max_m)) and max_m > 0)
+          and (isinstance(max_m, int) or math.isfinite(max_m)) and 0 < max_m <= ACCEPT_LOW_MAX_M)
     if not ok:
-        return {**row, "reasons": row["reasons"] + [f"accept_low_max_m {max_m!r} is not a positive number"]}
-    cap = float(min(max_m, ACCEPT_LOW_MAX_M))
+        return {**row, "reasons": row["reasons"] + [
+            f"accept_low_max_m {max_m!r} is not a positive number up to {ACCEPT_LOW_MAX_M} m"]}
+    cap = float(max_m)
     # Both are rounded to mm: compare in mm, so exactly the cap passes.
     if round(row["bias_m"] - row["min_bias_m"], 3) < -round(cap, 3):
         return {**row, "reasons": row["reasons"] + [f"more than {cap:.3f} m below the floor: "

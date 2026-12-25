@@ -563,8 +563,8 @@ def accept_low_reason(gauge, offset, tol=ACCEPT_LOW_OFFSET_TOL_M):
         return None, f"accept_low not applied: accept_low_offset_m {want!r} is not a number"
     if offset is not None:
         _, lo, hi = offset
-        # `not <=` also refuses a NaN; rounded to mm as vd.accept_low compares.
-        if all(round(abs(x - float(want)), 3) <= tol for x in (lo, hi)):
+        # Unrounded, with a float margin so exactly tol passes; a NaN fails.
+        if all(abs(x - float(want)) <= tol + 1e-9 for x in (lo, hi)):
             return reason, None
     got = "none" if offset is None else f"{offset[1]:.3f}..{offset[2]:.3f} m"
     return None, f"accept_low not applied: offset at the cell is {got}, the reason cites {float(want):.3f} m"
@@ -601,11 +601,13 @@ def validate_region(mid, m, gauges, start, end, cache_dir, workers):
             to, vo, datums = gauge_obs.observations(gauge, start - timedelta(hours=1),
                                                     end + timedelta(hours=1), cache_dir)
             row.update(vd.score(ms["t"], ms["v"], to, vo, expected, var, None, min_bias=-vd.OFFICIAL_MIN_M))
-            offset = cell_offset(grid, ms["cell"])
-            if offset is not None and ms.get("off_range") is not None:
-                # The first file's masked cells and every cell scored in the window.
+            first = cell_offset(grid, ms["cell"])
+            if ms.get("off_range") is not None:
+                # Every cell scored in the window, and the first file's masked
+                # cells when it has any (the mean is only reported).
                 lo, hi = ms["off_range"]
-                offset = (offset[0], min(offset[1], lo), max(offset[2], hi))
+                offset = ((None, lo, hi) if first is None
+                          else (first[0], min(first[1], lo), max(first[2], hi)))
             else:
                 offset = None  # without the scored cells' range, a cited offset is not checked
             reason, note = accept_low_reason(gauge, offset)
@@ -614,7 +616,7 @@ def validate_region(mid, m, gauges, start, end, cache_dir, workers):
                 row["reasons"] = row["reasons"] + [note]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
                        obs_datums=sorted(datums),
-                       cell_offset_m=None if offset is None else round(offset[0], 3),
+                       cell_offset_m=None if offset is None or offset[0] is None else round(offset[0], 3),
                        cell_offset_range_m=None if offset is None else [round(x, 3) for x in offset[1:]])
         except Exception as e:
             traceback.print_exc()

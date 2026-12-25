@@ -152,11 +152,13 @@ def test_accept_low_per_gauge_cap():
         assert r["verdict"] == "fail" and "not a positive number" in r["reasons"][-1]
     tight = vd.accept_low({**row, "bias_m": -0.501}, "reason", 0.15)
     assert tight["verdict"] == "fail" and tight["reasons"][-1].startswith("more than 0.150 m below")
-    # A cap above the global one does not widen it.
-    assert vd.accept_low({**row, "bias_m": -0.86}, "reason", 2.0)["verdict"] == "fail"
-    # A huge integer is clamped, not converted (no OverflowError, no error row).
-    assert vd.accept_low({**row, "bias_m": -0.86}, "reason", 10 ** 400)["verdict"] == "fail"
-    assert vd.accept_low({**row, "bias_m": -0.80}, "reason", 10 ** 400)["verdict"] == "pass"
+    # A cap above the global one is broken config: the gauge keeps its fail,
+    # even where the global cap would pass it. A huge integer is compared, not
+    # converted (no OverflowError, no error row).
+    for big in (0.501, 2.0, 10 ** 400):
+        r = vd.accept_low({**row, "bias_m": -0.40}, "reason", big)
+        assert r["verdict"] == "fail" and "not a positive number up to 0.5 m" in r["reasons"][-1]
+    assert vd.accept_low({**row, "bias_m": -0.85}, "reason", 0.5)["verdict"] == "pass"
 
 
 def test_validate_region_applies_accept_low(monkeypatch, tmp_path):
