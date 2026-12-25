@@ -4348,6 +4348,1092 @@
      ]
     }
    ]
+  },
+  "med_alboran": {
+   "verdict": "pass",
+   "sha256": "96ef931d0564b6c4a5471b2c68a84cb7506a682967e92351266a0ba8cbdf2014",
+   "start": "2026-11-24T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "gauges": [
+    {
+     "id": "AlgecirasTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.42,
+     "bias_m": -0.29,
+     "median_m": -0.286,
+     "rmse_m": 0.296,
+     "drmse_m": 0.057,
+     "amp_ratio": 0.879,
+     "lag_min": 0,
+     "p95_m": -0.199,
+     "p95_calm_m": -0.199,
+     "storm_days": 0,
+     "min_bias_m": -0.39,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 3.83,
+     "cell": [
+      36.14583,
+      -5.41667
+     ],
+     "separation_m": 0.844,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "MalagaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3542 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "MotrilTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.177,
+     "bias_m": -0.417,
+     "median_m": -0.415,
+     "rmse_m": 0.419,
+     "drmse_m": 0.041,
+     "amp_ratio": 0.928,
+     "lag_min": 0,
+     "p95_m": -0.355,
+     "p95_calm_m": -0.355,
+     "storm_days": 0,
+     "min_bias_m": -0.309,
+     "below_floor": true,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "safe side, bias -0.42 m < -0.31, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3544) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)"
+     ],
+     "accepted_low": "Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3544) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)",
+     "km": 3.98,
+     "cell": [
+      36.6875,
+      -3.54167
+     ],
+     "separation_m": 0.583,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "AlmeriaTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.08,
+     "bias_m": -0.336,
+     "median_m": -0.334,
+     "rmse_m": 0.339,
+     "drmse_m": 0.044,
+     "amp_ratio": 0.968,
+     "lag_min": 0,
+     "p95_m": -0.266,
+     "p95_calm_m": -0.266,
+     "storm_days": 0,
+     "min_bias_m": -0.277,
+     "below_floor": true,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "safe side, bias -0.34 m < -0.28, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3545) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)"
+     ],
+     "accepted_low": "Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3545) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)",
+     "km": 2.64,
+     "cell": [
+      36.8125,
+      -2.45833
+     ],
+     "separation_m": 0.478,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "Almeria2TG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "Almeria3TG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it"
+     ]
+    },
+    {
+     "id": "CarbonerasTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Harbour Local Datum' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "med_balearics_costa": {
+   "verdict": "pass",
+   "sha256": "e288820b3685d2d0590af7f24f2f085ae61bec7b8aa391a28fa3524665b745f9",
+   "start": "2026-11-24T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "gauges": [
+    {
+     "id": "CartagenaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it"
+     ]
+    },
+    {
+     "id": "AlicanteTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it"
+     ]
+    },
+    {
+     "id": "Alicante2TG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it"
+     ]
+    },
+    {
+     "id": "FormenteraTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3855 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "IbizaTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.0,
+     "bias_m": -0.47,
+     "median_m": -0.449,
+     "rmse_m": 0.473,
+     "drmse_m": 0.053,
+     "amp_ratio": 0.967,
+     "lag_min": -40,
+     "p95_m": -0.403,
+     "p95_calm_m": -0.403,
+     "storm_days": 0,
+     "min_bias_m": -0.25,
+     "below_floor": true,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "safe side, bias -0.47 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3856) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)"
+     ],
+     "accepted_low": "Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3856) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)",
+     "km": 1.86,
+     "cell": [
+      38.89583,
+      1.45833
+     ],
+     "separation_m": 0.402,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "SANT-ANTONI",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Ortometric height' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "GandiaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3656 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "ValenciaTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.0,
+     "bias_m": -0.555,
+     "median_m": -0.54,
+     "rmse_m": 0.557,
+     "drmse_m": 0.053,
+     "amp_ratio": 1.231,
+     "lag_min": -40,
+     "p95_m": -0.482,
+     "p95_calm_m": -0.482,
+     "storm_days": 0,
+     "min_bias_m": -0.25,
+     "below_floor": true,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "safe side, bias -0.56 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3651) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)"
+     ],
+     "accepted_low": "Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3651) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)",
+     "km": 1.76,
+     "cell": [
+      39.4375,
+      -0.29167
+     ],
+     "separation_m": 0.417,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "PalmadeMallorcaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3851 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "SaguntoTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3655 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "AlcudiaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3853 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "MahonTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR report GLOB_2_3_3860 gives no IHM chart datum for this gauge; left out"
+     ]
+    },
+    {
+     "id": "TarragonaTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "eot20",
+     "sep_surface_m": 0.0,
+     "bias_m": -0.278,
+     "median_m": -0.26,
+     "rmse_m": 0.283,
+     "drmse_m": 0.052,
+     "amp_ratio": 1.177,
+     "lag_min": -40,
+     "p95_m": -0.206,
+     "p95_calm_m": -0.206,
+     "storm_days": 0,
+     "min_bias_m": -0.25,
+     "below_floor": true,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [
+      "safe side, bias -0.28 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3756) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)"
+     ],
+     "accepted_low": "Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3756) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25)",
+     "km": 1.88,
+     "cell": [
+      41.0625,
+      1.20833
+     ],
+     "separation_m": 0.428,
+     "obs_datums": [
+      "Harbour Local Datum"
+     ]
+    },
+    {
+     "id": "BarcelonaTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "REDMAR GLOB_2_3_3754 puts the chart datum 0.05 m below the REDMAR zero (NMMA 1995), which lies 0.18-0.21 m above the port zero; the gauge's Nov 2026 mean fits the port zero, so its offset is ambiguous; left out"
+     ]
+    },
+    {
+     "id": "Barcelona2TG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'provisional datum' needs an offset to chart datum"
+     ]
+    }
+   ]
+  },
+  "med_gulf_lion": {
+   "verdict": "pass",
+   "sha256": "d9412fe4e33aa003cb5dc20475e6df8b0ec12f5d4a619db28013ac7c7d03a0a0",
+   "start": "2026-11-24T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "gauges": [
+    {
+     "id": "SolenzaraTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.484,
+     "bias_m": -0.106,
+     "median_m": -0.091,
+     "rmse_m": 0.115,
+     "drmse_m": 0.045,
+     "amp_ratio": 0.999,
+     "lag_min": 0,
+     "p95_m": -0.047,
+     "p95_calm_m": -0.047,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.1,
+     "cell": [
+      41.85417,
+      9.41667
+     ],
+     "separation_m": 0.912,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "PortVendresTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.317,
+     "bias_m": -0.188,
+     "median_m": -0.169,
+     "rmse_m": 0.196,
+     "drmse_m": 0.055,
+     "amp_ratio": 1.023,
+     "lag_min": 0,
+     "p95_m": -0.109,
+     "p95_calm_m": -0.109,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 4.87,
+     "cell": [
+      42.52083,
+      3.16667
+     ],
+     "separation_m": 0.76,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "CenturiTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.47,
+     "bias_m": -0.043,
+     "median_m": -0.019,
+     "rmse_m": 0.08,
+     "drmse_m": 0.067,
+     "amp_ratio": 1.002,
+     "lag_min": 0,
+     "p95_m": 0.03,
+     "p95_calm_m": 0.03,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.0,
+     "cell": [
+      42.97917,
+      9.33333
+     ],
+     "separation_m": 0.9,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "GiensLaMadragueTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5323 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "LaCapteTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5077 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "PortDeStElmeTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 859 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "LeBruscTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5116 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "LesOursinieresTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6391 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "TamarisTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5253 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "BregaillonTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5051 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "SaintLouisMourillonTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 5219 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "ToulonTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.266,
+     "bias_m": -0.198,
+     "median_m": -0.179,
+     "rmse_m": 0.204,
+     "drmse_m": 0.05,
+     "amp_ratio": 1.1,
+     "lag_min": 0,
+     "p95_m": -0.137,
+     "p95_calm_m": -0.137,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 7.59,
+     "cell": [
+      43.0625,
+      5.95833
+     ],
+     "separation_m": 0.694,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "CassisTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6345 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "EXSH0157",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 718 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "EndoumeTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6427 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "PortDeCarroTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6328 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "PortFerreolTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.37,
+     "bias_m": -0.155,
+     "median_m": -0.138,
+     "rmse_m": 0.162,
+     "drmse_m": 0.05,
+     "amp_ratio": 1.067,
+     "lag_min": 0,
+     "p95_m": -0.094,
+     "p95_calm_m": -0.094,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.67,
+     "cell": [
+      43.35417,
+      6.75
+     ],
+     "separation_m": 0.782,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "EXSH0158",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.375,
+     "bias_m": -0.164,
+     "median_m": -0.155,
+     "rmse_m": 0.172,
+     "drmse_m": 0.052,
+     "amp_ratio": 1.183,
+     "lag_min": -20,
+     "p95_m": -0.087,
+     "p95_calm_m": -0.087,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.99,
+     "cell": [
+      43.39583,
+      4.95833
+     ],
+     "separation_m": 0.817,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "SeteTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.333,
+     "bias_m": -0.176,
+     "median_m": -0.168,
+     "rmse_m": 0.183,
+     "drmse_m": 0.049,
+     "amp_ratio": 0.992,
+     "lag_min": -10,
+     "p95_m": -0.104,
+     "p95_calm_m": -0.104,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 0.71,
+     "cell": [
+      43.39583,
+      3.70833
+     ],
+     "separation_m": 0.78,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "EXSH0161",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 3823 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "LaFigueiretteTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.38,
+     "bias_m": -0.145,
+     "median_m": -0.128,
+     "rmse_m": 0.153,
+     "drmse_m": 0.048,
+     "amp_ratio": 1.08,
+     "lag_min": 0,
+     "p95_m": -0.086,
+     "p95_calm_m": -0.086,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.04,
+     "cell": [
+      43.47917,
+      6.95833
+     ],
+     "separation_m": 0.789,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "CannesTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 744 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "EXSH0167",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6417 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "NiceVigicruesTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 6408 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "NiceTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.395,
+     "bias_m": -0.117,
+     "median_m": -0.106,
+     "rmse_m": 0.125,
+     "drmse_m": 0.044,
+     "amp_ratio": 1.035,
+     "lag_min": 0,
+     "p95_m": -0.056,
+     "p95_calm_m": -0.056,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 5.56,
+     "cell": [
+      43.64583,
+      7.29167
+     ],
+     "separation_m": 0.802,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "MentonTG",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR station 742 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25"
+     ]
+    },
+    {
+     "id": "RMN-Imperia",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Unknown' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "AJACCIO",
+     "source": "shom_refmar",
+     "n": 719,
+     "coverage": 0.999,
+     "surface": "france",
+     "sep_surface_m": 0.43,
+     "bias_m": -0.046,
+     "median_m": -0.025,
+     "rmse_m": 0.068,
+     "drmse_m": 0.05,
+     "amp_ratio": 1.024,
+     "lag_min": 0,
+     "p95_m": 0.013,
+     "p95_calm_m": 0.013,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 3.18,
+     "cell": [
+      41.89583,
+      8.75
+     ],
+     "separation_m": 0.866,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "FOS-SUR-MER",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR state OLD (check 2026-12-25)"
+     ]
+    },
+    {
+     "id": "ILE_ROUSSE",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR state KO (check 2026-12-25)"
+     ]
+    },
+    {
+     "id": "MARSEILLE",
+     "source": "shom_refmar",
+     "n": 719,
+     "coverage": 0.999,
+     "surface": "france",
+     "sep_surface_m": 0.34,
+     "bias_m": -0.181,
+     "median_m": -0.167,
+     "rmse_m": 0.188,
+     "drmse_m": 0.05,
+     "amp_ratio": 0.921,
+     "lag_min": 0,
+     "p95_m": -0.116,
+     "p95_calm_m": -0.116,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.88,
+     "cell": [
+      43.27083,
+      5.33333
+     ],
+     "separation_m": 0.78,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "MONACO",
+     "source": "shom_refmar",
+     "n": 719,
+     "coverage": 0.999,
+     "surface": "france",
+     "sep_surface_m": 0.341,
+     "bias_m": -0.146,
+     "median_m": -0.129,
+     "rmse_m": 0.153,
+     "drmse_m": 0.048,
+     "amp_ratio": 1.094,
+     "lag_min": 0,
+     "p95_m": -0.086,
+     "p95_calm_m": -0.086,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.96,
+     "cell": [
+      43.72917,
+      7.45833
+     ],
+     "separation_m": 0.748,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "PORT-CAMARGUE_VIGICRUES",
+     "source": "shom_refmar",
+     "n": 719,
+     "coverage": 0.999,
+     "surface": "france",
+     "sep_surface_m": 0.272,
+     "bias_m": -0.251,
+     "median_m": -0.242,
+     "rmse_m": 0.256,
+     "drmse_m": 0.052,
+     "amp_ratio": 1.0,
+     "lag_min": 0,
+     "p95_m": -0.173,
+     "p95_calm_m": -0.173,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 3.47,
+     "cell": [
+      43.52083,
+      4.08333
+     ],
+     "separation_m": 0.715,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "PORT-LA-NOUVELLE",
+     "source": "shom_refmar",
+     "n": 634,
+     "coverage": 0.881,
+     "surface": "france",
+     "sep_surface_m": 0.34,
+     "bias_m": -0.209,
+     "median_m": -0.2,
+     "rmse_m": 0.214,
+     "drmse_m": 0.045,
+     "amp_ratio": 1.05,
+     "lag_min": 0,
+     "p95_m": -0.145,
+     "p95_calm_m": -0.145,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.71,
+     "cell": [
+      43.02083,
+      3.08333
+     ],
+     "separation_m": 0.793,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "SENETOSA",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR state ASYNC (check 2026-12-25)"
+     ]
+    }
+   ]
+  },
+  "med_tyrrhenian": {
+   "verdict": "pass",
+   "sha256": "07e8d73ccf1dd0095aa0e8359f047650b4600d08ae1fe99ccac65ce019f41492",
+   "start": "2026-11-24T00:00:00+00:00",
+   "end": "2026-12-24T00:00:00+00:00",
+   "gauges": [
+    {
+     "id": "RMN-Carloforte",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Unknown' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "RMN-Cagliari",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Unknown' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "RMN-Salerno",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Unknown' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "SolenzaraTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.484,
+     "bias_m": -0.106,
+     "median_m": -0.09,
+     "rmse_m": 0.115,
+     "drmse_m": 0.045,
+     "amp_ratio": 0.999,
+     "lag_min": 0,
+     "p95_m": -0.047,
+     "p95_calm_m": -0.047,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 1.1,
+     "cell": [
+      41.85417,
+      9.41667
+     ],
+     "separation_m": 0.912,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "RMN-MarinaDiCampo",
+     "source": "cmems_insitu",
+     "verdict": "excluded",
+     "reasons": [
+      "datum 'Unknown' needs an offset to chart datum"
+     ]
+    },
+    {
+     "id": "CenturiTG",
+     "source": "cmems_insitu",
+     "n": 720,
+     "coverage": 1.0,
+     "surface": "france",
+     "sep_surface_m": 0.47,
+     "bias_m": -0.043,
+     "median_m": -0.019,
+     "rmse_m": 0.08,
+     "drmse_m": 0.067,
+     "amp_ratio": 1.002,
+     "lag_min": 0,
+     "p95_m": 0.03,
+     "p95_calm_m": 0.03,
+     "storm_days": 1,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 2.0,
+     "cell": [
+      42.97917,
+      9.33333
+     ],
+     "separation_m": 0.9,
+     "obs_datums": [
+      "chart datum"
+     ]
+    },
+    {
+     "id": "AJACCIO",
+     "source": "shom_refmar",
+     "n": 719,
+     "coverage": 0.999,
+     "surface": "france",
+     "sep_surface_m": 0.43,
+     "bias_m": -0.046,
+     "median_m": -0.025,
+     "rmse_m": 0.068,
+     "drmse_m": 0.05,
+     "amp_ratio": 1.024,
+     "lag_min": 0,
+     "p95_m": 0.013,
+     "p95_calm_m": 0.013,
+     "storm_days": 0,
+     "min_bias_m": -0.35,
+     "verdict": "pass",
+     "reasons": [],
+     "warnings": [],
+     "km": 3.18,
+     "cell": [
+      41.89583,
+      8.75
+     ],
+     "separation_m": 0.866,
+     "obs_datums": [
+      "zero_hydrographique"
+     ]
+    },
+    {
+     "id": "ILE_ROUSSE",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR state KO (check 2026-12-25)"
+     ]
+    },
+    {
+     "id": "SENETOSA",
+     "source": "shom_refmar",
+     "verdict": "excluded",
+     "reasons": [
+      "Shom REFMAR state ASYNC (check 2026-12-25)"
+     ]
+    }
+   ]
   }
  }
 }

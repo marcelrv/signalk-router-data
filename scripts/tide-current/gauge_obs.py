@@ -45,6 +45,7 @@ INSITU_BASE = "https://s3.waw3-1.cloudferro.com/mdl-native-03/native"
 INSITU_PRODUCTS = {
     "NWS": "INSITU_NWS_PHYBGCWAV_DISCRETE_MYNRT_013_036/cmems_obs-ins_nws_phybgcwav_mynrt_na_irr_202311",
     "IBI": "INSITU_IBI_PHYBGCWAV_DISCRETE_MYNRT_013_033/cmems_obs-ins_ibi_phybgcwav_mynrt_na_irr_202311",
+    "MED": "INSITU_MED_PHYBGCWAV_DISCRETE_MYNRT_013_035/cmems_obs-ins_med_phybgcwav_mynrt_na_irr_202311",
 }
 # `SLEV.sea_level_datum` values that are the chart datum of the country's
 # charts (seen 2026-12-18). Anything else needs a per-gauge offset first.
@@ -149,8 +150,10 @@ def insitu_index(product, kind, cache_dir=None):
     rows = []
     for line in raw.splitlines():
         if line.startswith("#"):
-            if line.startswith("# product_id"):
-                cols = [c.strip() for c in line[2:].split(",")]
+            # The column line: "# product_id,file_name,..." (IBI, NWS) or
+            # "#catalog_id,file_name,..." (MED).
+            if ",file_name," in line:
+                cols = [c.strip() for c in line.lstrip("#").split(",")]
             continue
         parts = line.split(",")
         if cols and len(parts) >= len(cols):
@@ -224,7 +227,8 @@ def cmems_insitu(gauge, start, end, cache_dir=None):
     ts, vs, datums = [], [], set()
     for f in files:
         # file_name in the index is relative to the bucket's native/ prefix.
-        data = _cached(f"{INSITU_BASE}/{f}", cache_dir, f"insitu/{os.path.basename(f)}")
+        # Cached per product: a gauge can be in two products (Algeciras: IBI, MED).
+        data = _cached(f"{INSITU_BASE}/{f}", cache_dir, f"insitu/{product}/{os.path.basename(f)}")
         t, v, datum = read_insitu_file(data)
         ts.append(t)
         vs.append(v)

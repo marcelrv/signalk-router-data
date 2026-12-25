@@ -113,6 +113,106 @@
    "mdt": "https://s3.waw3-1.cloudferro.com/mdl-native-10/native/IBI_ANALYSISFORECAST_PHY_005_001/cmems_mod_ibi_phy_anfc_0.027deg-3D_static_202411/IBI-MFC_005_001_mdt.nc"
   },
   {
+   "region_id": "med_alboran",
+   "currents_source_id": "cmems_med",
+   "bounds": {
+    "min_lat": 35.729168,
+    "max_lat": 36.979168,
+    "min_lon": -5.5,
+    "max_lon": -1.0
+   },
+   "filename": "med_alboran_sep_native_lat_96ef931d0564.grb2",
+   "sha256": "96ef931d0564b6c4a5471b2c68a84cb7506a682967e92351266a0ba8cbdf2014",
+   "size_bytes": 4544,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": null,
+   "model_mean": {
+    "dataset": "cmems_mod_med_phy-ssh_anfc_4.2km_P1M-m_202611",
+    "variable": "zos",
+    "first_month": "202411",
+    "last_month": "202610",
+    "months": 24,
+    "sha256": "4fb770430ad43c274e87ae08f7dc86f1b88383fbb3b1dcce3e830f18a52535c7"
+   }
+  },
+  {
+   "region_id": "med_balearics_costa",
+   "currents_source_id": "cmems_med",
+   "bounds": {
+    "min_lat": 36.8125,
+    "max_lat": 42.479168,
+    "min_lon": -1.291667,
+    "max_lon": 4.5
+   },
+   "filename": "med_balearics_costa_sep_native_lat_e288820b3685.grb2",
+   "sha256": "e288820b3685d2d0590af7f24f2f085ae61bec7b8aa391a28fa3524665b745f9",
+   "size_bytes": 21921,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": null,
+   "model_mean": {
+    "dataset": "cmems_mod_med_phy-ssh_anfc_4.2km_P1M-m_202611",
+    "variable": "zos",
+    "first_month": "202411",
+    "last_month": "202610",
+    "months": 24,
+    "sha256": "4fb770430ad43c274e87ae08f7dc86f1b88383fbb3b1dcce3e830f18a52535c7"
+   }
+  },
+  {
+   "region_id": "med_gulf_lion",
+   "currents_source_id": "cmems_med",
+   "bounds": {
+    "min_lat": 41.020832,
+    "max_lat": 43.979168,
+    "min_lon": 3.0,
+    "max_lon": 9.5
+   },
+   "filename": "med_gulf_lion_sep_native_lat_d9412fe4e33a.grb2",
+   "sha256": "d9412fe4e33aa003cb5dc20475e6df8b0ec12f5d4a619db28013ac7c7d03a0a0",
+   "size_bytes": 14686,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": null,
+   "model_mean": {
+    "dataset": "cmems_mod_med_phy-ssh_anfc_4.2km_P1M-m_202611",
+    "variable": "zos",
+    "first_month": "202411",
+    "last_month": "202610",
+    "months": 24,
+    "sha256": "4fb770430ad43c274e87ae08f7dc86f1b88383fbb3b1dcce3e830f18a52535c7"
+   }
+  },
+  {
+   "region_id": "med_tyrrhenian",
+   "currents_source_id": "cmems_med",
+   "bounds": {
+    "min_lat": 38.020832,
+    "max_lat": 42.979168,
+    "min_lon": 8.0,
+    "max_lon": 15.0
+   },
+   "filename": "med_tyrrhenian_sep_native_lat_07e8d73ccf1d.grb2",
+   "sha256": "07e8d73ccf1dd0095aa0e8359f047650b4600d08ae1fe99ccac65ce019f41492",
+   "size_bytes": 24938,
+   "from_datum": "model_native",
+   "to_datum": "lat",
+   "datum_method": "tide_model_grid",
+   "mdt": null,
+   "model_mean": {
+    "dataset": "cmems_mod_med_phy-ssh_anfc_4.2km_P1M-m_202611",
+    "variable": "zos",
+    "first_month": "202411",
+    "last_month": "202610",
+    "months": 24,
+    "sha256": "4fb770430ad43c274e87ae08f7dc86f1b88383fbb3b1dcce3e830f18a52535c7"
+   }
+  },
+  {
    "region_id": "nws_dover_strait",
    "currents_source_id": "cmems_nws",
    "bounds": {
