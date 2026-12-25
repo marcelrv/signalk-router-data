@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys
 import threading
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import eccodes as ec
 import netCDF4
@@ -23,7 +23,6 @@ import generate_ciops_gribs as ciops
 import generate_ofs_gribs as ofs
 import grib2_writer as gw
 import waterlevel_writer
-from waterlevel import DATUM_TAGS
 
 SCRIPT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -899,8 +898,8 @@ def test_try_write_waterlevel_never_raises(tmp_path, capsys):
 def test_ofs_configs():
     import nos_ofs
     allm = {**nos_ofs.MODELS, **nos_ofs.CURVILINEAR_MODELS}
-    assert all(m["vertical_datum"] in DATUM_TAGS and m["vertical_datum"] == "model_native"
-               for m in allm.values())
+    # mllw / lwd only as validated (test_nos_ofs_datums_match_the_validation_report).
+    assert all(m["vertical_datum"] in ("model_native", "mllw", "lwd") for m in allm.values())
     lakes = {"leofs", "lmhofs", "loofs", "lsofs"}
     for mid, m in allm.items():
         assert (m.get("min_tidal_std_m") == 0.001) == (mid in lakes)
@@ -1049,3 +1048,150 @@ def test_ciops_checks_waterlevel_off_before_the_retry(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="stop"):
         ciops.process_domain("east", ["t"], RUN_DATE, RUN_HOUR, [1], str(tmp_path))
     assert len([u for u in calls if "SeaSfcHeight" in u]) == 1
+
+
+# --- chart-datum water level from NOAA's field (#55) ---------------------------
+
+@pytest.fixture
+def with_mllw(monkeypatch, fake_regular):
+    """The fake regulargrid files also carry zetatomllw = zeta + 0.5 m, with
+    NOAA's fill (no attribute) on native cells (0, 4) and (0, 5): a whole
+    2x2 block of row 0 has no chart-datum value."""
+    inner = ofs._open_dataset
+
+    def _open(dods_url, s3_url, source):
+        ds = inner(dods_url, s3_url, source)
+        if "zeta" in getattr(ds, "data_vars", {}):
+            f = ds["zeta"].values + 0.5
+            # by position, not index, so a flipped file has the same holes
+            lat, lon = ds["Latitude"].values, ds["Longitude"].values
+            rows = np.isin(lat, np.unique(lat)[:2])
+            cols = np.isin(lon, np.unique(lon)[4:6])
+            f[0][rows & cols] = -99999.0
+            ds["zetatomllw"] = (("time", "ny", "nx"), f)
+        return ds
+
+    monkeypatch.setattr(ofs, "_open_dataset", _open)
+    return fake_regular
+
+
+def _mllw_model():
+    return _model(vertical_datum="mllw", datum_method="provider_field")
+
+
+def test_mllw_file_from_noaas_field_when_bound(tmp_path, with_mllw, monkeypatch):
+    calls = []
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: calls.append(a) or None)
+    native = tmp_path / "native"
+    native.mkdir()
+    assert _run_regular(native)[1]
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert wl_ok and len(calls) == 1
+    assert sorted(p.name for p in tmp_path.iterdir() if p.is_file()) == ["t_currents.grb2", "t_wl_mllw.grb2"]
+    wl, ref = _decode(tmp_path / "t_wl_mllw.grb2"), _decode(native / "t_wl_native.grb2")
+    assert [m["step"] for m in wl] == [m["step"] for m in ref]
+    for a, b in zip(wl, ref):
+        # the block without a chart-datum value is dry, the rest is zeta + 0.5
+        assert not a["ok"][0, 2] and b["ok"][0, 2]
+        both = a["ok"] & b["ok"]
+        expect = b["ok"].copy()
+        expect[0, 2] = False
+        assert (a["ok"] == expect).all()
+        assert np.allclose(a["vals"][both], b["vals"][both] + 0.5, atol=0.01)
+    assert (tmp_path / "t_currents.grb2").read_bytes() == (native / "t_currents.grb2").read_bytes()
+
+
+def test_mllw_unbound_cycle_writes_no_waterlevel(tmp_path, with_mllw, monkeypatch, capsys):
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: "model version 'x', validated 'y'")
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert path and not wl_ok
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
+    assert "no water level on mllw: model version 'x'" in capsys.readouterr().err
+
+
+def test_chart_datum_config_must_match_the_validated_field(tmp_path, with_mllw, monkeypatch, capsys):
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: pytest.fail("not reached"))
+    path, wl_ok = _run_regular(tmp_path, _model(vertical_datum="lwd", datum_method="provider_field"))
+    assert path and not wl_ok and not (tmp_path / "t_wl_lwd.grb2").exists()
+    assert "validated as mllw/provider_field" in capsys.readouterr().err
+
+
+def test_binding_problem_reads_the_cycles_first_readable_file(monkeypatch):
+    import validate_ofs as vo
+    report = {"regions": {}}
+    monkeypatch.setattr(vo, "load_report", lambda: report)
+    read = []
+
+    def _read(url, var):
+        read.append((url, var))
+        if ".f001." in url:
+            raise OSError("not published")
+        return (None,) * 4 + ("v1", {"fp": 1}, None, None)
+
+    monkeypatch.setattr(vo, "read_static", _read)
+    monkeypatch.setattr(vo, "binding_problem", lambda mid, v, fp, r: (mid, v, fp, r is report))
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2, 3]) == ("cbofs", "v1", {"fp": 1}, True)
+    assert [u.rsplit("/", 1)[1] for u, _ in read] == ["cbofs.t06z.20261215.regulargrid.f001.nc",
+                                                      "cbofs.t06z.20261215.regulargrid.f002.nc"]
+    assert {v for _, v in read} == {"zetatomllw"}
+    monkeypatch.setattr(vo, "read_static", lambda url, var: (_ for _ in ()).throw(OSError("down")))
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1, 2]) == "no file of the cycle readable for the binding check"
+    monkeypatch.setattr(vo, "load_report", lambda: (_ for _ in ()).throw(OSError("gone")))
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1]).startswith("validation report unreadable")
+
+
+def test_binding_check_error_keeps_currents(tmp_path, with_mllw, monkeypatch, capsys):
+    def boom(*a):
+        raise TypeError("bad tile")
+    monkeypatch.setattr(ofs, "_binding_problem", boom)
+    path, wl_ok = _run_regular(tmp_path, _mllw_model())
+    assert path and not wl_ok and sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
+    assert "binding check failed (TypeError: bad tile)" in capsys.readouterr().err
+
+
+def test_mllw_flipped_grid_gives_same_file(tmp_path, with_mllw, monkeypatch):
+    monkeypatch.setattr(ofs, "_native_spacing", lambda lat, lon, mid: SPACING)
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: None)
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir()
+    b.mkdir()
+    assert _run_regular(a, _mllw_model())[1]
+    with_mllw["kw"] = {"desc_lat": True, "desc_lon": True}
+    assert _run_regular(b, _mllw_model())[1]
+    assert (a / "t_wl_mllw.grb2").read_bytes() == (b / "t_wl_mllw.grb2").read_bytes()
+
+
+def test_curvilinear_never_writes_a_chart_datum(tmp_path, fake_curv, capsys):
+    path, wl_ok = _run_curv(tmp_path, {**CURV_MODEL, "vertical_datum": "mllw", "datum_method": "provider_field"})
+    assert path and not wl_ok and sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
+    assert "not possible for a curvilinear model" in capsys.readouterr().err
+
+
+def test_lwd_file_is_zeta_when_bound(tmp_path, fake_regular, monkeypatch):
+    import ofs_validation
+    monkeypatch.setattr(ofs_validation, "GREAT_LAKES", ("t",))
+    monkeypatch.setattr(ofs, "_binding_problem", lambda *a: None)
+    native = tmp_path / "native"
+    native.mkdir()
+    assert _run_regular(native)[1]
+    path, wl_ok = _run_regular(tmp_path, _model(vertical_datum="lwd", datum_method="provider_field"))
+    assert wl_ok
+    assert (tmp_path / "t_wl_lwd.grb2").read_bytes() == (native / "t_wl_native.grb2").read_bytes()
+
+
+def test_binding_check_gives_up_after_a_few_files(monkeypatch):
+    import validate_ofs as vo
+    monkeypatch.setattr(vo, "load_report", lambda: {})
+    tried = []
+    monkeypatch.setattr(vo, "read_static", lambda url, var: tried.append(url) or (_ for _ in ()).throw(OSError("x")))
+    assert ofs._binding_problem("leofs", D, CYCLE, list(range(121))).startswith("no file")
+    assert len(tried) == ofs.BINDING_TRIES
+
+
+def test_binding_check_warns_before_expiry(monkeypatch, capsys):
+    import validate_ofs as vo
+    soon = (datetime.now(timezone.utc) - timedelta(days=350)).isoformat()
+    monkeypatch.setattr(vo, "load_report", lambda: {"end": soon, "regions": {}})
+    monkeypatch.setattr(vo, "read_static", lambda url, var: (None,) * 4 + ("v", {}, None, None))
+    assert ofs._binding_problem("cbofs", D, CYCLE, [1]).startswith("no validated pass")
+    assert "::warning::cbofs: the gauge validation" in capsys.readouterr().err
