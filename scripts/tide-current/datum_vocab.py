@@ -47,8 +47,12 @@ METHODS_FOR_DATUM = {
     "mllw": ("provider_field", "official_grid"),
     "chs_cd": ("official_grid",),
     "igld85": ("official_grid",),
-    "lwd": ("official_grid",),
+    "lwd": ("provider_field", "official_grid"),
 }
+
+# Datums a consumer may use as a depth reference (spec 9.3). Only a file on
+# one of these can carry `datum_validated: true`.
+CHART_DATUMS = ("lat", "mllw", "chs_cd", "lwd")
 
 
 def wl_filename(rid: str, vertical_datum: str) -> str:

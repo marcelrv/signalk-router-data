@@ -23,7 +23,7 @@ import sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from datum_vocab import DATUM_METHODS, DATUM_TAGS, METHODS_FOR_DATUM  # noqa: E402
+from datum_vocab import CHART_DATUMS, DATUM_METHODS, DATUM_TAGS, METHODS_FOR_DATUM  # noqa: E402
 
 # Written to the index and documented in specs/tide-current-catalog.md.
 CATALOG_SCHEMA_VERSION = "1.1.0"
@@ -186,6 +186,12 @@ def _validate_waterlevel(src: dict) -> list[str]:
             errors.append(f"  {where}: no datum_method (neither on the file nor on the source)")
         if datum is not None and method is not None:
             errors.extend(_check_datum_method(datum, method, where))
+        if "datum_validated" in entry:
+            if not isinstance(entry["datum_validated"], bool):
+                errors.append(f"  {where}: 'datum_validated' must be a boolean")
+            elif entry["datum_validated"] and datum not in CHART_DATUMS:
+                errors.append(f"  {where}: 'datum_validated' true on vertical_datum {datum!r}, "
+                              f"which is not a chart datum ({', '.join(CHART_DATUMS)})")
         if _known_datum(datum) and _is_str(entry.get("url_template")):
             name = entry["url_template"].rsplit("/", 1)[-1]
             m = _WL_NAME.search(name)

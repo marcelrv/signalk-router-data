@@ -78,10 +78,11 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 
 import gauge_obs
+import ofs_validation
 import validate_datum as vd
+from ofs_validation import GREAT_LAKES, field_for, load_report, passed  # noqa: F401 (re-exported)
 
 S3_BASE = "https://noaa-nos-ofs-pds.s3.amazonaws.com"
-GREAT_LAKES = ("leofs", "lmhofs", "loofs", "lsofs")
 # Leads checked per cycle: up to the next cycle, at least this many hours.
 LEAD_SPAN_H = 6
 # Values this large are fill values.
@@ -114,11 +115,20 @@ DEEP_M = 10.0
 FINGERPRINT_TOL_M = 0.005
 
 
-def field_for(mid):
-    """(netCDF variable, catalog vertical_datum, CO-OPS datum) of a model."""
-    if mid in GREAT_LAKES:
-        return "zeta", "lwd", "LWD"
-    return "zetatomllw", "mllw", "MLLW"
+def binding_problem(mid, version, fingerprint, report, now=None):
+    """None when a file with this model version and offset fingerprint (with
+    grid_sha256) is what `mid` passed validation with; else why not. NOAA
+    upgrading a model, regridding it or changing its datum offset makes the
+    pass no longer apply until the region is validated again."""
+    r = passed(mid, report, now)
+    if r is None:
+        return (f"no validated pass in the report (or older than "
+                f"{ofs_validation.PASS_MAX_AGE_DAYS} days)")
+    if version != r["model_version"]:
+        return f"model version {version!r}, validated {r['model_version']!r}"
+    if not same_offset(r["datum_offset"], fingerprint):
+        return "grid or datum offset differs from the validated one"
+    return None
 
 
 def schedule(m, start, end):
@@ -306,6 +316,37 @@ def _read_job(args):
         return f"{type(e).__name__}: {e}"
 
 
+def read_static(url, var):
+    """lat, lon, mask, depth (fill -> NaN), model version, offset fingerprint
+    (with grid_sha256), NOAA's offset (var - zeta) and the raw static grid
+    variables of one regulargrid file."""
+    f, h = _open(url)
+    try:
+        lat = h["Latitude"][:].astype(np.float64)
+        lon = h["Longitude"][:].astype(np.float64)
+        mask = h["mask"][:].astype(bool) if "mask" in h else np.ones(lat.shape, bool)
+        depth = None
+        if "h" in h:
+            depth = h["h"][:].astype(np.float64)
+            fill = h["h"].attrs.get("_FillValue")
+            if fill is not None:
+                depth[depth == float(np.ravel(fill)[0])] = np.nan
+        fld, zeta = h[var][0], h["zeta"][0]
+        fp = offset_fingerprint(fld, zeta, mask, depth)
+        off = (_clean(fld) - _clean(zeta)).astype(np.float32)
+        sha = hashlib.sha256()
+        raw = {}
+        for name in GRID_VARS:
+            if name in h:
+                raw[name] = h[name][:]
+                sha.update(name.encode() + np.ascontiguousarray(raw[name]).tobytes())
+        fp["grid_sha256"] = sha.hexdigest()
+        return (lat, lon, mask, depth, model_version(dict(h.attrs)), fp, off, raw)
+    finally:
+        h.close()
+        f.close()
+
+
 class OfsGrid:
     """Native and pooled grid of a model, as the generator builds them."""
 
@@ -338,32 +379,7 @@ class OfsGrid:
         self.lat_p, self.lon_p = lat_p, gofs._pool_mean(lon, ps)
 
     def _read_static(self, url):
-        """lat, lon, mask, depth (fill -> NaN), version, offset fingerprint."""
-        f, h = _open(url)
-        try:
-            lat = h["Latitude"][:].astype(np.float64)
-            lon = h["Longitude"][:].astype(np.float64)
-            mask = h["mask"][:].astype(bool) if "mask" in h else np.ones(lat.shape, bool)
-            depth = None
-            if "h" in h:
-                depth = h["h"][:].astype(np.float64)
-                fill = h["h"].attrs.get("_FillValue")
-                if fill is not None:
-                    depth[depth == float(np.ravel(fill)[0])] = np.nan
-            fld, zeta = h[self.var][0], h["zeta"][0]
-            fp = offset_fingerprint(fld, zeta, mask, depth)
-            off = (_clean(fld) - _clean(zeta)).astype(np.float32)
-            sha = hashlib.sha256()
-            raw = {}
-            for name in GRID_VARS:
-                if name in h:
-                    raw[name] = h[name][:]
-                    sha.update(name.encode() + np.ascontiguousarray(raw[name]).tobytes())
-            fp["grid_sha256"] = sha.hexdigest()
-            return (lat, lon, mask, depth, model_version(dict(h.attrs)), fp, off, raw)
-        finally:
-            h.close()
-            f.close()
+        return read_static(url, self.var)
 
     def same_grid(self, window, geo):
         """True when a file's static grid variables in `window` are those of

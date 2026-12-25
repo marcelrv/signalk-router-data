@@ -23,3 +23,17 @@ def _no_cmems_bulletin_lookup(monkeypatch):
     a test turns it back on with its own fakes (test_cmems_bulletin.py)."""
     import cmems_bulletin
     monkeypatch.setattr(cmems_bulletin, "ENABLED", False)
+
+
+@pytest.fixture(autouse=True)
+def _ofs_validation_clock(monkeypatch):
+    """Passes in datums/validation/ofs_waterlevel.json expire a year after
+    their window: the tests check them at a fixed time just after it, so they
+    do not start failing on their own (the generator warns before expiry)."""
+    import ofs_validation
+    try:
+        end = ofs_validation._window_end(ofs_validation.load_report())
+    except OSError:
+        return
+    if end is not None:
+        monkeypatch.setattr(ofs_validation, "utcnow", lambda: end + ofs_validation.timedelta(days=1))

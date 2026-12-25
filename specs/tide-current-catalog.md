@@ -28,6 +28,8 @@ This document defines the schema of `tide-current-index.json` — the machine-re
   - Section 10 clarifications, no field changes: the separation file name rule (R2), and what a
     `model_native` separation includes.
   - Optional `datum_validated` boolean on `grib2-datum-separation` files (section 10).
+  - Optional `datum_validated` boolean on `grib2-waterlevel` files (section 9.1), and
+    `provider_field` allowed with `lwd` (section 9.2).
 - **1.0.0**: first published version.
 
 ## 1. Format Overview
@@ -277,6 +279,14 @@ per hour; discipline 10, category 3, parameter 1). Their reference time follows 
 | `vertical_datum` | String | See below | Reference level of the values |
 | `datum_method` | String | See below | How the values were put on that reference |
 | `datum_conversions` | Array | No | Advertised conversions to other datums (section 10) |
+| `datum_validated` | Boolean | No | `true` when the method of this file passed tide-gauge validation: its region, the provider's field and the model version, grid and datum offset recorded in the validation report (`datums/validation/ofs_waterlevel.json` for NOAA OFS). Only on a file whose datum is a chart datum (`lat`, `mllw`, `chs_cd`, `lwd`); defaults to `false` when omitted |
+
+**`datum_validated` on a forecast file.** A forecast file is new every cycle, so the flag can't
+be bound to a `sha256` as on a separation grid (section 10). It covers the method instead: the
+producer writes a file only from a cycle whose model version, grid and datum offset are those that
+passed, and a pass holds for at most a year after its validation window. When they change, the
+file is no longer refreshed (it stays at its last validated cycle and goes out of date, see its
+reference time, section 3.5) until the region is validated again.
 
 **Resolution.** A file's datum is its own `vertical_datum`, else the source's. The same holds for
 `datum_method`. If a value is missing in both places the file is invalid: there is no default.
@@ -310,7 +320,7 @@ A consumer that meets a datum it does not know refuses the file.
 | `raw` | As the model writes it, no change | `model_native` only |
 | `model_mdt` | Model level minus the model's static mean dynamic topography | `msl` |
 | `model_mean` | Model level minus a model mean of at least one year | `msl` |
-| `provider_field` | The provider's own converted field | `msl`, `mllw` |
+| `provider_field` | The provider's own converted field | `msl`, `mllw`, `lwd` |
 | `official_grid` | An official separation grid was applied | `msl`, `lat`, `mllw`, `chs_cd`, `igld85`, `lwd` |
 | `tide_model_grid` | Gauge-scaled tide-model separation | `lat` |
 
@@ -326,6 +336,9 @@ A consumer that meets a datum it does not know refuses the file.
   producers.
 - Convert between datums only through an advertised separation (section 10), never by
   combining two files.
+- A consumer that uses a water-level file as a depth reference should require
+  `datum_validated: true` on it (or on the separation it converts through), and never use a
+  forecast older than its cycle.
 - Ignore a source or file of an unknown type or datum.
 
 ### 9.4 Example
@@ -377,6 +390,7 @@ sources are never dropped or changed because of it:
 - `currents_source_id` is a `grib2` source in the index and every `currents_region_id` is a region
   of it.
 - Every `datum_conversions` entry resolves (section 10).
+- `datum_validated`, when present, is a Boolean, and `true` only on a chart datum (section 9.1).
 - Source ids are strings. A duplicate id drops the water-level source (also when its
   `currents_source_id` is shared by two sources), never the currents source.
 
