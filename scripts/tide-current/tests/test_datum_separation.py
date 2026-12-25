@@ -26,8 +26,9 @@ if SOURCES_DIR not in sys.path:
     sys.path.insert(0, SOURCES_DIR)
 
 SURFACE = os.path.abspath(os.path.join(TC, "..", "..", "datums", "msl-lat.gz"))
-# Collectors whose water levels have a separation grid for every region.
-WITH_GRIDS = {"cmems_ibi": "model_native", "cmems_nws": "model_native",
+# Collectors whose water levels have a separation grid for every region
+# (cmems_med: for the regions of generate_datum_separation.ONLY_REGIONS).
+WITH_GRIDS = {"cmems_ibi": "model_native", "cmems_med": "model_native", "cmems_nws": "model_native",
               "noaa_stofs": "msl", "rws_dcsm": "model_native"}
 
 
@@ -64,8 +65,13 @@ def test_committed_grids_are_well_formed():
                 assert g["gauge_offsets"] == {"file": os.path.basename(path),
                                               "sha256": hashlib.sha256(f.read()).hexdigest()}
             assert g["mdt"] is None and len(table["regions"][g["region_id"]]["gauges"]) >= 3
+        elif g["currents_source_id"] in gds.CMEMS_MEAN:
+            # a model mean in place of the MDT, the exact pinned months
+            assert g["mdt"] is None and g["from_datum"] == "model_native"
+            assert g["model_mean"] == gds.mean_ref(gds.CMEMS_MEAN[g["currents_source_id"]])
         else:
             # a model level needs the model's MDT, a level about MSL does not
+            assert "model_mean" not in g
             assert (g["mdt"] is not None) == (g["from_datum"] == "model_native")
 
 
@@ -73,7 +79,12 @@ def test_committed_grids_are_well_formed():
 def test_every_waterlevel_file_points_at_its_grid(name, capsys):
     cur, wl = collector_output(name, capsys)
     grids = {(g["currents_source_id"], g["region_id"]): g for g in manifest()["grids"]}
+    only = gds.ONLY_REGIONS.get(cur["id"])
     for f in wl["files"]:
+        if only is not None and f["region_id"] not in only:
+            # a region left out has no grid and no pointer to one
+            assert (cur["id"], f["region_id"]) not in grids and "datum_conversions" not in f
+            continue
         g = grids[(cur["id"], f["region_id"])]
         assert g["from_datum"] == WITH_GRIDS[name]
         assert f["datum_conversions"] == [
@@ -401,3 +412,181 @@ def test_no_separation_behind_the_haringvliet_sluices():
 def test_offset_grid_needs_as_many_gauges_as_the_validation():
     import validate_datum
     assert gds.MIN_OFFSET_GAUGES == validate_datum.MIN_GAUGES
+
+
+# --- CMEMS MED: model mean in place of the MDT (#52) -------------------------------
+
+def _month_file(path, values, lat=(44.0, 44.5), lon=(8.0, 8.5)):
+    import numpy as np
+    import xarray as xr
+    xr.Dataset({"zos": (("time", "latitude", "longitude"), np.asarray(values, np.float32)[None])},
+               coords={"time": [0], "latitude": list(lat), "longitude": list(lon)}).to_netcdf(path)
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _mean_pin(tmp_path, monkeypatch, months):
+    """A CMEMS_MEAN-like pin over local files: download() copies from tmp_path/src."""
+    import shutil
+    src = tmp_path / "src"
+    src.mkdir(exist_ok=True)
+    pins = []
+    for name, values, *grid in months:
+        pins.append((name, _month_file(str(src / name), values, *grid)))
+    monkeypatch.setattr(gds, "download", lambda url, path: shutil.copy(src / url.rsplit("/", 1)[-1], path))
+    return {"bucket": "b", "product": "P", "dataset": "d_P1M-m", "version": "202611",
+            "variable": "zos", "water_level": "d_PT1H-m", "months": pins}
+
+
+def test_model_mean_averages_the_pinned_months(tmp_path, monkeypatch):
+    import numpy as np
+    nan = float("nan")
+    m = _mean_pin(tmp_path, monkeypatch, [("202411_a.nc", [[0.1, 0.2], [nan, 0.4]]),
+                                          ("202412_b.nc", [[0.3, 0.2], [0.5, 0.0]])])
+    work = tmp_path / "work"
+    work.mkdir()
+    path = gds.model_mean(m, str(work))
+    got = gds.mdt_at(path, np.array([44.0, 44.0, 44.5, 44.5]), np.array([8.0, 8.5, 8.0, 8.5]))
+    # a cell without a value in any month gets none
+    assert np.allclose(got[[0, 1, 3]], [0.2, 0.2, 0.2]) and np.isnan(got[2])
+    # the downloaded months are not kept
+    assert sorted(os.listdir(work)) == [os.path.basename(path)]
+
+
+def test_model_mean_refuses_a_changed_file_or_grid(tmp_path, monkeypatch):
+    m = _mean_pin(tmp_path, monkeypatch, [("202411_a.nc", [[0.1, 0.2], [0.3, 0.4]])])
+    m["months"] = [("202411_a.nc", "0" * 64)]
+    (tmp_path / "w1").mkdir()
+    with pytest.raises(ValueError, match="sha256"):
+        gds.model_mean(m, str(tmp_path / "w1"))
+    m = _mean_pin(tmp_path, monkeypatch, [("202411_a.nc", [[0.1, 0.2], [0.3, 0.4]]),
+                                          ("202412_b.nc", [[0.1, 0.2], [0.3, 0.4]], (44.0, 44.6))])
+    (tmp_path / "w2").mkdir()
+    with pytest.raises(ValueError, match="grid differs"):
+        gds.model_mean(m, str(tmp_path / "w2"))
+
+
+def test_mean_ref_names_the_months_and_changes_with_any_pin():
+    m = gds.CMEMS_MEAN["cmems_med"]
+    ref = gds.mean_ref(m)
+    assert ref["months"] == len(m["months"]) == 24
+    assert (ref["first_month"], ref["last_month"]) == ("202411", "202610")
+    assert ref["dataset"] == f"{m['dataset']}_{m['version']}"
+    names = [name for name, _ in m["months"]]
+    assert len(set(names)) == 24 and all(re.fullmatch(r"\d{8}_m-.*\.nc", n) for n in names)
+    assert all(re.fullmatch(r"[0-9a-f]{64}", sha) for _, sha in m["months"])
+    changed = {**m, "months": [(m["months"][0][0], "f" * 64)] + m["months"][1:]}
+    assert gds.mean_ref(changed)["sha256"] != ref["sha256"]
+    assert gds.mean_url(m, names[0]).endswith(f"/{m['dataset']}_{m['version']}/{names[0][:4]}/{names[0]}")
+    # the water level the validation reads is the version the mean was made for
+    assert gds.cmems_pin("cmems_med") is m and gds.cmems_pin("cmems_ibi") is gds.CMEMS_MDT["cmems_ibi"]
+
+
+def test_version_problems_of_a_mean_pin():
+    m = {"dataset": "x_P1M-m", "version": "202611", "water_level": "x_PT1H-m"}
+
+    def listing(*names):
+        return [f"native/P/{n}/" for n in names]
+
+    ok = listing("x_P1M-m_202511", "x_P1M-m_202611", "x_PT1H-m_202611")
+    assert gds.version_problems(m, ok) == []
+    assert len(gds.version_problems(m, ok + listing("x_P1M-m_202711"))) == 1
+    assert len(gds.version_problems(m, ok + listing("x_PT1H-m_202711"))) == 1
+
+
+def test_only_listed_med_regions_get_a_grid(capsys):
+    import cmems_med
+    todo = {rid for _, src, _, rid, _ in gds.regions_to_do() if src == "cmems_med"}
+    assert todo == gds.ONLY_REGIONS["cmems_med"] and todo < set(cmems_med.REGIONS)
+    assert "not in ONLY_REGIONS" in capsys.readouterr().err
+
+
+def test_med_grids_credit_the_med_product():
+    text = ds.source(validation={"regions": {}})["description"]
+    assert "https://doi.org/10.48670/mds-00359" in text
+    mdt, mean = text.split("Model mean level")
+    assert "mds-00359" not in mdt and "mds-00359" in mean  # credited for the mean, not an MDT
+    assert "(CMEMS MED, 2024-11 to 2026-10)" in mean
+
+
+def test_build_region_takes_the_model_mean_for_med(tmp_path, monkeypatch):
+    import numpy as np
+    m = _mean_pin(tmp_path, monkeypatch, [("202411_a.nc", [[0.1, 0.2], [0.3, 0.4]]),
+                                          ("202412_b.nc", [[0.3, 0.4], [0.5, 0.6]])])
+    monkeypatch.setitem(gds.CMEMS_MEAN, "cmems_med", m)
+    copied = gds.download
+    monkeypatch.setattr(gds, "download", lambda url, path: None if url.endswith(".grb2") else copied(url, path))
+    lats, lons = np.array([[44.0, 44.0], [44.5, 44.5]]), np.array([[8.0, 8.5], [8.0, 8.5]])
+    grid = {"lat0": 44.0, "lon0": 8.0, "inc_lat": 0.5, "inc_lon": 0.5, "ni": 2, "nj": 2}
+    monkeypatch.setattr(gds, "read_grid", lambda path: (grid, lats, lons, np.ones((2, 2), bool)))
+    monkeypatch.setattr(gds, "separation_grid", lambda la, lo, surface, mdt=None: 1.0 - mdt)
+    out, work = tmp_path / "out", tmp_path / "work"
+    out.mkdir()
+    work.mkdir()
+    import cmems_med
+    cache = {}
+    entry = gds.build_region(cmems_med, "cmems_med", None, "med_gulf_lion",
+                             {"vertical_datum": "model_native"}, None, str(out), str(work), cache)
+    assert entry["mdt"] is None and entry["model_mean"] == gds.mean_ref(m)
+    assert entry["datum_method"] == "tide_model_grid" and entry["from_datum"] == "model_native"
+    assert set(cache) == {"cmems_med"}  # the mean is made once per source
+    _, _, values = __import__("validate_datum").read_separation(str(out / entry["filename"]))
+    # separation = 1.0 - mean: means 0.2, 0.3 / 0.4, 0.5
+    assert np.allclose(values, [[0.8, 0.7], [0.6, 0.5]], atol=0.01)
+
+
+def test_only_regions_are_those_that_passed_the_gauge_check():
+    # A source with ONLY_REGIONS lists the regions whose grid passed: each of its
+    # committed grids is validated, for that exact grid.
+    report = ds.load_validation()
+    for g in manifest()["grids"]:
+        if g["currents_source_id"] in gds.ONLY_REGIONS:
+            assert g["region_id"] in gds.ONLY_REGIONS[g["currents_source_id"]]
+            assert ds.is_validated(g, report), g["region_id"]
+
+
+def test_download_retries_but_not_a_missing_file(tmp_path, monkeypatch):
+    import urllib.error
+    calls = []
+
+    def flaky(url, path):
+        calls.append(url)
+        if len(calls) < 3:
+            raise urllib.error.URLError("reset")
+        return path
+
+    monkeypatch.setattr(gds, "_download_once", flaky)
+    monkeypatch.setattr(gds.time, "sleep", lambda s: None)
+    assert gds.download("u", "p") == "p" and len(calls) == 3
+
+    def gone(url, path):
+        calls.append(url)
+        raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+
+    calls.clear()
+    monkeypatch.setattr(gds, "_download_once", gone)
+    with pytest.raises(urllib.error.HTTPError):
+        gds.download("u", "p")
+    assert len(calls) == 1
+
+
+def test_a_failed_model_mean_is_not_fetched_again(tmp_path, monkeypatch):
+    import numpy as np
+    import cmems_med
+    calls = []
+
+    def broken(m, work_dir):
+        calls.append(1)
+        raise ValueError("sha256 mismatch")
+
+    monkeypatch.setattr(gds, "model_mean", broken)
+    monkeypatch.setattr(gds, "download", lambda url, path: None)
+    grid = {"lat0": 44.0, "lon0": 8.0, "inc_lat": 0.5, "inc_lon": 0.5, "ni": 1, "nj": 1}
+    monkeypatch.setattr(gds, "read_grid", lambda path: (grid, np.array([[44.0]]), np.array([[8.0]]),
+                                                        np.ones((1, 1), bool)))
+    cache = {}
+    for rid in ("med_gulf_lion", "med_tyrrhenian"):
+        with pytest.raises(ValueError, match="sha256"):
+            gds.build_region(cmems_med, "cmems_med", None, rid, {"vertical_datum": "model_native"},
+                             None, str(tmp_path), str(tmp_path), cache)
+    assert len(calls) == 1

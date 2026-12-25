@@ -14,6 +14,10 @@ the region's water-level file that turns its level into a level above LAT:
   - from `model_native` (CMEMS `zos`, above the model geoid): the level about
     mean sea level is zos minus the model's mean dynamic topography (MDT, in
     the product's static files), so separation = MSL-LAT - MDT.
+  - from `model_native` (CMEMS MED `zos`): the model's mean in place of the
+    MDT, separation = MSL-LAT - mean(zos) over CMEMS_MEAN's pinned months.
+    MED `zos` sits about 0.37 m below its static MDT in every month and
+    sub-basin, while zos minus its own mean matches the tide gauges (#52).
   - from `model_native` (RWS DCSM-FM `sep`, near NAP): separation = NAP-LAT
     from the `netherlands` layer of the surface (NLGEO2018 - NLLAT2018, the
     surface of the Dutch charts) plus a per-gauge offset of sep from NAP,
@@ -43,13 +47,16 @@ Requires: numpy, xarray, netCDF4, eccodes.
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import traceback
+import urllib.error
 import urllib.request
 
 import eccodes
@@ -60,6 +67,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "sources"))
 
 import cmems_ibi  # noqa: E402
+import cmems_med  # noqa: E402
 import cmems_nws  # noqa: E402
 import msl_lat_surface  # noqa: E402
 import noaa_stofs  # noqa: E402
@@ -136,6 +144,101 @@ CMEMS_MDT = {
 }
 
 
+# Model means in place of the MDT (#52): the source's level about mean sea
+# level is its level minus its own mean over whole months of the product's
+# analysis monthly means (24 months: two seasonal cycles, so the season
+# cancels). Each month is pinned by file name and sha256, so the mean and the
+# grids built from it are the same bytes on every rebuild. Should CMEMS reissue
+# a month under a new name (the bulletin date is in it), the download fails
+# and the run stops: no grid changes until the pin is updated. CMEMS MED: its
+# `zos` lies about 0.37 m below its static MDT in every month from Nov 2023 to
+# Nov 2026 and in every sub-basin, in both model versions of that span
+# (MFSeas10, v202511, and MFSeas11, v202611; a new version needs a new check), and the Shom gauges on chart datum (ZH)
+# agree with zos minus its own mean, not with zos minus the MDT.
+CMEMS_MEAN = {
+    "cmems_med": {
+        "bucket": "mdl-native-12", "product": "MEDSEA_ANALYSISFORECAST_PHY_006_013",
+        "dataset": "cmems_mod_med_phy-ssh_anfc_4.2km_P1M-m", "version": "202611",
+        "variable": "zos", "water_level": cmems_med.WL_DATASET_ID,
+        "months": [
+            ("20241101_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "8b8b9df4c2c4d828b98068662783d462377d88c56885dc4a9723f96f32273f27"),
+            ("20241201_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "b539858420a0a275a5c5d9f9e258408cad26b760e14d1b5ec2163788a1023187"),
+            ("20250101_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "ac5e51844654b2df70a743095ff82ccdc100e116c09702a05e0920fe5a292e2d"),
+            ("20250201_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "7ada9b0c1963d9e46bf59ff217323c391ddc8bb04227ca4b79b8945b9ff695df"),
+            ("20250301_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "74e4ea8a840b7afa26218518721952babf01676830f80e551d0a097c9736b2ad"),
+            ("20250401_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "db38b13d63f673899fbc48cb04ca86f782b53527c5bd9cc56981db1e4ddc3f67"),
+            ("20250501_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "b3a4855420947b31f68e5f1796b7a98aaf703667129a85938c71a08ddb0b55cd"),
+            ("20250601_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "35996396981f0d7c9a6b71b69076f82f1c5fc647c26669f1c9ecbc18d1f032ec"),
+            ("20250701_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "f614616c64a34411e1d52003839e1497ddfe0ff886678d2e08071446259e12c2"),
+            ("20250801_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "09f40d109c1f16173e61190912d63359ea7de1f2bd64496e95481becc877639e"),
+            ("20250901_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "23c4d471b8d0b5f8bf585304af8ec365f1a77ba2f7bf0effc389d8e4a471a500"),
+            ("20251001_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "cf801318894bb600812d428bf60a39c4b7037ffa7085c3f4d87f5bd70cf1a5aa"),
+            ("20251101_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "bc372447c01d7f4be9c809db367dab9578166c410b93e4018551b127aecc5a2e"),
+            ("20251201_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "6be6413770ac5b8de5459e9f1514201426b12ae2231a58972fa4020144aecd43"),
+            ("20260101_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "8b2a22c5f341eb526288fe6c34427265fd7a2cef288c716479db38fe825e23c8"),
+            ("20260201_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "1b7ff726aaf82a1eb2cc21983afab8ef792ffde120780fef6227e7562ca92bc8"),
+            ("20260301_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "d5009238257db80abdab77640d0ad180ac30c133a9b30adb842047685d01d454"),
+            ("20260401_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "b620c8c890119960bd928832b4c2404134fac02757dfc8cbf4b40fbfa7d331b2"),
+            ("20260501_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "ea2b2f3d7020198891864d451a47a45c9c7ae2d69d041e7ede491b7280a208d0"),
+            ("20260601_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "556e9523b8a647ca14735ba0f4b6fe94ab9fc4597786a6ba5ed2becc87b4bb73"),
+            ("20260701_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "98cb48802c3a592a88c88f64f49d65e7026319972cbf1a9dea9a78802529b3de"),
+            ("20260801_m-CMCC--ASLV-MFSeas11-MEDATL-b20260929_an-sv12.00.nc",
+             "039607edb823d20f83eb96ee7f79f9fb84fbec9575fb94e116ad9c6d51deed2f"),
+            ("20260901_m-CMCC--ASLV-MFSeas11-MEDATL-b20261013_an-sv12.00.nc",
+             "f33d677f50752d990dd58f37071485c9022ea3a92357b8a796c23cc855d21a1e"),
+            ("20261001_m-CMCC--ASLV-MFSeas11-MEDATL-b20261110_an-sv12.00.nc",
+             "7581c43e59d98a632a5e410a5ba8673947febf55294581aee281451c44d3887c"),
+        ],
+    },
+}
+# Regions of a source that get a grid when not all of them do: those whose
+# grid passed the gauge check (#52). The others have no gauge on a known chart
+# datum (#85). Sources not listed here get a grid for every region.
+ONLY_REGIONS = {
+    "cmems_med": {"med_alboran", "med_balearics_costa", "med_gulf_lion", "med_tyrrhenian"},
+}
+
+
+def cmems_pin(source_id):
+    """The CMEMS pin of a source: product, water-level dataset and version."""
+    return CMEMS_MDT.get(source_id) or CMEMS_MEAN[source_id]
+
+
+def mean_url(m, name):
+    return (f"{_CMEMS_BUCKETS}/{m['bucket']}/native/{m['product']}/"
+            f"{m['dataset']}_{m['version']}/{name[:4]}/{name}")
+
+
+def mean_ref(m):
+    """What the manifest records of a model mean: the dataset, the months and
+    one hash over the pinned (name, sha256) pairs."""
+    pins = "".join(f"{name} {sha}\n" for name, sha in m["months"])
+    return {"dataset": f"{m['dataset']}_{m['version']}", "variable": m["variable"],
+            "first_month": m["months"][0][0][:6], "last_month": m["months"][-1][0][:6],
+            "months": len(m["months"]), "sha256": hashlib.sha256(pins.encode()).hexdigest()}
+
+
 def mdt_url(m):
     return (f"{_CMEMS_BUCKETS}/{m['bucket']}/native/{m['product']}/"
             f"{m['static']}_{m['version']}/{m['file']}")
@@ -143,9 +246,10 @@ def mdt_url(m):
 
 # (Collector module, its currents source id, URL of the mean dynamic topography
 # in its model's static files; None: its water level is already about mean
-# sea level).
+# sea level, or the source takes a model mean from CMEMS_MEAN).
 SOURCES = [
     (cmems_ibi, "cmems_ibi", mdt_url(CMEMS_MDT["cmems_ibi"])),
+    (cmems_med, "cmems_med", None),  # model mean, CMEMS_MEAN
     (cmems_nws, "cmems_nws", mdt_url(CMEMS_MDT["cmems_nws"])),
     (noaa_stofs, "noaa_stofs", None),
     (rws_dcsm, "rws_dcsm", None),
@@ -153,8 +257,9 @@ SOURCES = [
 
 
 def version_problems(m, prefixes):
-    """Why the pinned MDT may not match the water level, from the bucket's
-    `native/<product>/<dataset>_<version>/` prefixes; empty when it does."""
+    """Why the pinned MDT or model mean may not match the water level, from
+    the bucket's `native/<product>/<dataset>_<version>/` prefixes; empty when
+    it does."""
     versions = {}
     for p in prefixes:
         name = p.rstrip("/").rsplit("/", 1)[-1]
@@ -162,20 +267,21 @@ def version_problems(m, prefixes):
         if version.isdigit():
             versions.setdefault(dataset, []).append(version)
     problems = []
-    newest_static = max(versions.get(m["static"], []), default=None)
-    if newest_static != m["version"]:
-        problems.append(f"{m['static']}: pinned {m['version']}, newest {newest_static}")
+    pinned = m.get("static") or m["dataset"]  # the MDT's static dataset, or the mean's
+    newest_pinned = max(versions.get(pinned, []), default=None)
+    if newest_pinned != m["version"]:
+        problems.append(f"{pinned}: pinned {m['version']}, newest {newest_pinned}")
     newest_wl = max(versions.get(m["water_level"], []), default=None)
     if newest_wl != m["version"]:
-        problems.append(f"{m['water_level']}: newest {newest_wl}, MDT pinned to {m['version']}")
+        problems.append(f"{m['water_level']}: newest {newest_wl}, pinned to {m['version']}")
     return problems
 
 
 def check_versions(source_ids=None):
-    """Problems of the CMEMS MDT pins of `source_ids` (default: all) against the
+    """Problems of the CMEMS MDT and model-mean pins of `source_ids` (default: all) against the
     datasets CMEMS lists now."""
     problems = []
-    for source_id, m in CMEMS_MDT.items():
+    for source_id, m in {**CMEMS_MDT, **CMEMS_MEAN}.items():
         if source_ids is not None and source_id not in source_ids:
             continue
         url = f"{_CMEMS_BUCKETS}/{m['bucket']}/?prefix=native/{m['product']}/&delimiter=/"
@@ -193,7 +299,22 @@ def sep_filename(rid, from_datum, sha256):
     return f"{rid}_sep_{DATUM_TAGS[from_datum]}_{DATUM_TAGS[TO_DATUM]}_{sha256[:HASH_CHARS]}.grb2"
 
 
-def download(url, path):
+def download(url, path, attempts=3, wait_s=10):
+    """url to path; a failed try is repeated (a monthly run fetches 24 MED months
+    one by one), but a missing file (404) is not."""
+    for k in range(attempts):
+        try:
+            return _download_once(url, path)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 or k == attempts - 1:
+                raise
+        except (OSError, http.client.HTTPException):  # also a body cut short
+            if k == attempts - 1:
+                raise
+        time.sleep(wait_s * (k + 1))
+
+
+def _download_once(url, path):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=300) as resp, open(path, "wb") as f:
         while chunk := resp.read(1 << 20):
@@ -231,10 +352,39 @@ def read_grid(path):
     return grid, lats, lons, wet
 
 
+def model_mean(m, work_dir):
+    """Path of a NetCDF with the mean of the pinned months of `m` (variable
+    `mdt`, so mdt_at reads it as it reads an MDT). A cell without a value in
+    any month gets none. Each file must have its pinned sha256 and the grid of
+    the first. Months weigh alike, not by their days (a few mm): changing that
+    would change the grids' bytes."""
+    total, lat, lon = None, None, None
+    for name, sha in m["months"]:
+        path = os.path.join(work_dir, name)
+        download(mean_url(m, name), path)
+        with open(path, "rb") as f:
+            got = hashlib.sha256(f.read()).hexdigest()
+        if got != sha:
+            raise ValueError(f"{name}: sha256 {got}, pinned {sha}")
+        with xr.open_dataset(path) as ds:
+            v = ds[m["variable"]].squeeze().values.astype(np.float64)
+            la, lo = ds["latitude"].values, ds["longitude"].values
+        os.remove(path)
+        if total is None:
+            total, lat, lon = np.zeros_like(v), la, lo
+        elif not (np.array_equal(la, lat) and np.array_equal(lo, lon)):
+            raise ValueError(f"{name}: grid differs from {m['months'][0][0]}")
+        total += v  # NaN in any month stays NaN
+    out = os.path.join(work_dir, f"mean_{m['dataset']}_{m['version']}.nc")
+    xr.Dataset({"mdt": (("latitude", "longitude"), total / len(m["months"]))},
+               coords={"latitude": lat, "longitude": lon}).to_netcdf(out)
+    return out
+
+
 def mdt_at(mdt_path, lats, lons):
-    """The model's mean dynamic topography at each node: the value of the MDT
-    cell the node falls in (the water-level grids are the model's own grid, or
-    a regular subset of it), NaN on the model's land."""
+    """The model's mean dynamic topography (or model mean) at each node: the
+    value of the cell the node falls in (the water-level grids are the model's
+    own grid, or a regular subset of it), NaN on the model's land."""
     with xr.open_dataset(mdt_path) as ds:
         mdt = ds["mdt"].squeeze()
         la = mdt["latitude"].values
@@ -335,9 +485,12 @@ def regions_to_do(only=None):
                 continue
             if r.get("waterlevel", True) is False:
                 continue
+            if source_id in ONLY_REGIONS and rid not in ONLY_REGIONS[source_id]:
+                print(f"  {rid}: not in ONLY_REGIONS, skipped", file=sys.stderr)
+                continue
             datum = r.get("vertical_datum")
             known = datum == "msl" or (datum == "model_native" and (
-                mdt_url is not None or source_id in GAUGE_OFFSETS))
+                mdt_url is not None or source_id in GAUGE_OFFSETS or source_id in CMEMS_MEAN))
             if not known:
                 print(f"  {rid}: no separation from {datum!r}, skipped", file=sys.stderr)
                 continue
@@ -352,14 +505,25 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
     grid, lats, lons, wet = read_grid(wl_path)
 
     mdt = None
-    if datum == "model_native" and source_id not in GAUGE_OFFSETS:
+    extra = {"datum_method": DATUM_METHOD, "mdt": mdt_url}
+    if datum == "model_native" and source_id in CMEMS_MEAN:
+        m = CMEMS_MEAN[source_id]
+        if source_id not in mdt_cache:
+            try:
+                mdt_cache[source_id] = model_mean(m, work_dir)
+            except Exception as e:  # noqa: BLE001 - the source's other regions fail alike, without refetching
+                mdt_cache[source_id] = e
+        if isinstance(mdt_cache[source_id], Exception):
+            raise mdt_cache[source_id]
+        mdt = mdt_at(mdt_cache[source_id], lats, lons)
+        extra = {"datum_method": DATUM_METHOD, "mdt": None, "model_mean": mean_ref(m)}
+    elif datum == "model_native" and source_id not in GAUGE_OFFSETS:
         if mdt_url not in mdt_cache:
             path = os.path.join(work_dir, f"mdt_{len(mdt_cache)}.nc")
             download(mdt_url, path)
             mdt_cache[mdt_url] = path
         mdt = mdt_at(mdt_cache[mdt_url], lats, lons)
 
-    extra = {"datum_method": DATUM_METHOD, "mdt": mdt_url}
     min_coverage = MIN_COVERAGE
     if source_id in GAUGE_OFFSETS:
         layer, table_path, table = offsets_table(source_id)
@@ -436,12 +600,13 @@ def main():
     only = set(args.regions.split(",")) if args.regions else None
 
     todo = list(regions_to_do(only))
-    problems = check_versions({source_id for _, source_id, mdt_url, _, _ in todo if mdt_url})
+    problems = check_versions({source_id for _, source_id, mdt_url, _, _ in todo
+                               if mdt_url or source_id in CMEMS_MEAN})
     for p in problems:
         print(f"  {p}", file=sys.stderr)
     if problems:
-        print("A CMEMS dataset has a newer version than its pinned MDT: check the MDT and "
-              "update CMEMS_MDT.", file=sys.stderr)
+        print("A CMEMS dataset has a newer version than its pinned MDT or model mean: check it "
+              "and update CMEMS_MDT or CMEMS_MEAN (version and months).", file=sys.stderr)
         sys.exit(4)
 
     header, surface = msl_lat_surface.read(args.surface)

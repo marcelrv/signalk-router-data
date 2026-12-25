@@ -396,7 +396,9 @@ separation).
 
 **`model_native` separations.** A separation `from_datum: model_native` takes the model's level as
 published all the way to `to_datum`, including the model's own step to mean sea level (for CMEMS,
-minus the static mean dynamic topography: separation = MSL−LAT − MDT). Apply it to the raw level,
+minus the static mean dynamic topography, separation = MSL−LAT − MDT, or, where that MDT does not
+match the model's mean level, minus the model's own mean over whole years of monthly means,
+separation = MSL−LAT − mean). Apply it to the raw level,
 never to a level already reduced to MSL.
 
 A `grib2-datum-separation` source has `quantity: "datum_separation"`, `units: "m"`, and static
@@ -436,5 +438,5 @@ entry's `to_datum` differs from the file's datum; no two entries of one file hav
 `to_datum`. A consumer converts only through an advertised separation, and only while the two
 files' grids are the same (first grid point, increments, `Ni`, `Nj`); a grid that no longer
 matches the water-level file is ignored. The index publishes one
-separation source, `lat_separation`: grids to `lat` for the CMEMS IBI and NWS regions (from
-`model_native`) and the STOFS regions (from `msl`).
+separation source, `lat_separation`: grids to `lat` for the CMEMS IBI, NWS and MED regions and
+the RWS DCSM-FM regions (from `model_native`), and the STOFS regions (from `msl`).

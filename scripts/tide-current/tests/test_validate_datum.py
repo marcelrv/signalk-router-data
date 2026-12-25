@@ -673,3 +673,16 @@ def test_verify_sha256_rejects_mismatched_separation_file(tmp_path):
     vd._verify_sha256(str(p), digest)
     with pytest.raises(RuntimeError, match="sha256"):
         vd._verify_sha256(str(p), "0" * 64)
+
+
+@pytest.mark.parametrize("column_line", [
+    "# product_id,file_name,geospatial_lat_min,geospatial_lat_max,parameters",  # IBI, NWS
+    "#catalog_id,file_name,geospatial_lat_min,geospatial_lat_max,parameters",  # MED
+])
+def test_insitu_index_reads_either_column_line(monkeypatch, column_line):
+    body = "\n".join(["#Title : in-situ files catalog", column_line,
+                      "COP-MO-01,P/monthly/TG/202611/X_TS_TG_A_202611.nc,1.0,1.0, SLEV TEMP"])
+    monkeypatch.setattr(gauge_obs, "_cached", lambda *a, **k: body.encode())
+    rows = gauge_obs.insitu_index("MED", "monthly")
+    assert [r["file_name"] for r in rows] == ["P/monthly/TG/202611/X_TS_TG_A_202611.nc"]
+    assert rows[0]["parameters"].split() == ["SLEV", "TEMP"]

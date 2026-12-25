@@ -12,8 +12,8 @@ compared with the gauge's observations on its chart datum. Run by hand when a
 grid is added or changed, or a model version changes; no schedule.
 
 Model water level:
-  - CMEMS (IBI, NWS): the dataset's public ARCO store (geoChunked zarr, no
-    login). Hourly means (IBI) are stamped at the middle of their hour. This is a best-estimate series (analysis, then the newest
+  - CMEMS (IBI, MED, NWS): the dataset's public ARCO store (geoChunked zarr, no
+    login). Hourly means (IBI, MED) are stamped at the middle of their hour. This is a best-estimate series (analysis, then the newest
     forecast), so the check is of the +0 h level, which is what the datum gate
     is about; forecast skill at longer leads is not measured here.
   - NOAA STOFS: every 6-hourly run of the window, leads +0..+5 h, read from
@@ -332,9 +332,9 @@ def max_km(lats, lons, gauge=None):
 
 def arco_url(source_id):
     """geoChunked zarr of the source's water-level dataset, at the version the
-    separation grids were made for (CMEMS_MDT pins)."""
+    separation grids were made for (CMEMS_MDT or CMEMS_MEAN pins)."""
     import generate_datum_separation as gds
-    m = gds.CMEMS_MDT[source_id]
+    m = gds.cmems_pin(source_id)
     url = f"{STAC}/{m['product']}/{m['water_level']}_{m['version']}/dataset.stac.json"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
@@ -360,8 +360,8 @@ def cf_seconds(values, units):
 def centre_means(times, dataset_id):
     """Time stamps of hourly-mean datasets (`..._PT1H-m`) moved to the middle of
     their hour. The native files stamp a mean at HH:30, the ARCO stores (and so
-    copernicusmarine.subset) at HH:00, the start of the hour (IBI, checked
-    2026-12-18); a stamp already at HH:30 is left alone."""
+    copernicusmarine.subset) at HH:00, the start of the hour (IBI checked
+    2026-12-18, MED 2026-12-25); a stamp already at HH:30 is left alone."""
     times = np.asarray(times, dtype=np.float64)
     if dataset_id.endswith("-m") and times.size and np.all(np.mod(times, 3600) == 0):
         return times + 1800
@@ -377,7 +377,7 @@ class Cmems:
 
     def __init__(self, source_id):
         import generate_datum_separation as gds
-        self.dataset_id = gds.CMEMS_MDT[source_id]["water_level"]
+        self.dataset_id = gds.cmems_pin(source_id)["water_level"]
         self.url = arco_url(source_id)
         self.meta = json.loads(self._get(".zmetadata"))["metadata"]
         self.lat = self._whole("latitude").astype(np.float64)
@@ -655,7 +655,7 @@ class Dcsm:
 
 def model_for(grid, cache_dir, dcsm_archive=None):
     src = grid["currents_source_id"]
-    if src in ("cmems_ibi", "cmems_nws"):
+    if src in ("cmems_ibi", "cmems_med", "cmems_nws"):
         return Cmems(src)
     if src == "noaa_stofs":
         import generate_stofs_gribs as g

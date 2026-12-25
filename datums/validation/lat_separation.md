@@ -304,3 +304,105 @@ The gauge offsets were fitted on this same window (00Z runs, leads 0-23 h), so t
 | texel.oudeschild | 0.2 | netherlands | 1152 | -0.21 | -0.35 | -0.21 | 0.06 | -0.10 | 0 | 1.02 | +0 | pass |
 | vlieland.haven | 0.2 | netherlands | 1152 | -0.21 | -0.35 | -0.21 | 0.08 | -0.07 | 0 | 1.03 | +10 | pass |
 | wierumergronden | 0.1 | netherlands | 1149 | -0.19 | -0.35 | -0.20 | 0.06 | -0.08 | 0 | 1.01 | +0 | pass |
+
+### med_alboran: pass
+
+2026-11-24 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AlgecirasTG | 3.8 | eot20 | 720 | -0.29 | -0.39 | -0.29 | 0.06 | -0.20 | 0 | 0.88 | +0 | pass |
+| MalagaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3542 gives no IHM chart datum for this gauge; left out |
+| MotrilTG | 4.0 | eot20 | 720 | -0.42 | -0.31 | -0.41 | 0.04 | -0.35 | 0 | 0.93 | +0 | pass; warning: safe side, bias -0.42 m < -0.31, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3544) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25) |
+| AlmeriaTG | 2.6 | eot20 | 720 | -0.34 | -0.28 | -0.33 | 0.04 | -0.27 | 0 | 0.97 | +0 | pass; warning: safe side, bias -0.34 m < -0.28, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3545) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25) |
+| Almeria2TG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Harbour Local Datum' needs an offset to chart datum |
+| Almeria3TG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it |
+| CarbonerasTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Harbour Local Datum' needs an offset to chart datum |
+
+Checked on the Spanish coast only (Algeciras, Motril, Almería). The African coast (Ceuta, Melilla, Morocco) has no gauge with a usable datum.
+
+### med_balearics_costa: pass
+
+2026-11-24 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CartagenaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it |
+| AlicanteTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it |
+| Alicante2TG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Geodetic Datum' (IGN, NMMA) needs an offset to chart datum; no IHM chart datum published for it |
+| FormenteraTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3855 gives no IHM chart datum for this gauge; left out |
+| IbizaTG | 1.9 | eot20 | 720 | -0.47 | -0.25 | -0.45 | 0.05 | -0.40 | 0 | 0.97 | -40 | pass; warning: safe side, bias -0.47 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3856) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25) |
+| SANT-ANTONI | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Ortometric height' needs an offset to chart datum |
+| GandiaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3656 gives no IHM chart datum for this gauge; left out |
+| ValenciaTG | 1.8 | eot20 | 720 | -0.56 | -0.25 | -0.54 | 0.05 | -0.48 | 0 | 1.23 | -40 | pass; warning: safe side, bias -0.56 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3651) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25) |
+| PalmadeMallorcaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3851 gives no IHM chart datum for this gauge; left out |
+| SaguntoTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3655 gives no IHM chart datum for this gauge; left out |
+| AlcudiaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3853 gives no IHM chart datum for this gauge; left out |
+| MahonTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR report GLOB_2_3_3860 gives no IHM chart datum for this gauge; left out |
+| TarragonaTG | 1.9 | eot20 | 720 | -0.28 | -0.25 | -0.26 | 0.05 | -0.21 | 0 | 1.18 | -40 | pass; warning: safe side, bias -0.28 m < -0.25, accepted: Spanish chart datum (IHM minimum astronomical low water, REDMAR GLOB_2_3_3756) lies below the EOT20 LAT on this micro-tidal coast, where the separation after the margin is 0.0-0.1 m; the grid reads 0.28-0.56 m low against the Spanish Mediterranean gauges (check 2026-12-25) |
+| BarcelonaTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: REDMAR GLOB_2_3_3754 puts the chart datum 0.05 m below the REDMAR zero (NMMA 1995), which lies 0.18-0.21 m above the port zero; the gauge's Nov 2026 mean fits the port zero, so its offset is ambiguous; left out |
+| Barcelona2TG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'provisional datum' needs an offset to chart datum |
+
+Checked at Ibiza, Valencia and Tarragona only. Mallorca, Menorca and the Costa Brava have no gauge with a usable chart datum (REDMAR gives none for Palma, Alcúdia, Mahón; Barcelona's zero is ambiguous).
+
+### med_gulf_lion: pass
+
+2026-11-24 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SolenzaraTG | 1.1 | france | 720 | -0.11 | -0.35 | -0.09 | 0.04 | -0.05 | 0 | 1.00 | +0 | pass |
+| PortVendresTG | 4.9 | france | 720 | -0.19 | -0.35 | -0.17 | 0.06 | -0.11 | 0 | 1.02 | +0 | pass |
+| CenturiTG | 2.0 | france | 720 | -0.04 | -0.35 | -0.02 | 0.07 | +0.03 | 1 | 1.00 | +0 | pass |
+| GiensLaMadragueTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5323 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| LaCapteTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5077 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| PortDeStElmeTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 859 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| LeBruscTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5116 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| LesOursinieresTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6391 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| TamarisTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5253 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| BregaillonTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5051 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| SaintLouisMourillonTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 5219 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| ToulonTG | 7.6 | france | 720 | -0.20 | -0.35 | -0.18 | 0.05 | -0.14 | 0 | 1.10 | +0 | pass |
+| CassisTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6345 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| EXSH0157 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 718 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| EndoumeTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6427 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| PortDeCarroTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6328 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| PortFerreolTG | 2.7 | france | 720 | -0.15 | -0.35 | -0.14 | 0.05 | -0.09 | 0 | 1.07 | +0 | pass |
+| EXSH0158 | 2.0 | france | 720 | -0.16 | -0.35 | -0.15 | 0.05 | -0.09 | 0 | 1.18 | -20 | pass |
+| SeteTG | 0.7 | france | 720 | -0.18 | -0.35 | -0.17 | 0.05 | -0.10 | 0 | 0.99 | -10 | pass |
+| EXSH0161 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 3823 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| LaFigueiretteTG | 2.0 | france | 720 | -0.14 | -0.35 | -0.13 | 0.05 | -0.09 | 0 | 1.08 | +0 | pass |
+| CannesTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 744 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| EXSH0167 | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6417 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| NiceVigicruesTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 6408 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| NiceTG | 5.6 | france | 720 | -0.12 | -0.35 | -0.11 | 0.04 | -0.06 | 0 | 1.03 | +0 | pass |
+| MentonTG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR station 742 (REFMAR): sensor zero unknown (zero_instrumental_inconnu), check 2026-12-25 |
+| RMN-Imperia | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Unknown' needs an offset to chart datum |
+| AJACCIO | 3.2 | france | 719 | -0.05 | -0.35 | -0.03 | 0.05 | +0.01 | 0 | 1.02 | +0 | pass |
+| FOS-SUR-MER | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state OLD (check 2026-12-25) |
+| ILE_ROUSSE | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state KO (check 2026-12-25) |
+| MARSEILLE | 1.9 | france | 719 | -0.18 | -0.35 | -0.17 | 0.05 | -0.12 | 0 | 0.92 | +0 | pass |
+| MONACO | 3.0 | france | 719 | -0.15 | -0.35 | -0.13 | 0.05 | -0.09 | 0 | 1.09 | +0 | pass |
+| PORT-CAMARGUE_VIGICRUES | 3.5 | france | 719 | -0.25 | -0.35 | -0.24 | 0.05 | -0.17 | 0 | 1.00 | +0 | pass |
+| PORT-LA-NOUVELLE | 1.7 | france | 634 | -0.21 | -0.35 | -0.20 | 0.04 | -0.14 | 0 | 1.05 | +0 | pass |
+| SENETOSA | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state ASYNC (check 2026-12-25) |
+
+Checked on the French coast and Corsica. The Italian Ligurian coast (east of Monaco), the Costa Brava and the north tip of Sardinia in this region have no gauge with a known datum; follow-up in #85.
+
+### med_tyrrhenian: pass
+
+2026-11-24 to 2026-12-24; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| RMN-Carloforte | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Unknown' needs an offset to chart datum |
+| RMN-Cagliari | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Unknown' needs an offset to chart datum |
+| RMN-Salerno | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Unknown' needs an offset to chart datum |
+| SolenzaraTG | 1.1 | france | 720 | -0.11 | -0.35 | -0.09 | 0.04 | -0.05 | 0 | 1.00 | +0 | pass |
+| RMN-MarinaDiCampo | – | – | 0 | – | – | – | – | – | – | – | – | excluded: datum 'Unknown' needs an offset to chart datum |
+| CenturiTG | 2.0 | france | 720 | -0.04 | -0.35 | -0.02 | 0.07 | +0.03 | 1 | 1.00 | +0 | pass |
+| AJACCIO | 3.2 | france | 719 | -0.05 | -0.35 | -0.03 | 0.05 | +0.01 | 0 | 1.02 | +0 | pass |
+| ILE_ROUSSE | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state KO (check 2026-12-25) |
+| SENETOSA | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state ASYNC (check 2026-12-25) |
+
+Checked on Corsica only. The Italian gauges in this region (ISPRA RMN) give no datum, so Sardinia and the Italian coast are not checked; follow-up in #85.

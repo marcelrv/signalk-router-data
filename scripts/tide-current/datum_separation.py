@@ -41,11 +41,17 @@ VALIDATION_REPORT = os.path.abspath(
                  "datums", "validation", "lat_separation.json"))
 
 # Credit for the CMEMS mean dynamic topography a grid takes from a model's
-# static files (catalog id of the currents source -> product DOI).
+# static files, or the model mean it takes from its monthly means (catalog id
+# of the currents source -> product DOI).
 _CMEMS_DOI = {
     "cmems_ibi": "https://doi.org/10.48670/moi-00027",
+    "cmems_med": "https://doi.org/10.48670/mds-00359",
     "cmems_nws": "https://doi.org/10.48670/moi-00054",
 }
+
+
+# Name of a source whose grids take the model's own mean (model_mean), for the description.
+_MEAN_NAMES = {"cmems_med": "CMEMS MED"}
 
 
 # Description of the grids made from an official surface plus gauge offsets
@@ -136,7 +142,9 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
     polygons = [_polygon(g["bounds"]) for g in grids]
     pts = [pt for poly in polygons for ring in poly for pt in ring]
     dois = sorted({_CMEMS_DOI[g["currents_source_id"]] for g in grids
-                   if g["currents_source_id"] in _CMEMS_DOI})
+                   if g["currents_source_id"] in _CMEMS_DOI and g.get("mdt")})
+    mean_dois = sorted({_CMEMS_DOI[g["currents_source_id"]] for g in grids
+                        if g["currents_source_id"] in _CMEMS_DOI and g.get("model_mean")})
     parts = [
         "Static grids that turn a water-level forecast of this index into a level above "
         "Lowest Astronomical Tide (level_lat = level + separation), one per region on the grid "
@@ -149,6 +157,14 @@ def source(manifest: dict | None = None, validation: dict | None = None) -> dict
     if dois:
         parts.append("Mean dynamic topography of the model water levels: Generated using E.U. "
                      f"Copernicus Marine Service Information ({', '.join(dois)}).")
+    means = sorted({(_MEAN_NAMES.get(g["currents_source_id"], g["currents_source_id"]),
+                     g["model_mean"]["first_month"], g["model_mean"]["last_month"])
+                    for g in grids if g.get("model_mean")})
+    if means:
+        spans = "; ".join(f"{n}, {a[:4]}-{a[4:]} to {b[:4]}-{b[4:]}" for n, a, b in means)
+        parts.append("Model mean level over whole months, in place of a mean dynamic topography "
+                     f"({spans}): Generated using E.U. Copernicus Marine Service Information "
+                     f"({', '.join(mean_dois)}).")
     if any(g.get("gauge_offsets") for g in grids):
         parts.append(DCSM_NOTE)
     return {

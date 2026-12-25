@@ -6,7 +6,7 @@
 Draft gauges.json for validate_datum.py: the tide gauges inside each region
 of datum_separation.json, with their datum.
 
-  - CMEMS In Situ TAC (IBI, NWS): tide gauges (`/TG/`) with SLEV in the
+  - CMEMS In Situ TAC (IBI, MED, NWS): tide gauges (`/TG/`) with SLEV in the
     month given, inside the region's bounds. Each one's datum is read from
     one of its files (`SLEV.sea_level_datum`); a gauge on a datum that is not
     a chart datum gets use = false until its offset is known.
@@ -34,8 +34,8 @@ import gauge_obs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Region source -> where its gauges come from.
-INSITU_FOR = {"cmems_ibi": ("IBI", "NWS"), "cmems_nws": ("NWS", "IBI")}
-SHOM_FOR = {"noaa_stofs"}  # Shom gauges elsewhere (BayonneBoucau) are added by hand and kept
+INSITU_FOR = {"cmems_ibi": ("IBI", "NWS"), "cmems_med": ("MED",), "cmems_nws": ("NWS", "IBI")}
+SHOM_FOR = {"noaa_stofs"}  # Shom gauges elsewhere (BayonneBoucau, the MED RONIM ports) are added by hand and kept
 # Fields set by hand that a rerun keeps; the optional ones are dropped when
 # the existing entry has none.
 HAND_KEYS = ("use", "reason", "to_chart_datum_m", "accept_low", "max_km")
