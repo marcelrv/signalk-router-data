@@ -94,9 +94,11 @@ def grid_sha256(ds) -> str:
 MASK_HOURS_BACK = 200
 
 
-def model_fingerprint(ds) -> str:
+def model_fingerprint(ds, time_index=None) -> str:
     """sha256 over lon and lat (float64, C order) and the sea mask (cells where
-    `zeta` has a value, at a past analysis hour: MASK_HOURS_BACK), the check that the model has not
+    `zeta` has a value at `time_index`, else at the past analysis hour
+    MASK_HOURS_BACK; a user passes the hour whose mask it works with), the
+    check that the model has not
     changed under a pinned mean. Bathymetry `h` is left out: MET Norway
     re-packs its files some days after a run (`ncks --ppc default=5`, five
     significant digits, up to 8 mm in h), and the aggregation takes h from its
@@ -107,17 +109,19 @@ def model_fingerprint(ds) -> str:
     h = hashlib.sha256()
     for name in ("lon", "lat"):
         h.update(np.ascontiguousarray(np.ma.filled(ds[name][:], np.nan), dtype="<f8").tobytes())
-    sea = ~np.ma.getmaskarray(ds["zeta"][ds["time"].shape[0] - MASK_HOURS_BACK])
+    if time_index is None:
+        time_index = ds["time"].shape[0] - MASK_HOURS_BACK
+    sea = ~np.ma.getmaskarray(ds["zeta"][time_index])
     h.update(np.packbits(sea).tobytes())
     return h.hexdigest()
 
 
-def live_model_fingerprint() -> str:
+def live_model_fingerprint(time_index=None) -> str:
     """model_fingerprint of the live best-estimate dataset (about 50 MB over OPeNDAP)."""
     import netCDF4
     with netCDF4.Dataset(DATASET_URL) as ds:
         ds.set_auto_mask(True)
-        return model_fingerprint(ds)
+        return model_fingerprint(ds, time_index)
 
 
 # forecast_hours: 72 of the ~120 h the run offers (same rationale as the

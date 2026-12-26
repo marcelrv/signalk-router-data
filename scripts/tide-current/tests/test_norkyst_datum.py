@@ -357,12 +357,20 @@ def test_validator_refuses_another_norkyst_grid(monkeypatch):
     import norkyst
     import validate_datum
     closed = []
-    fake = types.SimpleNamespace(set_auto_mask=lambda on: None, close=lambda: closed.append(1))
+    class Fake(dict):
+        def set_auto_mask(self, on):
+            pass
+
+        def close(self):
+            closed.append(1)
+
+    fake = Fake(time=types.SimpleNamespace(shape=(100,)))
+    seen = []
     monkeypatch.setattr(netCDF4, "Dataset", lambda url: fake)
-    monkeypatch.setattr(norkyst, "model_fingerprint", lambda ds: "cd" * 32)
+    monkeypatch.setattr(norkyst, "model_fingerprint", lambda ds, k: seen.append(k) or "cd" * 32)
     with pytest.raises(ValueError, match="pinned mean"):
         validate_datum.Norkyst("norkyst_west", "ab" * 32)
-    assert closed
+    assert closed and seen == [70]  # the hour the regridder's land mask is read from
 
 
 def test_validator_leaves_out_stuck_cells_as_the_generator_does():
