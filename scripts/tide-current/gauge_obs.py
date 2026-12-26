@@ -531,7 +531,7 @@ def kartverket(gauge, start, end, cache_dir=None):
             if final and cache_dir:  # a rejected answer is not kept for the next run
                 try:
                     os.remove(os.path.join(cache_dir, name))
-                except FileNotFoundError:
+                except OSError:  # best effort: keep the rejection, not the cleanup error
                     pass
             raise
         if ref:
