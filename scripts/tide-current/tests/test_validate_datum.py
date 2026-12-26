@@ -771,3 +771,36 @@ def test_gauge_entry_accept_low_limits(extra, want):
     if want is None:
         no_reason = {k: v for k, v in {**base, **extra}.items() if k != "accept_low"}
         assert sum("only with accept_low" in p for p in gauge_entry_problems(no_reason)) == 2
+
+
+def test_a_rejected_datum_fails_the_gauge_and_an_outage_does_not(monkeypatch, tmp_path):
+    t = hours(30)
+    obs = tide(t)
+
+    class Model:
+        def series(self, gauge, sep, start, end):
+            return {"t": t, "v": obs, "sep": 0.0, "lat": 60.0, "lon": 5.0, "km": 0.5}
+
+    def observations(g, s, e, c):
+        if g["id"] == "cd":
+            raise gauge_obs.DatumRejected("Kartverket answered on 'CD', not LAT")
+        if g["id"] == "down":
+            raise OSError("timed out")
+        return t, obs, set()
+
+    monkeypatch.setattr(vd, "_download", lambda url, path: str(tmp_path / "x"))
+    monkeypatch.setattr(vd, "_verify_sha256", lambda path, sha: None)
+    monkeypatch.setattr(vd, "read_separation", lambda path: None)
+    monkeypatch.setattr(vd, "model_for", lambda grid, cache, *args, **kwargs: Model())
+    monkeypatch.setattr(gauge_obs, "observations", observations)
+    monkeypatch.setattr(msl_lat_surface, "source_names", lambda s, la, lo: ["norway"])
+    monkeypatch.setattr(msl_lat_surface, "separation", lambda s, la, lo: np.array([1.0]))
+    start = vd.datetime(2026, 1, 1, tzinfo=vd.timezone.utc)
+    end = start + vd.timedelta(days=30)
+    grid = {"region_id": "r", "filename": "f", "sha256": "s"}
+    gauges = [{"id": i, "source": "kartverket", "use": True} for i in ("a", "b", "c", "down")]
+    verdict, rows = vd.validate_region(grid, gauges, None, start, end, str(tmp_path))
+    assert verdict == "pass" and rows[3]["verdict"] == "error"
+    verdict, rows = vd.validate_region(grid, gauges + [{"id": "cd", "source": "kartverket", "use": True}],
+                                       None, start, end, str(tmp_path))
+    assert verdict == "fail" and rows[4]["verdict"] == "fail" and "not LAT" in rows[4]["reasons"][0]

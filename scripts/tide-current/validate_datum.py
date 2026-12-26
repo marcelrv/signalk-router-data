@@ -881,6 +881,8 @@ def validate_region(grid, gauges, surface, start, end, cache_dir, grid_dir=None,
                 row["reasons"] = row["reasons"] + ["accept_low not applied: accept_low_offset_m only applies to NOAA OFS"]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
                        separation_m=round(ms["sep"], 3), obs_datums=sorted(datums))
+        except gauge_obs.DatumRejected as e:  # a changed datum fails, as datum_mismatch does
+            row.update(verdict="fail", reasons=[str(e)])
         except Exception as e:
             traceback.print_exc()
             row.update(verdict="error", reasons=[f"{type(e).__name__}: {e}"])

@@ -472,6 +472,11 @@ def coops(gauge, start, end, cache_dir=None):
     return t[sel], v[sel], {gauge["datum"]}
 
 
+class DatumRejected(ValueError):
+    """The publisher answered on another datum or for another station: the
+    gauge fails its check (validate_datum), it is not an unavailable gauge."""
+
+
 def parse_kartverket(raw):
     """(t, v metres, station code, reference level) of a Kartverket
     `locationdata` answer (XML). Only observations (flag "obs") are kept."""
@@ -519,9 +524,9 @@ def kartverket(gauge, start, end, cache_dir=None):
                 a = b
                 continue
             if len(t) and ref != "LAT":
-                raise ValueError(f"Kartverket answered on {ref!r}, not LAT")
+                raise DatumRejected(f"Kartverket answered on {ref!r}, not LAT")
             if code != gauge["station"]:
-                raise ValueError(f"Kartverket answered for station {code!r}, not {gauge['station']!r}")
+                raise DatumRejected(f"Kartverket answered for station {code!r}, not {gauge['station']!r}")
         except Exception:
             if final and cache_dir:  # a rejected answer is not kept for the next run
                 try:

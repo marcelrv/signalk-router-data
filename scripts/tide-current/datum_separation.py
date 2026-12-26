@@ -121,8 +121,8 @@ DCSM_NOTE = ("RWS DCSM-FM (Wadden, Delta): NAP-LAT from NSGI NLLAT2018 and NLGEO
 NORKYST_NOTE = ("MET Norway NorKyst v3 (Norwegian coast): mean sea level (1996-2014) above LAT from "
                 "Kartverket's \"Middelvann over LAT\" (CC BY 4.0), minus the model's own mean level over "
                 "a year ({spans}), based on data from MET Norway (CC BY 4.0), and {margin} m towards less "
-                "water for the seasons. No value outside Kartverket's grid (Swedish, Danish and Russian coasts, "
-                "beyond the territorial border). Norwegian charts (sjøkartnull) are on LAT north of Utsira; "
+                "water for the seasons. No value more than about 1 km (two grid cells) outside Kartverket's grid "
+                "(Swedish, Danish and Russian coasts, beyond the territorial border). Norwegian charts (sjøkartnull) are on LAT north of Utsira; "
                 "from Utsira to Sweden they lie 0.2 m below LAT (0.3 m in the inner Oslofjord), so there the "
                 "level reads that much lower against the chart. A grid counts as validated for 18 months "
                 "after the end of its mean's window, then the mean is recomputed and checked again.")

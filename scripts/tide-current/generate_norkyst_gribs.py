@@ -432,7 +432,10 @@ def main():
     generated, failed, wl_failed = 0, [], []
     wl_state = {"zeta_failed": False, "stop_reason": "", "deadline": t0 + WL_TIME_BUDGET_S}
     if not args.no_waterlevel:
-        changed = grid_changed()
+        try:
+            changed = grid_changed()
+        except Exception as e:  # noqa: BLE001 - only the water level depends on it
+            changed = f"the grid could not be checked: {type(e).__name__}: {e}"
         if changed:
             print(f"WATER LEVEL STOPPED: {changed}", file=sys.stderr)
             wl_state.update(zeta_failed=True, stop_reason=changed)

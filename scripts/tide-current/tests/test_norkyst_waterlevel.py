@@ -498,3 +498,16 @@ def test_live_grid_hash_runs_in_a_child_and_gives_up_in_time():
     assert gen.live_grid_hash(timeout=30, target=_child_ok) == ("ab" * 32, None)
     live, why = gen.live_grid_hash(timeout=30, target=_child_fails)
     assert live is None and "Access failure" in why
+
+
+def test_main_writes_the_currents_when_the_grid_check_cannot_start(tmp_path, monkeypatch):
+    ds = FakeDs()
+    _patch_main(monkeypatch, tmp_path, ds, _regions(1))
+
+    def boom():
+        raise OSError(24, "Too many open files")
+    monkeypatch.setattr(gen, "grid_changed", boom)
+    with pytest.raises(SystemExit) as e:
+        gen.main()
+    assert e.value.code == 2
+    assert (tmp_path / "r0_currents.grb2").exists() and not list(tmp_path.glob("*_wl_*"))
