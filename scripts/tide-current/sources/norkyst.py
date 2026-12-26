@@ -76,9 +76,9 @@ DATASET_URL = "https://thredds.met.no/thredds/dodsC/fou-hi/norkystv3_800m_m00_be
 
 
 def grid_sha256(ds) -> str:
-    """sha256 over lon, lat and h of the dataset (float64, C order), so a
-    pinned model mean (norkyst_mean.py) can be tied to the grid and bathymetry
-    it was made on."""
+    """sha256 over lon, lat and h of the dataset (float64, C order): the exact
+    grid a model mean (norkyst_mean.py) was made on, kept as its record. Not a
+    check of the live model: see model_fingerprint."""
     import hashlib
 
     import numpy as np
@@ -88,12 +88,37 @@ def grid_sha256(ds) -> str:
     return h.hexdigest()
 
 
-def live_grid_sha256() -> str:
-    """grid_sha256 of the live best-estimate dataset (about 75 MB over OPeNDAP)."""
+# The sea mask is read this many hours before the end of the time axis: an
+# analysis hour some days back, not a forecast hour of the newest run, which
+# may still be missing or all fill.
+MASK_HOURS_BACK = 200
+
+
+def model_fingerprint(ds) -> str:
+    """sha256 over lon and lat (float64, C order) and the sea mask (cells where
+    `zeta` has a value, at a past analysis hour: MASK_HOURS_BACK), the check that the model has not
+    changed under a pinned mean. Bathymetry `h` is left out: MET Norway
+    re-packs its files some days after a run (`ncks --ppc default=5`, five
+    significant digits, up to 8 mm in h), and the aggregation takes h from its
+    newest file, so h alone changes back and forth without a model change."""
+    import hashlib
+
+    import numpy as np
+    h = hashlib.sha256()
+    for name in ("lon", "lat"):
+        h.update(np.ascontiguousarray(np.ma.filled(ds[name][:], np.nan), dtype="<f8").tobytes())
+    sea = ~np.ma.getmaskarray(ds["zeta"][ds["time"].shape[0] - MASK_HOURS_BACK])
+    h.update(np.packbits(sea).tobytes())
+    return h.hexdigest()
+
+
+def live_model_fingerprint() -> str:
+    """model_fingerprint of the live best-estimate dataset (about 50 MB over OPeNDAP)."""
     import netCDF4
     with netCDF4.Dataset(DATASET_URL) as ds:
         ds.set_auto_mask(True)
-        return grid_sha256(ds)
+        return model_fingerprint(ds)
+
 
 # forecast_hours: 72 of the ~120 h the run offers (same rationale as the
 # other sources — keeps file size and relevance to near-term routing

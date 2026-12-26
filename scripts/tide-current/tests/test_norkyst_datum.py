@@ -60,9 +60,11 @@ def _mean_file(tmp_path, values_mm, grid=GRID, rid="norkyst_west"):
     np.savez_compressed(path, **{f"{rid}__mean_mm": np.asarray(values_mm, dtype=np.int16),
                                  f"{rid}__grid": np.array(head, dtype=np.float64),
                                  "start": np.array(START), "end": np.array(END),
-                                 "grid_sha256": np.array("ab" * 32), "hours": np.array(8760)})
+                                 "grid_sha256": np.array("ab" * 32), "model_fingerprint": np.array("ef" * 32),
+                                 "hours": np.array(8760)})
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    return path, {"file": str(path), "sha256": sha, "start": START, "end": END, "grid_sha256": "ab" * 32}
+    return path, {"file": str(path), "sha256": sha, "start": START, "end": END, "grid_sha256": "ab" * 32,
+                  "model_fingerprint": "ef" * 32}
 
 
 def test_native_mean_at_gives_metres_and_nan_for_no_data(tmp_path):
@@ -89,6 +91,7 @@ def test_native_mean_at_refuses_another_grid(tmp_path, change):
 @pytest.mark.parametrize("key,value", [
     ("sha256", "0" * 64), ("start", "2025-10-01T00:00:00+00:00"), ("end", "2026-10-01T00:00:00+00:00"),
     ("grid_sha256", "cd" * 32),
+    ("model_fingerprint", "cd" * 32),
 ])
 def test_load_native_mean_checks_the_pin(tmp_path, key, value):
     path, pin = _mean_file(tmp_path, [[1, 2, 3], [4, 5, 6]])
@@ -125,6 +128,10 @@ def test_a_mean_lapses_after_18_months():
     assert ref["file"] == "norkyst_mean.npz" and ref["max_age_days"] == 548
     assert ref["window_end"] == END and ref["surface_layer"] == "norway"
     assert ref["margin_m"] == gds.NATIVE_MEAN_MARGIN_M["norkyst"] == 0.05
+    assert "model_fingerprint" not in ref
+    ref = gds.mean_pin_ref("norkyst", {**pin, "file": "x.npz", "sha256": "1" * 64, "start": START,
+                                       "grid_sha256": "ab" * 32, "model_fingerprint": "ef" * 32}, "norway")
+    assert ref["model_fingerprint"] == "ef" * 32
 
 
 def _grid(**mean):
@@ -253,7 +260,7 @@ def test_build_region_clips_to_norway_takes_the_margin_and_refuses_an_old_mean(t
     names = np.array(["norway", "norway", "norway", "norway", "denmark", "norway"], dtype=object)
     monkeypatch.setattr(gds.msl_lat_surface, "source_names", lambda surface, la, lo: names)
     monkeypatch.setattr(gds, "mean_too_old", lambda sid, p: None)
-    monkeypatch.setitem(gds.NATIVE_MEAN_LIVE_GRID, "norkyst", lambda: pin["grid_sha256"])
+    monkeypatch.setitem(gds.NATIVE_MEAN_LIVE_GRID, "norkyst", lambda: pin["model_fingerprint"])
     out, work = tmp_path / "out0", tmp_path / "work0"
     out.mkdir()
     work.mkdir()
@@ -352,7 +359,7 @@ def test_validator_refuses_another_norkyst_grid(monkeypatch):
     closed = []
     fake = types.SimpleNamespace(set_auto_mask=lambda on: None, close=lambda: closed.append(1))
     monkeypatch.setattr(netCDF4, "Dataset", lambda url: fake)
-    monkeypatch.setattr(norkyst, "grid_sha256", lambda ds: "cd" * 32)
+    monkeypatch.setattr(norkyst, "model_fingerprint", lambda ds: "cd" * 32)
     with pytest.raises(ValueError, match="pinned mean"):
         validate_datum.Norkyst("norkyst_west", "ab" * 32)
     assert closed
@@ -409,3 +416,39 @@ def test_kartverket_does_not_keep_a_rejected_answer(tmp_path, monkeypatch):
     monkeypatch.setattr(gauge_obs, "_get", lambda url: KV_XML)
     gauge_obs.kartverket(g, start, start + timedelta(hours=1), cache_dir=str(tmp_path))
     assert len(list(tmp_path.rglob("*.xml"))) == 1
+
+
+def test_model_fingerprint_leaves_out_h_but_not_the_sea_mask():
+    import norkyst
+
+    class Var:
+        def __init__(self, a):
+            self.a, self.shape = a, a.shape
+
+        def __getitem__(self, k):
+            return self.a[k]
+
+    lon, lat = np.meshgrid(np.arange(4.0), np.arange(3.0))
+    zeta = np.ma.masked_array(np.zeros((240, 3, 4)), mask=np.zeros((240, 3, 4), bool))
+    zeta.mask[:, 0, 0] = True
+
+    def ds(h, z):
+        return {"lon": Var(lon), "lat": Var(lat), "h": Var(h), "zeta": Var(z), "time": Var(np.arange(240.0))}
+
+    a = norkyst.model_fingerprint(ds(np.full((3, 4), 100.0), zeta))
+    # h re-packed to five significant digits: same model
+    assert norkyst.model_fingerprint(ds(np.full((3, 4), 100.0078), zeta)) == a
+    assert norkyst.model_fingerprint({**ds(np.full((3, 4), 100.0), zeta), "lon": Var(lon + 1e-9)}) != a
+    z2 = zeta.copy()
+    z2.mask = zeta.mask.copy()
+    z2.mask[:, 1, 1] = True  # a sea cell became land
+    assert norkyst.model_fingerprint(ds(np.full((3, 4), 100.0), z2)) != a
+
+
+def test_the_committed_norkyst_entries_match_the_pin():
+    with open(os.path.join(HERE, "..", "norkyst_mean.json")) as f:
+        pin = json.load(f)
+    assert len(pin["model_fingerprint"]) == 64 and len(pin["grid_sha256"]) == 64
+    want = gds.mean_pin_ref("norkyst", pin, "norway")
+    grids = [g for g in ds.load()["grids"] if g["currents_source_id"] == "norkyst"]
+    assert len(grids) == 4 and all(g["model_mean"] == want for g in grids)

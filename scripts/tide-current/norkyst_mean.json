@@ -6,5 +6,6 @@
  "end": "2026-11-01T00:00:00+00:00",
  "hours": 8760,
  "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
+ "model_fingerprint": "6fa418d94378fc5b367414bb0b950d42af86668ed68be78b753db2ae0e095db2",
  "dataset": "https://thredds.met.no/thredds/dodsC/fou-hi/norkystv3_800m_m00_be"
 }

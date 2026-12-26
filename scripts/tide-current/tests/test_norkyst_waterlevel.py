@@ -468,7 +468,7 @@ def test_main_stops_the_water_level_when_the_model_grid_changed(tmp_path, monkey
 def test_grid_changed_compares_with_the_pinned_mean(tmp_path, monkeypatch):
     import json
     pin = tmp_path / "pin.json"
-    pin.write_text(json.dumps({"grid_sha256": "ab" * 32}))
+    pin.write_text(json.dumps({"grid_sha256": "00" * 32, "model_fingerprint": "ab" * 32}))
     monkeypatch.setattr(gen, "live_grid_hash", lambda: ("ab" * 32, None))
     assert gen.grid_changed(str(pin)) is None
     monkeypatch.setattr(gen, "live_grid_hash", lambda: ("cd" * 32, None))

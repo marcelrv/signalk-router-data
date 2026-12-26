@@ -675,6 +675,7 @@
     "window_end": "2026-11-01T00:00:00+00:00",
     "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
     "surface_layer": "norway",
+    "model_fingerprint": "6fa418d94378fc5b367414bb0b950d42af86668ed68be78b753db2ae0e095db2",
     "max_age_days": 548,
     "margin_m": 0.05
    }
@@ -702,6 +703,7 @@
     "window_end": "2026-11-01T00:00:00+00:00",
     "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
     "surface_layer": "norway",
+    "model_fingerprint": "6fa418d94378fc5b367414bb0b950d42af86668ed68be78b753db2ae0e095db2",
     "max_age_days": 548,
     "margin_m": 0.05
    }
@@ -729,6 +731,7 @@
     "window_end": "2026-11-01T00:00:00+00:00",
     "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
     "surface_layer": "norway",
+    "model_fingerprint": "6fa418d94378fc5b367414bb0b950d42af86668ed68be78b753db2ae0e095db2",
     "max_age_days": 548,
     "margin_m": 0.05
    }
@@ -756,6 +759,7 @@
     "window_end": "2026-11-01T00:00:00+00:00",
     "grid_sha256": "8b43eaaa79a545d36bcf4a9ce77ded692c03fa2a834b554109e730576afe2827",
     "surface_layer": "norway",
+    "model_fingerprint": "6fa418d94378fc5b367414bb0b950d42af86668ed68be78b753db2ae0e095db2",
     "max_age_days": 548,
     "margin_m": 0.05
    }
