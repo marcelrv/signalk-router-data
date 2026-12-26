@@ -23,7 +23,10 @@ Output (`.npz`, pinned by sha256 in norkyst_mean.json):
                  NODATA_MM = no value
   <rid>__mean_mm int16 (nj, ni), the mean on region <rid>'s water-level grid
   <rid>__grid    float64 [lat0, lon0, inc_lat, inc_lon, ni, nj] of that grid
-  grid_sha256    sha256 over the aggregation's lon, lat and h (float64, C order)
+  grid_sha256    sha256 over the aggregation's lon, lat and h (float64, C order),
+                 the exact grid the mean was made on
+  model_fingerprint  norkyst.model_fingerprint (lon, lat, sea mask): what the
+                 pin's model_fingerprint must be, checked against the live model
   start, end     window, ISO UTC (end exclusive); hours  number of hours
   dataset        the OPeNDAP URL
 
@@ -49,7 +52,7 @@ import numpy as np
 
 from generate_dcsm_gribs import build_regridder, target_axes
 from generate_norkyst_gribs import REGIONS, crop_window, stuck_cells
-from norkyst import DATASET_URL, grid_sha256
+from norkyst import DATASET_URL, MASK_HOURS_BACK, grid_sha256, model_fingerprint
 from waterlevel import regrid_wet
 
 HOURS_PER_REQUEST = 12
@@ -103,7 +106,7 @@ def _block_sums(block):
     return a, b, total, finite
 
 
-def native_mean(ds, start: datetime, end: datetime, checkpoint=None, grid_sha=None) -> tuple:
+def native_mean(ds, start: datetime, end: datetime, checkpoint=None, fingerprint=None) -> tuple:
     """(mean_mm int16 with NODATA_MM, number of hours) over the window. With
     `checkpoint` (a path), the sums so far are saved there every 720 h and a
     run resumes from them when window and grid are the same."""
@@ -118,7 +121,7 @@ def native_mean(ds, start: datetime, end: datetime, checkpoint=None, grid_sha=No
     total = np.zeros(zeta.shape[1:], np.float64)
     finite = np.zeros(zeta.shape[1:], np.int32)
     first = int(idx[0])
-    key = f"{start.isoformat()}|{end.isoformat()}|{grid_sha}"
+    key = f"{start.isoformat()}|{end.isoformat()}|{fingerprint}"
     if checkpoint and os.path.exists(checkpoint):
         with np.load(checkpoint) as c:
             if str(c["key"]) == key:
@@ -176,8 +179,9 @@ def stuck_in_samples(ds, wet, start: datetime, end: datetime) -> np.ndarray:
 
 def model_wet(ds) -> np.ndarray:
     """(ny, nx) bool: the model's sea cells, as generate_norkyst_gribs takes
-    them (u and v finite), from one recent hour. zeta must have the same mask."""
-    k = ds["time"].shape[0] - 30
+    them (u and v finite), at the hour model_fingerprint reads. zeta must have
+    the same mask."""
+    k = ds["time"].shape[0] - MASK_HOURS_BACK  # the hour model_fingerprint takes its mask from
     masks = [~np.ma.getmaskarray(ds[v][k, 0] if v != "zeta" else ds[v][k])
              for v in ("u_eastward", "v_northward", "zeta")]
     if not (np.array_equal(masks[0], masks[1]) and np.array_equal(masks[0], masks[2])):
@@ -232,10 +236,17 @@ def main():
     ds = netCDF4.Dataset(DATASET_URL)
     ds.set_auto_mask(True)
     grid_sha = grid_sha256(ds)
+    fingerprint = model_fingerprint(ds)
     if args.native:
         old = np.load(args.native)
-        if str(old["grid_sha256"]) != grid_sha:
-            sys.exit(f"{args.native} was made on another grid ({old['grid_sha256']}, now {grid_sha})")
+        if "model_fingerprint" in old:
+            if str(old["model_fingerprint"]) != fingerprint:
+                sys.exit(f"{args.native} was made on another model grid or sea mask "
+                         f"({str(old['model_fingerprint'])[:12]}, now {fingerprint[:12]})")
+        elif str(old["grid_sha256"]) != grid_sha:  # a file from before model_fingerprint
+            sys.exit(f"{args.native} has no model_fingerprint and its grid_sha256 is not the live "
+                     f"grid's ({str(old['grid_sha256'])[:12]}, now {grid_sha[:12]})")
+        grid_sha = str(old["grid_sha256"])  # the grid the mean was made on
         mean_mm, hours = old["mean_mm"], int(old["hours"])
         start, end = str(old["start"]), str(old["end"])
     else:
@@ -243,7 +254,7 @@ def main():
         if s.tzinfo or e.tzinfo:
             ap.error("give --start and --end as UTC dates (YYYY-MM-DD), without a time zone")
         s, e = s.replace(tzinfo=timezone.utc), e.replace(tzinfo=timezone.utc)
-        mean_mm, hours = native_mean(ds, s, e, args.checkpoint, grid_sha)
+        mean_mm, hours = native_mean(ds, s, e, args.checkpoint, fingerprint)
         start, end = s.isoformat(), e.isoformat()
     sea = model_wet(ds)
     # judged on the model's sea cells, as generate_norkyst_gribs judges them
@@ -254,7 +265,8 @@ def main():
     lat = np.ma.filled(ds["lat"][:], np.nan).astype(np.float64)
     lon = np.ma.filled(ds["lon"][:], np.nan).astype(np.float64)
     np.savez_compressed(
-        args.out, mean_mm=mean_mm, grid_sha256=np.array(grid_sha), start=np.array(start),
+        args.out, mean_mm=mean_mm, grid_sha256=np.array(grid_sha),
+        model_fingerprint=np.array(fingerprint), start=np.array(start),
         end=np.array(end), hours=np.array(hours), dataset=np.array(DATASET_URL),
         stuck_cells=np.array(int(stuck.sum())),
         **region_means(mean_mm, lat, lon, sea, stuck))

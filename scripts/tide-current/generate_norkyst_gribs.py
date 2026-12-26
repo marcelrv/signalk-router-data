@@ -95,24 +95,24 @@ MEAN_PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "norkyst_mea
 GRID_CHECK_TIMEOUT_S = 10 * 60
 
 
-def _grid_hash_child(conn):
-    """In a child process: send ("ok", hash) or ("error", text)."""
+def _grid_hash_child(conn, time_index=None):
+    """In a child process: send ("ok", fingerprint) or ("error", text)."""
     try:
-        conn.send(("ok", norkyst.live_grid_sha256()))
+        conn.send(("ok", norkyst.live_model_fingerprint(time_index)))
     except Exception as e:  # noqa: BLE001
         conn.send(("error", f"{type(e).__name__}: {e}"))
     conn.close()
 
 
-def live_grid_hash(timeout=GRID_CHECK_TIMEOUT_S, target=_grid_hash_child):
-    """(hash, None) or (None, why): norkyst.live_grid_sha256 in a child process
+def live_grid_hash(timeout=GRID_CHECK_TIMEOUT_S, target=_grid_hash_child, time_index=None):
+    """(fingerprint, None) or (None, why): norkyst.live_model_fingerprint in a child process
     on its own connection, killed after `timeout` s, so a stalled transfer
     cannot hold up the currents and no netCDF call runs beside theirs
     (netcdf-c is not thread-safe)."""
     import multiprocessing
     ctx = multiprocessing.get_context("spawn")
     parent, child = ctx.Pipe(duplex=False)
-    p = ctx.Process(target=target, args=(child,), daemon=True)
+    p = ctx.Process(target=target, args=(child, time_index), daemon=True)
     p.start()
     child.close()
     try:
@@ -129,18 +129,19 @@ def live_grid_hash(timeout=GRID_CHECK_TIMEOUT_S, target=_grid_hash_child):
     return (value, None) if kind == "ok" else (None, f"the grid could not be checked: {value}")
 
 
-def grid_changed(pin_path=MEAN_PIN):
+def grid_changed(pin_path=MEAN_PIN, time_index=None):
     """Why the water level must not be written, or None: the model grid and
-    bathymetry must be those the pinned model mean was made on, or the LAT
-    separation the catalog offers for these files no longer fits them (#54)."""
+    sea mask must be those the pinned model mean was made on, or the LAT
+    separation the catalog offers for these files no longer fits them (#54).
+    `time_index`: the hour whose sea mask the run works with (its first slot)."""
     with open(pin_path) as f:
-        pinned = json.load(f)["grid_sha256"]
-    live, why = live_grid_hash()
+        pinned = json.load(f)["model_fingerprint"]
+    live, why = live_grid_hash(time_index=time_index)
     if live is None:
         return why
     if live == pinned:
         return None
-    return (f"the model grid is now {live[:12]}, the pinned mean (norkyst_mean.json) was made "
+    return (f"the model grid or sea mask is now {live[:12]}, the pinned mean (norkyst_mean.json) was made "
             f"on {pinned[:12]}: recompute the mean (norkyst_mean.py) and the separation grids")
 
 
@@ -433,7 +434,7 @@ def main():
     wl_state = {"zeta_failed": False, "stop_reason": "", "deadline": t0 + WL_TIME_BUDGET_S}
     if not args.no_waterlevel:
         try:
-            changed = grid_changed()
+            changed = grid_changed(time_index=slots[0][0])
         except Exception as e:  # noqa: BLE001 - only the water level depends on it
             changed = f"the grid could not be checked: {type(e).__name__}: {e}"
         if changed:

@@ -348,8 +348,8 @@ def mdt_url(m):
 # clipped to). The pin names the mean file, its sha256, window and the model
 # grid it was made on.
 NATIVE_MEANS = {"norkyst": ("norkyst_mean.json", "norway")}
-# grid_sha256 of the live model dataset, compared with the pin on every build.
-NATIVE_MEAN_LIVE_GRID = {"norkyst": lambda: norkyst.live_grid_sha256()}
+# model_fingerprint of the live model dataset, compared with the pin on every build.
+NATIVE_MEAN_LIVE_GRID = {"norkyst": lambda: norkyst.live_model_fingerprint()}
 # A model mean counts this long after the end of its window: the build refuses
 # it, and the catalog drops `datum_validated` (datum_separation.is_validated).
 MEAN_MAX_AGE_DAYS = {"norkyst": 548}
@@ -547,7 +547,9 @@ def load_native_mean(pin, work_dir):
         raise ValueError(f"{where}: sha256 {got}, pinned {pin['sha256']}")
     with np.load(path) as z:
         data = {k: z[k] for k in z.files}
-    for key in ("start", "end", "grid_sha256"):
+    for key in ("start", "end", "grid_sha256", "model_fingerprint"):
+        if key == "model_fingerprint" and key not in data:  # a mean file from before the field
+            continue
         if str(data[key]) != str(pin[key]):
             raise ValueError(f"{where}: {key} {data[key]}, pinned {pin[key]}")
     return data
@@ -572,6 +574,8 @@ def mean_pin_ref(source_id, pin, layer):
     ref = {"file": os.path.basename(pin["file"]), "sha256": pin["sha256"],
            "window_start": pin["start"], "window_end": pin["end"],
            "grid_sha256": pin["grid_sha256"], "surface_layer": layer}
+    if "model_fingerprint" in pin:
+        ref["model_fingerprint"] = pin["model_fingerprint"]
     if source_id in MEAN_MAX_AGE_DAYS:
         ref["max_age_days"] = MEAN_MAX_AGE_DAYS[source_id]
     if source_id in NATIVE_MEAN_MARGIN_M:
@@ -762,15 +766,15 @@ def build_region(module, source_id, mdt_url, rid, r, surface, out_dir, work_dir,
                 mdt_cache[source_id] = e
         if isinstance(mdt_cache[source_id], Exception):
             raise mdt_cache[source_id]
-        # The model's grid and bathymetry must still be those the mean was made
+        # The model's grid and sea mask must still be those the mean was made
         # on: a change in place moves the model's levels, not the pinned mean.
         live_key = f"{source_id}:live_grid"
         if live_key not in mdt_cache:
             try:
                 live = NATIVE_MEAN_LIVE_GRID[source_id]()
-                mdt_cache[live_key] = None if live == pin["grid_sha256"] else ValueError(
-                    f"{source_id}: the model grid is now {live[:12]}, the pinned mean was made on "
-                    f"{pin['grid_sha256'][:12]}: recompute the mean")
+                mdt_cache[live_key] = None if live == pin["model_fingerprint"] else ValueError(
+                    f"{source_id}: the model grid or sea mask is now {live[:12]}, the pinned mean was made on "
+                    f"{pin['model_fingerprint'][:12]}: recompute the mean")
             except Exception as e:  # noqa: BLE001
                 mdt_cache[live_key] = e
         if mdt_cache[live_key] is not None:

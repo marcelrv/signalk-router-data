@@ -705,34 +705,40 @@ class Norkyst:
     read."""
 
     def __init__(self, rid, pinned):
-        """`pinned`: grid_sha256 of the model mean the grid under test was made
-        from (its manifest entry's model_mean)."""
+        """`pinned`: model_fingerprint of the model mean the grid under test was
+        made from (its manifest entry's model_mean)."""
         import netCDF4
         from generate_dcsm_gribs import build_regridder, target_axes
         from generate_norkyst_gribs import DATASET_URL, REGIONS, crop_window
-        from norkyst import grid_sha256
+        from norkyst import model_fingerprint
         r = REGIONS[rid]
         self.ds = netCDF4.Dataset(DATASET_URL)
-        self.ds.set_auto_mask(True)
-        # A model grid or bathymetry changed in place since the mean was made
-        # makes the grid wrong, whatever the check says.
-        live = grid_sha256(self.ds)
-        if live != pinned:
+        try:
+            self.ds.set_auto_mask(True)
+            # The land mask from one recent hour (zeta has the mask of u, fixed
+            # in time); the fingerprint is taken at that same hour.
+            k = self.ds["time"].shape[0] - 30
+            # A model grid or sea mask changed in place since the mean was made
+            # makes the grid wrong, whatever the check says.
+            live = model_fingerprint(self.ds, k)
+            if live != pinned:
+                raise ValueError(f"NorKyst grid or sea mask {live[:12]} is not the one of the pinned mean "
+                                 f"({pinned[:12]})")
+            lat = np.ma.filled(self.ds["lat"][:], np.nan).astype(np.float64)
+            lon = np.ma.filled(self.ds["lon"][:], np.nan).astype(np.float64)
+            self.rs, self.cs = crop_window(lat, lon, r["bounds"])
+            z0 = self.ds["zeta"][k, self.rs, self.cs]
+            self.wet = ~np.ma.getmaskarray(z0)
+            self.lats, self.lons = target_axes(r["bounds"], r["target_res_lat_deg"], r["target_res_lon_deg"])
+            self.mat, self.valid, _ = build_regridder(lat[self.rs, self.cs], lon[self.rs, self.cs],
+                                                      self.wet, self.lats, self.lons)
+            self.mat = self.mat.tocsr()
+            wr, wc = np.nonzero(self.wet)
+            self.wet_rc = (wr + self.rs.start, wc + self.cs.start)
+            self.t = np.ma.filled(self.ds["time"][:], np.nan).astype(np.float64)
+        except BaseException:
             self.ds.close()
-            raise ValueError(f"NorKyst grid {live[:12]} is not the one of the pinned mean ({pinned[:12]})")
-        lat = np.ma.filled(self.ds["lat"][:], np.nan).astype(np.float64)
-        lon = np.ma.filled(self.ds["lon"][:], np.nan).astype(np.float64)
-        self.rs, self.cs = crop_window(lat, lon, r["bounds"])
-        # The land mask from one recent hour (zeta has the mask of u, fixed in time).
-        z0 = self.ds["zeta"][self.ds["time"].shape[0] - 30, self.rs, self.cs]
-        self.wet = ~np.ma.getmaskarray(z0)
-        self.lats, self.lons = target_axes(r["bounds"], r["target_res_lat_deg"], r["target_res_lon_deg"])
-        self.mat, self.valid, _ = build_regridder(lat[self.rs, self.cs], lon[self.rs, self.cs],
-                                                  self.wet, self.lats, self.lons)
-        self.mat = self.mat.tocsr()
-        wr, wc = np.nonzero(self.wet)
-        self.wet_rc = (wr + self.rs.start, wc + self.cs.start)
-        self.t = np.ma.filled(self.ds["time"][:], np.nan).astype(np.float64)
+            raise
 
     def close(self):
         self.ds.close()
@@ -790,7 +796,7 @@ def model_for(grid, cache_dir, dcsm_archive=None):
     if src == "rws_dcsm":
         return Dcsm(dcsm_archive)
     if src == "norkyst":
-        return Norkyst(grid["region_id"], grid["model_mean"]["grid_sha256"])
+        return Norkyst(grid["region_id"], grid["model_mean"]["model_fingerprint"])
     raise ValueError(f"no model reader for {src}")
 
 
