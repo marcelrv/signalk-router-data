@@ -34,10 +34,10 @@ Issue #5. Source facts (checked on the live server, Nov 2026):
     (Saltstraumen, Rystraumen: no wet cell), so they carry no current here.
     Wider tidal streams are resolved (Moskstraumen peaks ~1.8 m/s).
 
-Water level (zeta, written by generate_norkyst_gribs.py, not advertised in the
-catalog yet): "Sea surface height above geoid", so it includes the mean dynamic
-topography and is not MSL (spatial mean about -0.3 m): vertical_datum is
-model_native. The model has no wetting/drying (depth >= 10 m on every wet
+Water level (zeta, written by generate_norkyst_gribs.py): "Sea surface height
+above geoid", so it includes the mean dynamic topography and is not MSL
+(spatial mean about -0.3 m): vertical_datum is model_native, with a LAT
+separation grid per region (generate_datum_separation.py, NATIVE_MEANS). The model has no wetting/drying (depth >= 10 m on every wet
 cell), and the zeta mask equals the surface u mask.
 
 Sizing: the model is regridded to a regular lat/lon grid and encoded at 12
@@ -73,6 +73,27 @@ from catalog_waterlevel import emit  # noqa: E402
 GITHUB_RELEASE_BASE = "https://github.com/marcelrv/signalk-router-data/releases/download/norkyst-currents-latest"
 
 DATASET_URL = "https://thredds.met.no/thredds/dodsC/fou-hi/norkystv3_800m_m00_be"
+
+
+def grid_sha256(ds) -> str:
+    """sha256 over lon, lat and h of the dataset (float64, C order), so a
+    pinned model mean (norkyst_mean.py) can be tied to the grid and bathymetry
+    it was made on."""
+    import hashlib
+
+    import numpy as np
+    h = hashlib.sha256()
+    for name in ("lon", "lat", "h"):
+        h.update(np.ascontiguousarray(np.ma.filled(ds[name][:], np.nan), dtype="<f8").tobytes())
+    return h.hexdigest()
+
+
+def live_grid_sha256() -> str:
+    """grid_sha256 of the live best-estimate dataset (about 75 MB over OPeNDAP)."""
+    import netCDF4
+    with netCDF4.Dataset(DATASET_URL) as ds:
+        ds.set_auto_mask(True)
+        return grid_sha256(ds)
 
 # forecast_hours: 72 of the ~120 h the run offers (same rationale as the
 # other sources — keeps file size and relevance to near-term routing

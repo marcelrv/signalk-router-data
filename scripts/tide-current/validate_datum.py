@@ -117,7 +117,7 @@ MARGIN_FLOOR_M = 0.25
 # accept_low lowers a gauge's floor by at most this much, so a later gross
 # fault at an accepted gauge (a sensor jump, a wrong grid) still fails.
 ACCEPT_LOW_MAX_M = 0.5
-OFFICIAL_SURFACES = {"france", "denmark", "netherlands", "ram"}
+OFFICIAL_SURFACES = {"france", "denmark", "netherlands", "ram", "norway"}
 STORM_M = 0.15
 MAX_STORM_FRACTION = 0.2
 MIN_GAUGES = 3
@@ -127,6 +127,10 @@ LAGS_MIN = range(-90, 91, 10)
 # Without it Terschelling West took a pond cell 0.3 km away (amplitude ratio
 # 0.43); with it, a cell 0.5 km away (0.96), 2026-12-24.
 DCSM_TIDAL_SHARE = 0.85
+# NorKyst: hours per OPeNDAP point request, and how many of the nearest nodes
+# with a separation are tried before the gauge has "no cell".
+NORKYST_HOURS_PER_REQUEST = 744
+NORKYST_MAX_NODES = 5
 # ... after dropping cells whose mean level is further than this from the
 # median of the valid cells around the gauge: dike and land cells report a
 # stagnant 3-9 m (Bath, Harlingen, Den Helder, 2026-12-24).
@@ -673,6 +677,109 @@ class Dcsm:
                 "km": float(d[rows[k], cols[k]])}
 
 
+# generate_norkyst_gribs.stuck_cells, judged here per block of STUCK_BLOCK_H
+# hours (about one forecast run, the span the generator judges it over).
+STUCK_RANGE_M = 0.01
+STUCK_MIN_STEPS = 13
+STUCK_BLOCK_H = 72
+
+
+def stuck_hours(z):
+    """bool per hour of a cell's hourly series: inside a block of STUCK_BLOCK_H
+    hours (STUCK_MIN_STEPS or more) that is finite throughout and varies less
+    than STUCK_RANGE_M, i.e. hours the generator leaves that cell out of."""
+    out = np.zeros(z.shape, bool)
+    for a in range(0, z.size, STUCK_BLOCK_H):
+        c = z[a:a + STUCK_BLOCK_H]
+        if c.size >= STUCK_MIN_STEPS and np.isfinite(c).all() and np.ptp(c) < STUCK_RANGE_M:
+            out[a:a + STUCK_BLOCK_H] = True
+    return out
+
+
+class Norkyst:
+    """Point series of NorKyst v3 `zeta` on a region's water-level grid, from
+    the best-estimate aggregation on thredds.met.no (its time axis keeps the
+    analysis hours of past runs). The region's regridder is rebuilt as
+    generate_norkyst_gribs builds it, so the value at a node is the one the
+    water-level file has there; only the native cells behind that node are
+    read."""
+
+    def __init__(self, rid, pinned):
+        """`pinned`: grid_sha256 of the model mean the grid under test was made
+        from (its manifest entry's model_mean)."""
+        import netCDF4
+        from generate_dcsm_gribs import build_regridder, target_axes
+        from generate_norkyst_gribs import DATASET_URL, REGIONS, crop_window
+        from norkyst import grid_sha256
+        r = REGIONS[rid]
+        self.ds = netCDF4.Dataset(DATASET_URL)
+        self.ds.set_auto_mask(True)
+        # A model grid or bathymetry changed in place since the mean was made
+        # makes the grid wrong, whatever the check says.
+        live = grid_sha256(self.ds)
+        if live != pinned:
+            self.ds.close()
+            raise ValueError(f"NorKyst grid {live[:12]} is not the one of the pinned mean ({pinned[:12]})")
+        lat = np.ma.filled(self.ds["lat"][:], np.nan).astype(np.float64)
+        lon = np.ma.filled(self.ds["lon"][:], np.nan).astype(np.float64)
+        self.rs, self.cs = crop_window(lat, lon, r["bounds"])
+        # The land mask from one recent hour (zeta has the mask of u, fixed in time).
+        z0 = self.ds["zeta"][self.ds["time"].shape[0] - 30, self.rs, self.cs]
+        self.wet = ~np.ma.getmaskarray(z0)
+        self.lats, self.lons = target_axes(r["bounds"], r["target_res_lat_deg"], r["target_res_lon_deg"])
+        self.mat, self.valid, _ = build_regridder(lat[self.rs, self.cs], lon[self.rs, self.cs],
+                                                  self.wet, self.lats, self.lons)
+        self.mat = self.mat.tocsr()
+        wr, wc = np.nonzero(self.wet)
+        self.wet_rc = (wr + self.rs.start, wc + self.cs.start)
+        self.t = np.ma.filled(self.ds["time"][:], np.nan).astype(np.float64)
+
+    def close(self):
+        self.ds.close()
+
+    def _cell(self, j, i, a, b):
+        out = []
+        for k in range(a, b, NORKYST_HOURS_PER_REQUEST):
+            k1 = min(k + NORKYST_HOURS_PER_REQUEST, b)
+            out.append(np.ma.filled(self.ds["zeta"][k:k1, j, i].astype(np.float64), np.nan))
+        return np.concatenate(out) if out else np.zeros(0)
+
+    def series(self, gauge, sep, start, end):
+        lats, lons, values = sep
+        if lats.size != self.lats.size or lons.size != self.lons.size or \
+                not (np.allclose(lats, self.lats, atol=1e-6) and np.allclose(lons, self.lons, atol=1e-6)):
+            raise ValueError("the separation grid is not on the region's water-level grid")
+        LA, LO = np.meshgrid(lats, lons, indexing="ij")
+        d = km(gauge["lat"], gauge["lon"], LA, LO)
+        ok = np.isfinite(values) & (d <= max_km(lats, lons, gauge)) & self.valid
+        if not ok.any():
+            return None
+        a = int(np.searchsorted(self.t, start.timestamp()))
+        b = int(np.searchsorted(self.t, end.timestamp()))
+        if b <= a:
+            return None
+        t = self.t[a:b]
+        for flat in np.argsort(np.where(ok, d, np.inf), axis=None)[:NORKYST_MAX_NODES]:
+            jj, ii = np.unravel_index(flat, d.shape)
+            if not ok[jj, ii]:
+                break
+            row = self.mat.getrow(int(jj) * lons.size + int(ii))
+            num = np.zeros(t.size)
+            den = np.zeros(t.size)
+            for col, w in zip(row.indices, row.data):
+                if w <= 0:
+                    continue
+                z = self._cell(int(self.wet_rc[0][col]), int(self.wet_rc[1][col]), a, b)
+                fin = np.isfinite(z) & ~stuck_hours(z)
+                num += np.where(fin, z, 0.0) * w
+                den += fin * w
+            v = np.where(den >= 0.5, num / np.where(den > 0, den, 1.0), np.nan)
+            if np.isfinite(v).mean() >= MIN_VALID_FRACTION:
+                return {"t": t, "v": v, "sep": float(values[jj, ii]), "lat": float(LA[jj, ii]),
+                        "lon": float(LO[jj, ii]), "km": float(d[jj, ii])}
+        return None
+
+
 def model_for(grid, cache_dir, dcsm_archive=None):
     src = grid["currents_source_id"]
     if src in ("cmems_bal", "cmems_ibi", "cmems_med", "cmems_nws"):
@@ -682,6 +789,8 @@ def model_for(grid, cache_dir, dcsm_archive=None):
         return Stofs((grid["region_id"], g.REGIONS[grid["region_id"]]), cache_dir)
     if src == "rws_dcsm":
         return Dcsm(dcsm_archive)
+    if src == "norkyst":
+        return Norkyst(grid["region_id"], grid["model_mean"]["grid_sha256"])
     raise ValueError(f"no model reader for {src}")
 
 
@@ -772,6 +881,8 @@ def validate_region(grid, gauges, surface, start, end, cache_dir, grid_dir=None,
                 row["reasons"] = row["reasons"] + ["accept_low not applied: accept_low_offset_m only applies to NOAA OFS"]
             row.update(km=round(ms["km"], 2), cell=[round(ms["lat"], 5), round(ms["lon"], 5)],
                        separation_m=round(ms["sep"], 3), obs_datums=sorted(datums))
+        except gauge_obs.DatumRejected as e:  # a changed datum fails, as datum_mismatch does
+            row.update(verdict="fail", reasons=[str(e)])
         except Exception as e:
             traceback.print_exc()
             row.update(verdict="error", reasons=[f"{type(e).__name__}: {e}"])

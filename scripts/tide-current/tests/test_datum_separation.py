@@ -29,7 +29,7 @@ SURFACE = os.path.abspath(os.path.join(TC, "..", "..", "datums", "msl-lat.gz"))
 # Collectors whose water levels have a separation grid for every region
 # (cmems_med: for the regions of generate_datum_separation.ONLY_REGIONS).
 WITH_GRIDS = {"cmems_bal": "model_native", "cmems_ibi": "model_native", "cmems_med": "model_native",
-              "cmems_nws": "model_native",
+              "cmems_nws": "model_native", "norkyst": "model_native",
               "noaa_stofs": "msl", "rws_dcsm": "model_native"}
 
 
@@ -51,7 +51,9 @@ def test_committed_grids_are_well_formed():
     assert len(keys) == len(set(keys))
     for g in grids:
         offsets = g["currents_source_id"] in gds.GAUGE_OFFSETS
-        to_datum, method = gds.target_of(g["currents_source_id"]) if offsets else ("lat", "tide_model_grid")
+        native = g["currents_source_id"] in gds.NATIVE_MEANS
+        to_datum, method = (gds.target_of(g["currents_source_id"]) if offsets
+                            else ("lat", "official_grid") if native else ("lat", "tide_model_grid"))
         assert g["to_datum"] == to_datum
         assert g["datum_method"] == method
         assert g["filename"] == (f"{g['region_id']}_sep_{DATUM_TAGS[g['from_datum']]}_"
@@ -73,6 +75,11 @@ def test_committed_grids_are_well_formed():
             else:
                 own = table["regions"][g["region_id"]]["gauges"]
             assert g["mdt"] is None and len(own) >= 3
+        elif native:
+            # the official surface minus this repository's pinned model mean
+            layer, _, pin = gds.native_mean_pin(g["currents_source_id"])
+            assert g["mdt"] is None and g["from_datum"] == "model_native"
+            assert g["model_mean"] == gds.mean_pin_ref(g["currents_source_id"], pin, layer)
         elif g["currents_source_id"] in gds.CMEMS_MEAN:
             # a model mean in place of the MDT, the exact pinned months
             assert g["mdt"] is None and g["from_datum"] == "model_native"
@@ -109,11 +116,6 @@ def test_no_grid_without_its_waterlevel_file(capsys):
         emitted |= {(cur["id"], f["region_id"], f["vertical_datum"]) for f in wl["files"]}
     for g in manifest()["grids"]:
         assert (g["currents_source_id"], g["region_id"], g["from_datum"]) in emitted
-
-
-def test_other_waterlevel_files_have_no_conversions(capsys):
-    _, wl = collector_output("norkyst", capsys)
-    assert all("datum_conversions" not in f for f in wl["files"])
 
 
 # --- conversions and the catalog source -------------------------------------------

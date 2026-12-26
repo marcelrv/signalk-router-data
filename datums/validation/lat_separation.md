@@ -406,3 +406,73 @@ Checked on the French coast and Corsica. The Italian Ligurian coast (east of Mon
 | SENETOSA | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Shom REFMAR state ASYNC (check 2026-12-25) |
 
 Checked on Corsica only. The Italian gauges in this region (ISPRA RMN) give no datum, so Sardinia and the Italian coast are not checked; follow-up in #85.
+
+### norkyst_nordland: pass
+
+2026-11-23 to 2026-12-23; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BOO | 0.8 | norway | 720 | -0.12 | -0.35 | -0.12 | 0.13 | +0.05 | 2 | 1.01 | +0 | pass |
+| TAZ | 1.1 | norway | 720 | -0.12 | -0.35 | -0.12 | 0.12 | +0.06 | 2 | 1.02 | +0 | pass |
+| RVK | 1.7 | norway | 720 | -0.12 | -0.35 | -0.12 | 0.12 | +0.08 | 3 | 1.02 | +0 | pass |
+
+### norkyst_north: pass
+
+2026-11-23 to 2026-12-23; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HVG | 0.5 | norway | 720 | -0.15 | -0.35 | -0.15 | 0.14 | +0.04 | 4 | 1.04 | +0 | pass |
+| HFT | 0.4 | norway | 720 | -0.14 | -0.35 | -0.13 | 0.13 | +0.06 | 4 | 1.06 | +0 | pass |
+| VAW | 0.6 | norway | 720 | -0.14 | -0.35 | -0.12 | 0.14 | +0.07 | 2 | 1.03 | +0 | pass |
+| TOS | 0.3 | norway | 720 | -0.13 | -0.35 | -0.13 | 0.14 | +0.07 | 2 | 1.06 | +10 | pass |
+| ANX | 0.7 | norway | 720 | -0.16 | -0.35 | -0.17 | 0.12 | -0.01 | 4 | 1.02 | +0 | pass |
+| HAR | 0.8 | norway | 720 | -0.13 | -0.35 | -0.14 | 0.12 | +0.04 | 3 | 1.03 | +0 | pass |
+| NVK | 0.7 | norway | 720 | -0.12 | -0.35 | -0.12 | 0.14 | +0.08 | 3 | 1.02 | +0 | pass |
+| KAB | 1.0 | norway | 720 | -0.15 | -0.35 | -0.15 | 0.13 | +0.03 | 3 | 1.00 | +0 | pass |
+
+### norkyst_south: pass
+
+2026-11-23 to 2026-12-23; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| OSL | 0.7 | norway | 720 | -0.05 | -0.35 | -0.06 | 0.15 | +0.18 | 4 | 0.92 | +40 | pass; warning: p95 +0.18 m > +0.15 |
+| LEH | 0.2 | norway | 720 | -0.16 | -0.35 | -0.15 | 0.12 | +0.00 | 4 | 0.84 | +10 | pass |
+| SOY | 0.3 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.14 | +0.16 | 3 | 0.89 | +60 | pass; warning: p95 +0.16 m > +0.15 |
+| OSC | 0.3 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.14 | +0.16 | 4 | 0.92 | +30 | pass; warning: p95 +0.16 m > +0.15 |
+| VIK | 0.6 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.12 | +0.12 | 3 | 0.91 | +0 | pass |
+| HRO | 0.1 | norway | 720 | -0.09 | -0.35 | -0.09 | 0.13 | +0.08 | 3 | 0.93 | +0 | pass |
+| SVG | 0.4 | norway | 720 | -0.15 | -0.35 | -0.16 | 0.12 | -0.00 | 6 | 0.63 | +0 | pass |
+| SBG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Kartverket serves no gauge here: its observations at Sandnes are the tide for Sandnes plus the weather effect measured at Stavanger (obscode SVG), checked 2026-12-25 |
+| SIE | 0.7 | norway | 720 | -0.17 | -0.35 | -0.16 | 0.12 | -0.01 | 4 | 0.49 | -50 | pass |
+| EYD | 0.4 | norway | 720 | -0.11 | -0.35 | -0.10 | 0.13 | +0.08 | 3 | 0.91 | +0 | pass |
+| TRG | 0.3 | norway | 720 | -0.16 | -0.35 | -0.15 | 0.12 | +0.01 | 2 | 0.90 | +0 | pass |
+
+### norkyst_west: pass
+
+2026-11-23 to 2026-12-23; r = model + separation − observed (m), r > 0 is too much water.
+
+| gauge | km | surface | n | bias | min bias | median | dRMSE | p95 calm | storm d | amp | lag min | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MSU | 0.6 | norway | 720 | -0.13 | -0.35 | -0.14 | 0.12 | +0.04 | 5 | 1.01 | +0 | pass |
+| TRD | 0.4 | norway | 720 | -0.09 | -0.35 | -0.10 | 0.14 | +0.13 | 2 | 1.02 | +0 | pass |
+| HEI | 0.4 | norway | 720 | -0.12 | -0.35 | -0.13 | 0.12 | +0.07 | 2 | 1.00 | +0 | pass |
+| KSU | 1.1 | norway | 720 | -0.15 | -0.35 | -0.15 | 0.12 | +0.04 | 2 | 1.00 | +0 | pass |
+| AES | 0.3 | norway | 720 | -0.16 | -0.35 | -0.16 | 0.12 | +0.00 | 4 | 0.99 | +0 | pass |
+| MAY | 0.8 | norway | 720 | -0.16 | -0.35 | -0.17 | 0.12 | -0.01 | 4 | 0.97 | +0 | pass |
+| KAZ | 1.9 | norway | 720 | -0.11 | -0.35 | -0.11 | 0.12 | +0.04 | 4 | 0.95 | +0 | pass |
+| BOH | 1.7 | norway | 720 | -0.17 | -0.35 | -0.18 | 0.12 | -0.02 | 3 | 0.92 | +0 | pass |
+| BRJ | 0.6 | norway | 720 | -0.13 | -0.35 | -0.13 | 0.14 | +0.07 | 4 | 0.84 | +10 | pass |
+| BGO | 0.8 | norway | 720 | -0.15 | -0.35 | -0.15 | 0.12 | +0.00 | 3 | 0.88 | +10 | pass |
+| OSL | 0.8 | norway | 720 | -0.05 | -0.35 | -0.06 | 0.15 | +0.18 | 4 | 0.92 | +40 | pass; warning: p95 +0.18 m > +0.15 |
+| LEH | 0.7 | norway | 720 | -0.16 | -0.35 | -0.15 | 0.12 | +0.00 | 4 | 0.84 | +10 | pass |
+| SOY | 0.4 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.14 | +0.16 | 3 | 0.89 | +60 | pass; warning: p95 +0.16 m > +0.15 |
+| OSC | 0.7 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.14 | +0.15 | 4 | 0.92 | +30 | pass; warning: p95 +0.15 m > +0.15 |
+| VIK | 0.7 | norway | 720 | -0.06 | -0.35 | -0.06 | 0.12 | +0.12 | 3 | 0.91 | +0 | pass |
+| HRO | 0.4 | norway | 720 | -0.09 | -0.35 | -0.09 | 0.13 | +0.08 | 3 | 0.93 | +0 | pass |
+| SVG | 0.6 | norway | 720 | -0.15 | -0.35 | -0.16 | 0.12 | -0.00 | 6 | 0.63 | +0 | pass |
+| SBG | – | – | 0 | – | – | – | – | – | – | – | – | excluded: Kartverket serves no gauge here: its observations at Sandnes are the tide for Sandnes plus the weather effect measured at Stavanger (obscode SVG), checked 2026-12-25 |
+
+NorKyst, other seasons (same grids, a check of the margin): 2026-05-02 to 2026-06-01: all four regions pass, largest bias +0.03 m (OSL); 2026-08-02 to 2026-09-01: all four regions pass, largest bias -0.00 m (TRD). Without the 0.05 m margin the largest was +0.07 m (Oslo, May). All windows compare the model's analysis hours (the best-estimate series); the published files are forecasts up to 72 h ahead, whose mean level was not checked separately.
