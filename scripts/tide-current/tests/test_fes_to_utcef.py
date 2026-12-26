@@ -3,6 +3,7 @@
 # Licensed under the GNU General Public License v3.0 or later.
 """Interpolation of FES2014 constants and the --refresh mode of fes_to_utcef.py."""
 import json
+import math
 import os
 import sys
 import zipfile
@@ -227,6 +228,51 @@ def test_grid_outside_the_region_box_is_sampled(fes, tmp_path):
     ftu.build_region("full", region_config(), fes, str(tmp_path))
     small, full = (json.loads(load(str(tmp_path / f"{n}.utcef"))[0]) for n in ("small", "full"))
     assert small["dataset"] == full["dataset"]
+
+
+def test_grid_across_180_is_built(fes, tmp_path):
+    """A box with west > east runs east across 180°: points on both sides, in -180..180."""
+    config = {"title": "Dateline", "bbox": [160.0, 30.0, -160.0, 60.0], "stations": [],
+              "current_grids": [{"id_prefix": "D", "step": 5.0, "lat_min": 30.0, "lat_max": 40.0,
+                                 "lon_min": 160.0, "lon_max": -160.0}]}
+    ftu.build_region("d", config, fes, str(tmp_path))
+    payload = json.loads(load(str(tmp_path / "d.utcef"))[0])
+    assert "grid" not in payload["metadata"]
+    features = payload["dataset"]["features"]
+    lons = [160.0, 165.0, 170.0, 175.0, 180.0, -175.0, -170.0, -165.0, -160.0]
+    assert [f["geometry"]["coordinates"] for f in features] == [[lon, lat] for lat in (30.0, 35.0, 40.0)
+                                                                 for lon in lons]
+    assert len({f["id"] for f in features}) == len(features)
+    for f in features:
+        lon, lat = f["geometry"]["coordinates"]
+        # Bilinear on the 10° grid, in 0..360, without land.
+        west, south = math.floor(lon % 360.0 / STEP) * STEP, math.floor(lat / STEP) * STEP
+        wx, wy = (lon % 360.0 - west) / STEP, (lat - south) / STEP
+        for con in ftu.CONSTITUENTS:
+            got = f["properties"]["harmonic_constituents"][con.upper()]
+            for c, var in (("u", "Ua"), ("v", "Va")):
+                z = sum(w * field(con, west + dx, south + dy, var) for dx, dy, w in (
+                    (0, 0, (1 - wx) * (1 - wy)), (STEP, 0, wx * (1 - wy)),
+                    (0, STEP, (1 - wx) * wy), (STEP, STEP, wx * wy)))
+                assert got[f"{c}_amplitude"] == pytest.approx(abs(z) / 100, abs=1e-5)
+                assert phase_diff(got[f"{c}_phase_g"], np.degrees(-np.angle(z))) < 0.006
+
+
+@pytest.mark.parametrize("bbox, extra", [
+    ([150.0, 30.0, 175.0, 40.0], None),  # the grid crosses 180°, the box does not
+    ([160.0, 30.0, -160.0, 40.0], (-20.0, 20.0)),  # and a second grid across 0°
+])
+def test_sampler_window_covers_every_grid(fes, tmp_path, bbox, extra):
+    grid = {"id_prefix": "D", "step": 5.0, "lat_min": 30.0, "lat_max": 40.0, "lon_min": 160.0, "lon_max": -160.0}
+    config = {"title": "T", "bbox": bbox, "stations": [], "current_grids": [grid]}
+    if extra:
+        config["current_grids"].append({**grid, "id_prefix": "Z", "lon_min": extra[0], "lon_max": extra[1]})
+    ftu.build_region("t", config, fes, str(tmp_path))
+    lons = {f["geometry"]["coordinates"][0] for f in json.loads(load(str(tmp_path / "t.utcef"))[0])["dataset"]["features"]}
+    want = {160.0, 165.0, 170.0, 175.0, 180.0, -175.0, -170.0, -165.0, -160.0}
+    if extra:
+        want |= {-20.0, -15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0}
+    assert lons == want
 
 
 @pytest.mark.parametrize("sub", ["ocean_tide_extrapolated", "eastward_velocity", "northward_velocity"])
