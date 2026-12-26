@@ -1,0 +1,131 @@
+name: Archive ECCC CIOPS Sea Surface Height
+
+# The CIOPS chart-datum separation (#54) needs the model's mean level over a
+# long window; the MSC Datamart keeps 30 days. Once a day, the days of the
+# last 25 that the archive lacks are added to monthly bundles on the
+# ciops-ssh-archive release (scripts/tide-current/ciops_ssh_archive.py).
+on:
+  schedule:
+    - cron: '40 4 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Past complete days to fill in (25; up to 29 to catch up while the Datamart, 30 days, still has them)'
+        default: '25'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ciops-ssh-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    # Only main writes the release.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          pip install -q numpy netCDF4
+
+      # An upload interrupted mid-swap leaves NAME.replaced without NAME:
+      # restore it before listing, or the month would be started afresh.
+      # With no files, release_upload.py only does that recovery.
+      - name: Recover an interrupted upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/release_upload.py ciops-ssh-archive \
+            --repo "${{ github.repository }}" \
+            --title "ECCC CIOPS sea surface height archive (daily means)"
+
+      # Every month the window touches (the script refuses a month that is on
+      # the release but was not downloaded).
+      - name: Download the bundles of the window's months
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ github.event.inputs.days || '25' }}
+        run: |
+          mkdir -p ./bundles
+          case "$DAYS" in ''|*[!0-9]*) echo "days must be a number, not '$DAYS'" >&2; exit 1;; esac
+          DAYS=$((10#$DAYS))
+          if [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 29 ]; then echo "days must be 1-29" >&2; exit 1; fi
+          months=$(for k in $(seq 0 $((DAYS + 2))); do date -u -d "-$k day" +%Y%m; done | sort -u)
+          # Every asset name, paginated (gh release view does not page, and
+          # this release grows by 36 assets a year). Only a release that does
+          # not exist yet counts as empty; any other failure stops the run
+          # rather than start a month's bundle afresh.
+          if id=$(gh api "repos/${{ github.repository }}/releases/tags/ciops-ssh-archive" \
+                    --jq .id 2> /tmp/release.err); then
+            gh api --paginate "repos/${{ github.repository }}/releases/$id/assets?per_page=100" \
+              --jq '.[].name' > /tmp/released.txt
+          elif grep -q "HTTP 404" /tmp/release.err; then
+            : > /tmp/released.txt
+          else
+            cat /tmp/release.err >&2
+            exit 1
+          fi
+          for m in $months; do
+            for f in $(grep -E "^ciops_ssh_[a-z-]+_${m}\.npz$" /tmp/released.txt || true); do
+              gh release download ciops-ssh-archive --repo "${{ github.repository }}" \
+                --pattern "$f" --dir ./bundles
+            done
+          done
+          ls -l ./bundles
+
+      # A long backlog (up to 25 days; one day of all three domains took
+      # 11 s from a home connection) stops at the script's deadline, and the
+      # step timeout backs it up; what was saved is still uploaded.
+      - name: Add the missing days
+        id: archive
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          DAYS: ${{ github.event.inputs.days || '25' }}
+        run: |
+          case "$DAYS" in ''|*[!0-9]*) echo "days must be a number, not '$DAYS'" >&2; exit 1;; esac
+          DAYS=$((10#$DAYS))
+          if [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 29 ]; then echo "days must be 1-29" >&2; exit 1; fi
+          rc=0
+          python scripts/tide-current/ciops_ssh_archive.py ./bundles --released /tmp/released.txt \
+            --days "${DAYS}" --deadline-minutes 40 \
+            > /tmp/changed.txt || rc=$?
+          cat /tmp/changed.txt
+          exit "$rc"
+
+      - name: Upload changed bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Uploads run only on refs/heads/main, not $GITHUB_REF" >&2
+            exit 1
+          fi
+          files=()
+          while read -r name; do
+            [ -n "$name" ] && files+=("./bundles/$name")
+          done < <(sort -u /tmp/changed.txt)
+          echo "${#files[@]} bundle(s) to upload"
+          if [ "${#files[@]}" -gt 0 ]; then
+            python3 scripts/release_upload.py ciops-ssh-archive "${files[@]}" \
+              --repo "${{ github.repository }}" \
+              --title "ECCC CIOPS sea surface height archive (daily means)" \
+              --notes "Daily mean CIOPS sea surface height (sossheig) per domain and the hourly values at CHS tide-gauge cells, one file per domain and month, kept to compute a chart-datum separation (#54). Format: scripts/tide-current/ciops_ssh_archive.py. Data Source: Environment and Climate Change Canada. Contains information licenced under the Data Server End-use Licence of Environment and Climate Change Canada (https://eccc-msc.github.io/open-data/licence/readme_en/). This repackaging is NOT an official ECCC product and is not endorsed by ECCC. Not for navigation."
+          fi
+
+      - name: Fail if a day could not be fetched
+        if: steps.archive.outcome == 'failure'
+        run: |
+          echo "::error::Some days could not be fetched (see the 'Add the missing days' step). The days that were fetched are uploaded; the others are retried by the next run while they are in its window (25 days; run the workflow by hand with days up to 29 to reach older ones)."
+          exit 1

@@ -1,0 +1,287 @@
+{
+ "comment": "CHS IWLS tide gauges (api-iwls.dfo-mpo.gc.ca, station code, name and position) whose model cell ciops_ssh_archive.py keeps hourly, per CIOPS domain. The cell is the one nearest the gauge that is wet at every hour of the first day archived in each month (so it can differ from month to month; two gauges may share one), and each bundle keeps its own; changing this list changes new months only. Left out: Port-Alfred and Chicoutimi (the Saguenay is not in the model, 0.7-0.8 deg from a wet cell).",
+ "domains": {
+  "east": [
+   {
+    "code": "03057",
+    "name": "Saint-Joseph-de-la-Rive",
+    "lat": 47.448833,
+    "lon": -70.3655
+   },
+   {
+    "code": "00065",
+    "name": "Saint John",
+    "lat": 45.254596,
+    "lon": -66.06004
+   },
+   {
+    "code": "00365",
+    "name": "Yarmouth",
+    "lat": 43.832311,
+    "lon": -66.124968
+   },
+   {
+    "code": "00490",
+    "name": "Halifax",
+    "lat": 44.65914,
+    "lon": -63.583386
+   },
+   {
+    "code": "02985",
+    "name": "Rimouski",
+    "lat": 48.478333,
+    "lon": -68.513667
+   },
+   {
+    "code": "00575",
+    "name": "Port Hawkesbury",
+    "lat": 45.614417,
+    "lon": -61.365637
+   },
+   {
+    "code": "00755",
+    "name": "St. Lawrence",
+    "lat": 46.916789,
+    "lon": -55.39005
+   },
+   {
+    "code": "00491",
+    "name": "Bedford Institute",
+    "lat": 44.682262,
+    "lon": -63.613239
+   },
+   {
+    "code": "00612",
+    "name": "North Sydney",
+    "lat": 46.20897,
+    "lon": -60.245314
+   },
+   {
+    "code": "00665",
+    "name": "Port aux Basques",
+    "lat": 47.580155,
+    "lon": -59.139055
+   },
+   {
+    "code": "00835",
+    "name": "Argentia",
+    "lat": 47.289998,
+    "lon": -53.991899
+   },
+   {
+    "code": "00905",
+    "name": "St. Johns",
+    "lat": 47.567045,
+    "lon": -52.702311
+   },
+   {
+    "code": "00990",
+    "name": "Bonavista",
+    "lat": 48.650605,
+    "lon": -53.115757
+   },
+   {
+    "code": "01640",
+    "name": "Caribou",
+    "lat": 45.73928,
+    "lon": -62.688116
+   },
+   {
+    "code": "01650",
+    "name": "Souris",
+    "lat": 46.349625,
+    "lon": -62.251762
+   },
+   {
+    "code": "01680",
+    "name": "Wood Islands",
+    "lat": 45.952878,
+    "lon": -62.749395
+   },
+   {
+    "code": "01700",
+    "name": "Charlottetown",
+    "lat": 46.23012108,
+    "lon": -63.1221766
+   },
+   {
+    "code": "01970",
+    "name": "Cap-aux-Meules",
+    "lat": 47.378861,
+    "lon": -61.857283
+   },
+   {
+    "code": "02000",
+    "name": "Escuminac",
+    "lat": 47.082241,
+    "lon": -64.885565
+   },
+   {
+    "code": "02145",
+    "name": "Belledune",
+    "lat": 47.908954,
+    "lon": -65.845892
+   },
+   {
+    "code": "02780",
+    "name": "Sept-Îles",
+    "lat": 50.200369,
+    "lon": -66.385102
+   },
+   {
+    "code": "03424",
+    "name": "Baie-Sainte-Catherine",
+    "lat": 48.126333,
+    "lon": -69.72975
+   },
+   {
+    "code": "02330",
+    "name": "Rivière-au-Renard",
+    "lat": 48.997,
+    "lon": -64.3805
+   },
+   {
+    "code": "01804",
+    "name": "Pointe-du-Chêne",
+    "lat": 46.24061389,
+    "lon": -64.53000556
+   }
+  ],
+  "west": [
+   {
+    "code": "09130",
+    "name": "Hartley Bay",
+    "lat": 53.424213,
+    "lon": -129.251877
+   },
+   {
+    "code": "09354",
+    "name": "Prince Rupert",
+    "lat": 54.317,
+    "lon": -130.324
+   },
+   {
+    "code": "09422",
+    "name": "Gingolx",
+    "lat": 54.999,
+    "lon": -129.978
+   },
+   {
+    "code": "09713",
+    "name": "Rose Harbour",
+    "lat": 52.1552,
+    "lon": -131.0909
+   },
+   {
+    "code": "09850",
+    "name": "Daajing Giids",
+    "lat": 53.252,
+    "lon": -132.072
+   },
+   {
+    "code": "09910",
+    "name": "Masset",
+    "lat": 54.01,
+    "lon": -132.149
+   },
+   {
+    "code": "09958",
+    "name": "Henslung Cove",
+    "lat": 54.191,
+    "lon": -133.002
+   },
+   {
+    "code": "08976",
+    "name": "Bella Bella",
+    "lat": 52.163,
+    "lon": -128.143
+   },
+   {
+    "code": "09341",
+    "name": "Porpoise Channel East",
+    "lat": 54.21515,
+    "lon": -130.28906
+   },
+   {
+    "code": "09346",
+    "name": "Prince Rupert RoRo",
+    "lat": 54.234885,
+    "lon": -130.335097
+   },
+   {
+    "code": "09348",
+    "name": "Fairview Terminal",
+    "lat": 54.290263,
+    "lon": -130.359937
+   },
+   {
+    "code": "08863",
+    "name": "Pruth Bay",
+    "lat": 51.654504,
+    "lon": -128.129455
+   },
+   {
+    "code": "09339",
+    "name": "Pembina Terminal",
+    "lat": 54.236287,
+    "lon": -130.303479
+   }
+  ],
+  "salish-sea": [
+   {
+    "code": "07594",
+    "name": "Sand Heads",
+    "lat": 49.1052,
+    "lon": -123.3042
+   },
+   {
+    "code": "08074",
+    "name": "Campbell River",
+    "lat": 50.042,
+    "lon": -125.247
+   },
+   {
+    "code": "07120",
+    "name": "Victoria Harbour",
+    "lat": 48.424363,
+    "lon": -123.370828
+   },
+   {
+    "code": "07260",
+    "name": "Sidney",
+    "lat": 48.649216,
+    "lon": -123.3929
+   },
+   {
+    "code": "07277",
+    "name": "Patricia Bay",
+    "lat": 48.6536,
+    "lon": -123.4515
+   },
+   {
+    "code": "07607",
+    "name": "Steveston",
+    "lat": 49.1245,
+    "lon": -123.1922
+   },
+   {
+    "code": "07654",
+    "name": "New Westminster",
+    "lat": 49.2,
+    "lon": -122.91
+   },
+   {
+    "code": "07279",
+    "name": "Bamberton",
+    "lat": 48.58867,
+    "lon": -123.5214345
+   },
+   {
+    "code": "07609",
+    "name": "Deas Basin",
+    "lat": 49.1239,
+    "lon": -123.083419
+   }
+  ]
+ }
+}
