@@ -1145,7 +1145,7 @@ function openDetailModal(item) {
       oStrong.textContent = 'Use in OpenCPN, qtVlm, XyGrib & other GRIB apps: ';
       other.append(
         oStrong,
-        'Standard WMO GRIB2 surface current forecasts (u/v). Download the .grb2 file below and open it directly in your chartplotter or weather router.'
+        'Standard WMO GRIB2 surface current forecasts (u/v). OpenCPN can download them itself: GRIB plugin → Start a download request (the @ button) → Local models. For other apps, download the .grb2 file below and open it in your chartplotter or weather router.'
       );
       other.appendChild(document.createElement('br'));
       const guideLink = el('button', 'inline-guide-btn');
@@ -1160,7 +1160,7 @@ function openDetailModal(item) {
       oStrong.textContent = 'Use in OpenCPN & XTide: ';
       other.append(
         oStrong,
-        'Standard OpenCPN/XTide harmonics pair. Download both the HARMONICS_* data file and its matching .IDX file into the same folder, then add the .IDX file under OpenCPN → Options → Charts → Tides & Currents → Add Dataset.'
+        'Standard OpenCPN/XTide harmonics pair. OpenCPN already includes these stations, so there is nothing to download. For other apps, download both the HARMONICS_* data file and its matching .IDX file into the same folder.'
       );
       other.appendChild(document.createElement('br'));
       const guideLink = el('button', 'inline-guide-btn');
