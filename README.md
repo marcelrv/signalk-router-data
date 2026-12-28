@@ -84,9 +84,9 @@ Multiple `.sqlite` files can coexist in the same directory — the plugin merges
 3. Download the sources for your region via the plugin UI (with automatic forecast refreshes)
 
 ### Other Marine Apps (OpenCPN, qtVlm, XyGrib, LuckGrib, Expedition)
-- **Forecast currents in OpenCPN (GRIB plugin):** a ready-made *Local models* catalog is published at [`opencpn/sources.json`](https://marcelrv.github.io/signalk-router-data/opencpn/sources.json) and proposed for the shared [OpenCPN GRIB catalog](https://github.com/chartcatalogs/gribcatalog). Once it is included there, the forecasts can be downloaded straight from *GRIB → Download → Local models*.
-- **Forecast currents (`.grb2`):** Browse the [Interactive GRIB2 Forecast Map](https://marcelrv.github.io/signalk-router-data/?type=grib2) and download the regional `.grb2` file directly, then open it in **OpenCPN** (built-in GRIB plugin → *Current* overlay), **qtVlm** (*GRIB → Open GRIB / Currents GRIB*), **XyGrib**, **LuckGrib**, or **Expedition/Adrena**.
-- **Harmonic stations (`HARMONICS_*` + `.IDX`):** Download both the `HARMONICS_*` data file and its matching `.IDX` companion file into the same folder, then select the `.IDX` file in **OpenCPN** (*Options → Charts → Tides & Currents → Add Dataset*) or use with **XTide**.
+- **Forecast currents in OpenCPN (GRIB plugin):** the forecasts are in OpenCPN's own catalog, so no manual download is needed. In the GRIB plugin click *Start a download request* (the @ button), open the *Local models* tab, click *Update Catalog* once, pick a region and click *Download*. Then turn on the *Current* overlay. (The BSH regions are listed there as *CURRENT (BSH)*. The list comes from the shared [OpenCPN GRIB catalog](https://github.com/chartcatalogs/gribcatalog), which merges our [`opencpn/sources.json`](https://marcelrv.github.io/signalk-router-data/opencpn/sources.json) daily.)
+- **Forecast currents in other apps (`.grb2`):** Browse the [Interactive GRIB2 Forecast Map](https://marcelrv.github.io/signalk-router-data/?type=grib2) and download the regional `.grb2` file directly, then open it in **qtVlm** (*GRIB → Open GRIB / Currents GRIB*), **XyGrib**, **LuckGrib**, or **Expedition/Adrena**.
+- **Harmonic stations (`HARMONICS_*` + `.IDX`):** **OpenCPN** already includes these stations (*Options → Charts → Tides & Currents*), so there is nothing to download. For other apps that read XTide/OpenCPN ASCII harmonics, download both the `HARMONICS_*` data file and its matching `.IDX` companion file into the same folder.
 
 ## Contributing
 

@@ -9,7 +9,7 @@ const RAW_BASE = 'https://raw.githubusercontent.com/marcelrv/signalk-router-data
 const TYPE_META = {
   routing:  { label: 'Routing DB',        short: 'Routing',  category: 'Navigable routing graph', order: 0 },
   grib2:    { label: 'Forecast (GRIB2)',  short: 'GRIB2',    category: 'Forecast currents (tide + weather)', order: 1 },
-  'grib2-waterlevel': { label: 'Water level (GRIB2)', short: 'Water level', category: 'Forecast water level (model datum)', order: 1.5 },
+  'grib2-waterlevel': { label: 'Water level (GRIB2)', short: 'Water level', category: 'Forecast water level', order: 1.5 },
   utcef:    { label: 'Astronomical (UTCEF)', short: 'UTCEF',    category: 'Astronomical currents (tide tables)', order: 2 },
   harmonic: { label: 'Harmonic',             short: 'Harmonic', category: 'Astronomical stations (tide tables)', order: 3 },
 };
@@ -41,6 +41,9 @@ const DATUM_METHOD_LABELS = {
 };
 // Datums a chart depth may be referenced to; anything else is display only
 const CHART_DATUMS = new Set(['lat', 'mllw', 'chs_cd', 'lwd', 'bscd2000']);
+// Datums SignalK Tidal Currents serves water levels on, with the first plugin
+// version that does (WATER_LEVEL_DATUMS in its src/waterLevelDatum.ts)
+const PLUGIN_DATUM_VERSIONS = { lat: '0.7.0', bscd2000: '0.8.1', mllw: '0.7.0', lwd: '0.8.1', msl: '0.7.0' };
 
 const BASEMAP = {
   url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -327,7 +330,7 @@ function renderLegend() {
       ]
     : [['routing', 'Routing DB']];
   if (state.activeCatalog === 'tidal' && state.activeTypes.has(WATERLEVEL_TYPE)) {
-    entries.splice(1, 0, [WATERLEVEL_TYPE, 'Water level (model datum)']);
+    entries.splice(1, 0, [WATERLEVEL_TYPE, 'Water level (GRIB2)']);
   }
   for (const [type, label] of entries) {
     const item = el('div', 'legend-item');
@@ -1085,6 +1088,8 @@ function openDetailModal(item) {
   if (item.tags.length) {
     const tagRow = el('div', 'tag-row');
     for (const t of item.tags) {
+      // The tag is set per source, but some regions of a source have a real datum
+      if (t === 'model-datum' && item.waterLevel && item.waterLevel.datum !== 'model_native') continue;
       const chip = el('span', 'tag-pill');
       chip.textContent = `#${t}`;
       tagRow.appendChild(chip);
@@ -1096,11 +1101,20 @@ function openDetailModal(item) {
   const install = el('div', 'install-box');
   const strong = document.createElement('strong');
   if (item.type === WATERLEVEL_TYPE) {
-    strong.textContent = 'Not yet used by SignalK Tidal Currents: ';
-    install.append(
-      strong,
-      'The plugin does not read water-level files yet. Download the .grb2 file and open it in a GRIB-capable app.'
-    );
+    const version = pluginWaterLevelVersion(item.waterLevel);
+    if (version) {
+      strong.textContent = `Use in SignalK Tidal Currents (${version} or newer): `;
+      install.append(
+        strong,
+        'Install the currents for this region, then turn on "Include water-level data for selected regions" under Storage & data. Other plugins, such as a chart provider, get the levels as S-104.'
+      );
+    } else {
+      strong.textContent = 'Not used by SignalK Tidal Currents: ';
+      install.append(
+        strong,
+        'The plugin needs a level on a datum it supports, and there is no conversion for this region yet. Download the .grb2 file and open it in a GRIB-capable app.'
+      );
+    }
   } else if (item.plugin === 'signalk-routeiq') {
     strong.textContent = 'Install in SignalK RouteIQ: ';
     install.append(
@@ -1125,13 +1139,13 @@ function openDetailModal(item) {
       oStrong.textContent = 'Other GRIB apps: ';
       other.append(
         oStrong,
-        'Standard WMO GRIB2 sea surface height (discipline 10, category 3, parameter 1), one message per forecast step (the same steps as the currents of this region, hourly for most models), on the same grid as the currents of this region. Support for this parameter varies by app; the file is a model level, not a chart depth.'
+        'Standard WMO GRIB2 sea surface height (discipline 10, category 3, parameter 1), one message per forecast step (the same steps as the currents of this region, hourly for most models), on the same grid as the currents of this region. Support for this parameter varies by app. The values are water levels above the vertical datum shown here, not depths.'
       );
     } else if (item.type === 'grib2') {
       oStrong.textContent = 'Use in OpenCPN, qtVlm, XyGrib & other GRIB apps: ';
       other.append(
         oStrong,
-        'Standard WMO GRIB2 surface current forecasts (u/v). Download the .grb2 file below and open it directly in your chartplotter or weather router.'
+        'Standard WMO GRIB2 surface current forecasts (u/v). OpenCPN can download them itself: GRIB plugin → Start a download request (the @ button) → Local models. For other apps, download the .grb2 file below and open it in your chartplotter or weather router.'
       );
       other.appendChild(document.createElement('br'));
       const guideLink = el('button', 'inline-guide-btn');
@@ -1146,7 +1160,7 @@ function openDetailModal(item) {
       oStrong.textContent = 'Use in OpenCPN & XTide: ';
       other.append(
         oStrong,
-        'Standard OpenCPN/XTide harmonics pair. Download both the HARMONICS_* data file and its matching .IDX file into the same folder, then add the .IDX file under OpenCPN → Options → Charts → Tides & Currents → Add Dataset.'
+        'Standard OpenCPN/XTide harmonics pair. OpenCPN already includes these stations, so there is nothing to download. For other apps, download both the HARMONICS_* data file and its matching .IDX file into the same folder.'
       );
       other.appendChild(document.createElement('br'));
       const guideLink = el('button', 'inline-guide-btn');
@@ -1224,6 +1238,15 @@ function openDetailModal(item) {
   }
 
   openModal('detail');
+}
+
+// First SignalK Tidal Currents version that serves this water level, on its own
+// datum or through a separation grid; null when the plugin does not serve it.
+function pluginWaterLevelVersion(wl) {
+  if (!wl) return null;
+  if (wl.method !== 'raw' && PLUGIN_DATUM_VERSIONS[wl.datum]) return PLUGIN_DATUM_VERSIONS[wl.datum];
+  const versions = wl.conversions.map((c) => PLUGIN_DATUM_VERSIONS[c.to_datum]).filter(Boolean).sort();
+  return versions[0] || null;
 }
 
 // Datum, method and the link to the currents of the same region (water-level items)

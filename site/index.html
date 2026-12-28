@@ -126,7 +126,7 @@
           Harmonic <span class="pill-count" id="count-harmonic">0</span>
         </button>
         <button type="button" class="pill" data-type="grib2-waterlevel" aria-pressed="false"
-                title="Forecast water level on the model's own reference, not chart datum. Not included in All.">
+                title="Forecast water level. The vertical datum differs per region: see the details. Not included in All.">
           <span class="dot dot-grib2-waterlevel"></span>
           Water level <span class="pill-count" id="count-grib2-waterlevel">0</span>
         </button>
@@ -241,8 +241,8 @@
         <div class="guide-card">
           <h3>OpenCPN <span class="badge badge-grib2">GRIB2</span> <span class="badge badge-harmonic">Harmonic</span></h3>
           <ol class="guide-steps">
-            <li><strong>Forecast Currents (GRIB2):</strong> Download a <code>.grb2</code> file from any Forecast dataset. In OpenCPN, enable the built-in <em>GRIB</em> plugin, click the GRIB toolbar icon → <em>Open File</em> → select the downloaded file, and turn on the <strong>Current</strong> overlay in GRIB Settings.</li>
-            <li><strong>Harmonic Stations:</strong> Download both the <code>HARMONICS_*</code> data file and its matching <code>.IDX</code> file into the same folder, then add the <code>.IDX</code> file under <em>Options → Charts → Tides &amp; Currents → Add Dataset</em>.</li>
+            <li><strong>Forecast Currents (GRIB2):</strong> No need to download files here: the forecasts are in OpenCPN's own catalog. Enable the built-in <em>GRIB</em> plugin, click the GRIB toolbar icon, then <em>Start a download request</em> (the @ button), and open the <em>Local models</em> tab. Click <em>Update Catalog</em> once, pick a region, click <em>Download</em>, and turn on the <strong>Current</strong> overlay in GRIB Settings. The BSH regions are listed as <em>CURRENT (BSH)</em>.</li>
+            <li><strong>Harmonic Stations:</strong> Nothing to download: OpenCPN already includes these stations. The files in use are listed under <em>Options → Charts → Tides &amp; Currents</em>.</li>
           </ol>
         </div>
 

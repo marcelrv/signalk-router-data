@@ -35,8 +35,29 @@ import math
 import os
 import re
 import sys
+import unicodedata
 
 GRIB_NAME = "Currents"
+
+# Letters and punctuation that Unicode decomposition does not turn into ASCII.
+ASCII_MAP = str.maketrans({
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-",
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u00b7": "-", "\u00d7": "x", "\u00b0": " deg",
+    "\u00f8": "o", "\u00d8": "O", "\u00e6": "ae", "\u00c6": "Ae", "\u00df": "ss", "\u0142": "l", "\u0141": "L",
+})
+
+
+def ascii_text(text):
+    """Text as plain ASCII, for display in OpenCPN.
+
+    The JSON parser of OpenCPN 5.14.2 and older cuts every \\uXXXX escape
+    short, and the name then shows as "<UTF-8 stream not valid>"
+    (OpenCPN/OpenCPN#5676, fixed after 5.14.2). The shared gribcatalog rewrites
+    our text with such escapes, so writing raw UTF-8 here would not help.
+    """
+    decomposed = unicodedata.normalize("NFKD", text.translate(ASCII_MAP))
+    plain = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return plain.encode("ascii", "replace").decode("ascii")
 
 
 def iter_coords(geometry):
@@ -135,24 +156,24 @@ def build_catalog(index, base_url):
             manifests[key] = {"url": f["url_template"]}
             area = areas.get(rid)
             if area is None:
-                area = areas[rid] = {"name": f.get("name") or rid, "boundary": box, "gribs": []}
+                area = areas[rid] = {"name": ascii_text(f.get("name") or rid), "boundary": box, "gribs": []}
             else:
                 # Several files per region (nowcast + forecasts): advertise the
                 # union of their extents.
                 area["boundary"] = union(area["boundary"], box)
             qualifier = ", ".join(p for p in (ftype if ftype != "forecast" else None, variant) if p)
             area["gribs"].append({
-                "name": f"{GRIB_NAME} ({qualifier})" if qualifier else GRIB_NAME,
+                "name": ascii_text(f"{GRIB_NAME} ({qualifier})") if qualifier else GRIB_NAME,
                 "cat_url": f"{base_url}opencpn/{key}.json",
             })
 
         if areas:
             sources.append({
-                "source": src.get("name") or src["id"],
+                "source": ascii_text(src.get("name") or src["id"]),
                 # grib_pi shows one URL per source (its areas reuse it), and the
                 # site only deep-links per region, so link the GRIB2 forecast map.
                 "url": f"{base_url}?type=grib2",
-                "description": src.get("description") or "",
+                "description": ascii_text(src.get("description") or ""),
                 "areas": sorted(areas.values(), key=lambda a: a["name"]),
             })
     return {"sources": sources}, manifests
@@ -172,7 +193,7 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
     with open(os.path.join(args.output_dir, "sources.json"), "w", encoding="utf-8") as fh:
-        json.dump(catalog, fh, indent=4)  # ASCII-only, like the upstream catalog
+        json.dump(catalog, fh, indent=4)  # ASCII-only, see ascii_text()
         fh.write("\n")
     for rid, manifest in manifests.items():
         with open(os.path.join(args.output_dir, f"{rid}.json"), "w", encoding="utf-8") as fh:

@@ -384,6 +384,15 @@ def test_opencpn_catalog_has_no_waterlevel(capsys):
     assert len(catalog["sources"]) == 9
 
 
+def test_opencpn_catalog_text_is_ascii(capsys):
+    # OpenCPN <= 5.14.2 shows any \uXXXX escape as "<UTF-8 stream not valid>".
+    import generate_opencpn_catalog as oc
+    catalog, _ = oc.build_catalog(collector_index(capsys), "https://example.org/x")
+    text = json.dumps(catalog, ensure_ascii=False)
+    assert text.isascii() and "?" not in text.replace("?type=grib2", "")
+    assert oc.ascii_text("Vester\u00e5len \u2013 Troms\u00f8 \u2014 Han\u00f6") == "Vesteralen - Tromso - Hano"
+
+
 def test_coverage_filter():
     assert stl.COVERAGE_EXCLUDED_TYPES == {"grib2-waterlevel", "grib2-datum-separation"}
     srcs = [{"type": "grib2"}, {"type": "grib2-waterlevel"}, {"type": "utcef"},
