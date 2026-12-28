@@ -1109,11 +1109,11 @@ function openDetailModal(item) {
         'Install the currents for this region, then turn on "Include water-level data for selected regions" under Storage & data. Other plugins, such as a chart provider, get the levels as S-104.'
       );
     } else {
-      strong.textContent = 'Not used by SignalK Tidal Currents: ';
-      install.append(
-        strong,
-        'The plugin needs a level on a datum it supports, and there is no conversion for this region yet. Download the .grb2 file and open it in a GRIB-capable app.'
-      );
+      strong.textContent = 'Not usable in SignalK Tidal Currents yet: ';
+      const reason = item.waterLevel?.datum === 'model_native'
+        ? 'The levels of this region are relative to the model\'s own zero, and there is no conversion to a chart datum yet.'
+        : 'The plugin does not support the vertical datum of this region yet.';
+      install.append(strong, `${reason} You can download the .grb2 file and open it in a GRIB-capable app.`);
     }
   } else if (item.plugin === 'signalk-routeiq') {
     strong.textContent = 'Install in SignalK RouteIQ: ';
