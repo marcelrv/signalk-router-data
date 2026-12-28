@@ -1,5 +1,11 @@
 # Netherlands routing database — changelog
 
+## 0.4.2 — 2026-12-28
+
+- One-way bridges: enforced directional `traffic_mode` (`1` allowed / `2` prohibited reverse) on one-way navlines so routes never pass wrong-way through `A.1` prohibited bridge spans.
+- Bridge lanes: split Moerdijkbruggen (Hollandsch Diep), Papendrechtsebrug, Keizersveersebrug, Merwedebrug Gorinchem, Schellingwouderbrug, Spoorbrug Buggenum, Brug Oude Schouw, and Stadsbrug Kampen into proper one-way spans matching IENC `D.1a` / `A.1` signage (leaving movable / two-way openings bidirectional).
+- Validation: all 76 reference routes pass, none worse than 0.4.1; 0 new or retired POIs (all 13,256 POI ids preserved).
+
 ## 0.4.1 — 2026-12-09
 
 - Amsterdam/Vecht area: the WV IJburg harbour line now reaches the marina basin. New lines through Derde Diem to the IJmeer, across the Loosdrechtse Plassen to all 20 buoys, and into the Wijde Blik through Zuwebrug. The Heulsloot bridge canals at Vuntus are one-way in opposite directions.
