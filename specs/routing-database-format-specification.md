@@ -75,7 +75,7 @@ allows (§1.1):
 | `1` | The initial format: the tables in §2.1–§2.11. |
 | `2` | `metadata.depth_unknown_sentinel` (§2.1). A file that sets it uses that value (the reference producer writes `-999.0`) for "depth unknown" in `edges.min_depth` and `nodes.node_depth`, and writes any other negative depth as it is charted: a drying height (e.g. `-2.0` = dries 2 m). |
 | `3` | The `notices`, `edge_notices` and `node_notices` tables (§2.12): charted hazards and restricted areas linked to the edges and nodes they affect. A producer that builds without hazard data writes `2`. Version 3 files may also hold the edge-sequence and water-body tables (§2.13), with `edges.edge_sequence_id`, `edges.depth_quality_id` and `metadata.edge_sequence_params`; they are optional. |
-| `4` | The POI model: `pois.parent_id` and `pois.info`, POI types `5` `lock_chamber` and `6` `bridge_span` (§2.10), the `edge_pois` table (§2.14), `notices.poi_id` (§2.12, in a file that has `notices`), `metadata.format_generation` (§1.1). A file without hazard data may still write `4`: the version names the newest addition used, and the §2.12 tables stay optional. Removed: `edges.lock_id` and `properties.structure`; `kind`, `height` and `height_unknown` moved from `properties` to `info`. |
+| `4` | The POI model: `pois.parent_id` and `pois.info`, POI types `5` `lock_chamber` and `6` `bridge_span` (§2.10), the `edge_pois` table (§2.14), `notices.poi_id` (§2.12, in a file that has `notices`), `metadata.format_generation` (§1.1). A file without hazard data may still write `4`: the version names the newest addition used, and the §2.12 tables stay optional. Removed: `edges.lock_id` and `properties.structure`; `kind`, `height` and `height_unknown` moved from `properties` to `info`. Version 4 files may also hold `notices.show_on_route` (§2.12); it is optional. |
 
 - Consumers must not infer behaviour from the number. Read
   `depth_unknown_sentinel` itself to interpret negative depths: when it is
@@ -423,7 +423,7 @@ of signalk-router-pipeline.
 | `source_ref`, `source_cell` | TEXT | No | S-57 `LNAM` and cell file name, for tracing back to the chart. |
 | `severity` | INTEGER | Yes | `0` info, `1` caution, `2` depth, `3` prohibited. |
 | `depth_m` | REAL | No | Least depth behind a severity-2 notice; `NULL` otherwise or unknown. |
-| `name`, `text` | TEXT | No | Charted name and information text, as charted. |
+| `name`, `text` | TEXT | No | Charted name and information text, as charted (`text` of a selected notice: see `show_on_route`). |
 | `period_start`, `period_end` | TEXT | No | Recurring window, raw S-57 (`'--1101'`..`'--0515'`; a start later in the year than the end wraps over New Year). |
 | `valid_from`, `valid_until` | TEXT | No | The object's validity, raw S-57 dates; `NULL` = open. |
 | `period_source` | TEXT | No | `'chart'`, `'text-reviewed'`, or `NULL` (no time information). |
@@ -432,11 +432,32 @@ of signalk-router-pipeline.
 | `geometry` | TEXT (GeoJSON) | Yes | For drawing. |
 | `min_lat`, `min_lon`, `max_lat`, `max_lon` | REAL | No | Bounding box. |
 | `poi_id` | INTEGER | No (version 4) | `pois.id` of the whole or part the notice concerns (works, a closure, a temporary lower clearance), for display. Absent: not linked to a POI. It changes no routing: the edges a notice affects are in `edge_notices`. |
+| `show_on_route` | INTEGER | No (version 4) | `1`: the producer selected this notice to be shown to the user when a route passes it. `0`, `NULL` or no column: not selected; see below. |
 
 `edge_notices (source, target, notice_id, severity, reason)` links a notice
 to an edge, one row per direction, with the severity that applies to that
 edge and an optional `reason` (e.g. `'seasonal'`, `'boundary graze'`).
 `node_notices (node_id, notice_id, severity)` links a notice to a node.
+
+`show_on_route` exists because most charted notices say nothing useful about
+a route (regulation references, demarcation lines, notes of overview
+charts), while a few matter to every boat. The producer chooses, from a
+reviewed list; a consumer does not judge chart texts itself. For a selected
+notice:
+
+- A consumer shows it once per route, with the stretch it applies to, when
+  the route uses an edge linked to it in `edge_notices`. A producer links
+  a selected notice to the edges it concerns, never through
+  `node_notices` alone.
+- Two kinds of stretch have no usable edge link: one through a navmesh
+  region (§2.9), which has no edges, and one over a `macro` edge (§7),
+  whose ends do not say which path it stands for. There a consumer
+  compares the path with the notice's `geometry`: an area applies where
+  the path crosses it, a point or line where the path passes within 30 m.
+- It is shown only while active (see below). It is information: the column
+  changes no routing.
+- `text` may be a reviewed wording that joins spelling variants of one
+  note. The text as charted stays in `attributes` (`INFORM`, `NINFOM`).
 
 A notice is active on a date inside `[valid_from, valid_until]` and, when a
 period is set, inside that window. An edge whose only severity-3 links are
