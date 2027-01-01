@@ -446,11 +446,14 @@ reviewed list; a consumer does not judge chart texts itself. For a selected
 notice:
 
 - A consumer shows it once per route, with the stretch it applies to, when
-  the route uses an edge linked to it in `edge_notices`. On a stretch
-  through a navmesh region (§2.9), which has no edges, it uses the notice's
-  `geometry` instead: an area applies where the route crosses it, a point
-  or line where the route passes close to it (the reference producer links
-  edges within 30 m).
+  the route uses an edge linked to it in `edge_notices`. A producer links
+  a selected notice to the edges it concerns, never through
+  `node_notices` alone.
+- Two kinds of stretch have no usable edge link: one through a navmesh
+  region (§2.9), which has no edges, and one over a `macro` edge (§7),
+  whose ends do not say which path it stands for. There a consumer
+  compares the path with the notice's `geometry`: an area applies where
+  the path crosses it, a point or line where the path passes within 30 m.
 - It is shown only while active (see below). It is information: the column
   changes no routing.
 - `text` may be a reviewed wording that joins spelling variants of one
