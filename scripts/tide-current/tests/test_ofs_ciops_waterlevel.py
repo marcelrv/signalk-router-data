@@ -552,7 +552,8 @@ def test_curvilinear_nowcast_missing_fails_fraction_rule_only_when_short(tmp_pat
 
 
 def _fake_main(monkeypatch, tmp_path, results, argv=()):
-    models = {k: {"name": k, "cycles": ["06"]} for k in results}
+    models = {k: {"name": k, "cycles": ["06"], "forecast_hours": 2, "forecast_step_hours": 1}
+              for k in results}
     monkeypatch.setattr(ofs, "MODELS", models)
     monkeypatch.setattr(ofs, "CURVILINEAR_MODELS", {})
     monkeypatch.setattr(ofs, "_find_latest_cycle", lambda *a, **k: ("06", "s3"))
@@ -1336,3 +1337,71 @@ def test_thredds_file_without_attributes_is_read_from_s3(monkeypatch, capsys, at
         ofs._close_dataset(ds)
     assert closed == ["thredds"]
     assert ("no attributes" in capsys.readouterr().err) == (want != "thredds")
+
+
+_CYCLE_MODEL = {"cycles": ["03", "09"], "forecast_hours": 48, "forecast_step_hours": 3,
+                "first_forecast_hour": 3}
+
+
+def _names(day, cycle, *tags):
+    return [f"sscofs.t{cycle}z.{day:%Y%m%d}.{t}.nc" for t in tags]
+
+
+def _publish(monkeypatch, thredds, s3):
+    """Serve THREDDS catalogs and S3 listings (one line, as S3 does) of the
+    given {day: [file names]}; 404 for a day without a THREDDS catalog."""
+    def urlopen(req, timeout):
+        url = req if isinstance(req, str) else req.full_url
+        if url.startswith(ofs.S3_BASE):
+            return io.BytesIO("".join(
+                f"<Key>{k}</Key>" for d, names in s3.items() for n in names
+                if (k := f"sscofs/netcdf/{d:%Y/%m/%d}/{n}").startswith(
+                    url.split("prefix=")[1].split("&")[0])).encode())
+        for d, names in thredds.items():
+            if f"{d:%Y/%m/%d}" in url:
+                return io.BytesIO("\n".join(f'<dataset name="{n}">' for n in names).encode())
+        raise ofs.urllib.error.HTTPError(url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(ofs, "_thredds_ok", True)
+    monkeypatch.setattr(ofs.urllib.request, "urlopen", urlopen)
+
+
+TODAY = date(2027, 1, 2)
+YESTERDAY = date(2027, 1, 1)
+FULL = ("regulargrid.n006", "regulargrid.f003", "regulargrid.f048")
+
+
+@pytest.mark.parametrize("via", ["thredds", "s3"])
+@pytest.mark.parametrize("days, want", [
+    ({TODAY: _names(TODAY, "03", *FULL) + _names(TODAY, "09", *FULL)}, (TODAY, "09")),
+    # 2 January 2027: only the nowcast of 09Z was there yet
+    ({TODAY: _names(TODAY, "03", *FULL) + _names(TODAY, "09", "regulargrid.n006")}, (TODAY, "03")),
+    # part of the forecast: would have been a short file
+    ({TODAY: _names(TODAY, "03", *FULL) + _names(TODAY, "09", "regulargrid.f003")}, (TODAY, "03")),
+    # another product's last hour does not count
+    ({TODAY: _names(TODAY, "03", *FULL) + _names(TODAY, "09", "regulargrid.n006", "fields.f048")},
+     (TODAY, "03")),
+    ({TODAY: _names(TODAY, "03", "regulargrid.n006"), YESTERDAY: _names(YESTERDAY, "09", *FULL)},
+     (YESTERDAY, "09")),
+])
+def test_cycle_still_being_published_is_not_used(monkeypatch, capsys, via, days, want):
+    _publish(monkeypatch, **{"thredds": {}, "s3": {}, via: days})
+    got = ofs._find_cycle("sscofs", _CYCLE_MODEL, TODAY, ofs._cycle_patterns(_CYCLE_MODEL, False))
+    assert got == (*want, via)
+    assert "::warning::" not in capsys.readouterr().err
+
+
+def test_incomplete_cycle_is_the_last_resort(monkeypatch, capsys):
+    _publish(monkeypatch, {TODAY: _names(TODAY, "03", "regulargrid.f003")}, {})
+    patterns = ofs._cycle_patterns(_CYCLE_MODEL, False)
+    assert ofs._find_cycle("sscofs", _CYCLE_MODEL, TODAY, patterns) == (TODAY, "03", "thredds")
+    assert "::warning::sscofs: no cycle" in capsys.readouterr().err
+    _publish(monkeypatch, {}, {})
+    assert ofs._find_cycle("sscofs", _CYCLE_MODEL, TODAY, patterns) is None
+
+
+def test_cycle_patterns():
+    assert ofs._cycle_patterns({}, True) == [r"fields\.forecast"]
+    assert ofs._cycle_patterns(_CYCLE_MODEL, False, 10)[0] == r"regulargrid\.f009\.nc"
+    for m in ofs.MODELS.values():
+        assert len(ofs._cycle_patterns(m, False)) == 2
