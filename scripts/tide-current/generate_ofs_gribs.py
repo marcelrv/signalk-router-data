@@ -331,16 +331,19 @@ def _pool_step(native_spacing_deg: float, target_res_deg: float) -> int:
     return max(1, int(round(target_res_deg / native_spacing_deg)))
 
 
+def _forecast_hours(m: dict, max_hour_override=None) -> list:
+    """Forecast hours read for a regulargrid model."""
+    max_h = max_hour_override if max_hour_override is not None else m["forecast_hours"]
+    return list(range(m.get("first_forecast_hour", 0), max_h + 1, m["forecast_step_hours"]))
+
+
 def process_model(mid, m, d, ch, out_dir, max_hour_override=None, source="thredds",
                   waterlevel=True):
     """Returns (currents path or None, water-level ok). Water level is
     reported ok when it was not requested; a failure there never costs the
     currents file or a currents hour."""
     upper = mid.upper()
-    step = m["forecast_step_hours"]
-    max_h = max_hour_override if max_hour_override is not None else m["forecast_hours"]
-    first_h = m.get("first_forecast_hour", 0)
-    hours = list(range(first_h, max_h + 1, step))
+    hours = _forecast_hours(m, max_hour_override)
     out = os.path.join(out_dir, f"{mid}_currents.grb2")
     # A region on a chart datum (nos_ofs.py: vertical_datum mllw or lwd,
     # provider_field) is written from NOAA's field for it, and only while
@@ -897,7 +900,7 @@ def _find_cycle_thredds(upper, cycles, d, pattern):
     # Iterate newest-first so a late-day workflow_dispatch packages the
     # most recent cycle instead of always the earliest one available.
     for c in reversed(cycles):
-        if re.search(rf'\.t{c}z\..*{pattern}', content):
+        if re.search(rf'\.t{c}z\.[^"<>\s]*{pattern}', content):
             return c
     return None
 
@@ -915,20 +918,49 @@ def _find_cycle_s3(upper, cycles, d, pattern):
         except Exception as e:
             print(f"  S3 listing failed ({upper} {d} t{c}z: {e})", file=sys.stderr)
             return None
-        if any(re.search(rf'\.t{c}z\..*{pattern}', k) for k in keys):
+        if any(re.search(rf'\.t{c}z\.[^"<>\s]*{pattern}', k) for k in keys):
             return c
     return None
 
 
-def _find_latest_cycle(upper, cycles, d, pattern="regulargrid"):
-    """Returns (cycle, source) for the newest published cycle on day d —
-    THREDDS first, S3 as fallback — or None."""
+def _find_latest_cycle(upper, cycles, d, pattern):
+    """Returns (cycle, source) for the newest cycle on day d with a file
+    matching `pattern` — THREDDS first, S3 as fallback — or None."""
     c = _find_cycle_thredds(upper, cycles, d, pattern)
     if c:
         return c, "thredds"
     c = _find_cycle_s3(upper, cycles, d, pattern)
     if c:
         return c, "s3"
+    return None
+
+
+def _cycle_patterns(m, is_curvilinear, max_hour=None) -> list:
+    """File name patterns that show a cycle is published, in order of
+    preference. NOAA publishes the files of a regulargrid cycle over some
+    minutes, nowcast first and the last forecast hour at the end (or within
+    seconds of it), so the cycle is taken as complete once the last hour to
+    read is there; until then the one before it is used. Any regulargrid file is the last resort, for when no cycle of
+    the last days has that hour (NOAA changed the horizon): the run then takes
+    what there is, and fails if that is nothing."""
+    if is_curvilinear:
+        return [r"fields\.forecast"]
+    hours = _forecast_hours(m, max_hour)
+    last = [rf"regulargrid\.f{hours[-1]:03d}\.nc"] if hours else []
+    return last + ["regulargrid"]
+
+
+def _find_cycle(mid, m, today, patterns):
+    """(day, cycle, source) of the cycle to use, from the last 3 days, or None."""
+    for i, pattern in enumerate(patterns):
+        for offset in range(3):
+            d = today - timedelta(days=offset)
+            found = _find_latest_cycle(mid.upper(), m["cycles"], d, pattern)
+            if found:
+                if i:
+                    print(f"::warning::{mid}: no cycle of the last 3 days has the last forecast "
+                          f"hour; using an incomplete one", file=sys.stderr)
+                return (d, *found)
     return None
 
 
@@ -969,18 +1001,11 @@ def main():
             print(f"Unknown model id: {mid}", file=sys.stderr)
             continue
 
-        d = ch = source = None
-        cycle_pattern = "fields\\.forecast" if is_curvilinear else "regulargrid"
-        for offset in range(3):
-            dd = today - timedelta(days=offset)
-            found = _find_latest_cycle(mid.upper(), m["cycles"], dd, cycle_pattern)
-            if found:
-                d, (ch, source) = dd, found
-                break
-
-        if ch is None:
+        found = _find_cycle(mid, m, today, _cycle_patterns(m, is_curvilinear, args.max_hour))
+        if found is None:
             print(f"\n=== {mid} — No data available (last 3 days) ===", file=sys.stderr)
             continue
+        d, ch, source = found
 
         print(f"\n=== {mid} ({m['name']}) — cycle {d} {ch}Z via {source} ===", file=sys.stderr)
         # A model can opt out of water level ("waterlevel": False in
