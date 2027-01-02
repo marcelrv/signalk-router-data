@@ -139,11 +139,18 @@ def _s3_url(model_id: str, d: date, filename: str) -> str:
 
 def _open_dataset(dods_url: str, s3_url: str, source: str) -> xr.Dataset:
     """Open one OFS netCDF file from `source` ("thredds" or "s3"). A THREDDS
-    open failure falls back to S3 for that file. Always close the result via
+    open failure falls back to S3 for that file, and so does a file without
+    any global attribute: when only the attribute request (.das) fails, e.g.
+    with a 502, netCDF still opens the file, but without the model version and
+    with the fill values read as data. Always close the result via
     _close_dataset() so the S3 file handle is released too."""
     if source == "thredds" and _thredds_ok:
         try:
-            return xr.open_dataset(dods_url, engine="netcdf4")
+            ds = xr.open_dataset(dods_url, engine="netcdf4")
+            if ds.attrs:
+                return ds
+            ds.close()
+            raise OSError(f"no attributes in the answer for {dods_url}")
         except Exception as e:
             print(f"    THREDDS open failed ({e}); trying S3", file=sys.stderr)
     f = fsspec.filesystem("http").open(
