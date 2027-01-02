@@ -12,9 +12,13 @@ a missing download until the next good run. Instead, per file:
 
   1. upload it as NAME.uploading (the live NAME is untouched meanwhile);
   2. rename the live NAME to NAME.replaced, then NAME.uploading to NAME
-     (two quick metadata calls; if the second fails, NAME.replaced is
-     renamed back);
+     (two quick metadata calls; if either fails, NAME.replaced is renamed
+     back);
   3. delete NAME.replaced.
+
+GitHub sometimes answers a rename or delete with an error although it was
+carried out. So after an error the asset itself is looked up: if the change is
+there the run goes on, otherwise the call is repeated a few times.
 
 Leftovers from an interrupted run are cleaned up first, release-wide (also
 for files not regenerated this run): a NAME.replaced with no NAME is
@@ -38,9 +42,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 TMP_SUFFIX = ".uploading"
 OLD_SUFFIX = ".replaced"
+RETRY_DELAYS = (2, 5)  # seconds before the 2nd and 3rd try of a rename or delete
 
 
 class GhError(RuntimeError):
@@ -75,12 +81,53 @@ def list_assets(release_id: int, repo: str) -> dict:
     return assets
 
 
+def asset_name(asset_id: int, repo: str):
+    """Current name of an asset, None if it does not exist."""
+    try:
+        return json.loads(gh("api", f"repos/{repo}/releases/assets/{asset_id}"))["name"]
+    except GhError as e:
+        if "HTTP 404" in str(e):
+            return None
+        raise
+    except (ValueError, KeyError, TypeError) as e:
+        raise GhError(f"unreadable answer for asset {asset_id}: {e}") from e
+
+
+def change_asset(what: str, asset_id: int, wanted, repo: str, *args) -> None:
+    """Run a gh call that should leave the asset named `wanted` (None:
+    deleted). After an error, check whether it was carried out anyway; if not,
+    try again. Raises the last error if the change never shows."""
+    for delay in (*RETRY_DELAYS, None):
+        try:
+            gh(*args)
+            return
+        except GhError as e:
+            error = e
+        print(f"  {what}: {error}", file=sys.stderr)
+        try:
+            current = asset_name(asset_id, repo)
+        except GhError as e:
+            print(f"  could not check asset {asset_id}: {e}", file=sys.stderr)
+        else:
+            if current == wanted:
+                print("  the change was made despite the error; going on", file=sys.stderr)
+                return
+            if current is None:
+                break  # the asset is gone: no use trying again
+        if delay is not None:
+            time.sleep(delay)
+    raise error
+
+
 def rename_asset(asset_id: int, new_name: str, repo: str) -> None:
-    gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{asset_id}", "-f", f"name={new_name}")
+    change_asset(f"rename to {new_name}", asset_id, new_name, repo,
+                 "api", "-X", "PATCH", f"repos/{repo}/releases/assets/{asset_id}",
+                 "-f", f"name={new_name}")
 
 
 def delete_asset(asset_id: int, repo: str) -> None:
-    gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{asset_id}")
+    change_asset(f"delete asset {asset_id}", asset_id, None, repo,
+                 "api", "-X", "DELETE", f"repos/{repo}/releases/assets/{asset_id}")
 
 
 def clean_leftovers(name: str, assets: dict, release_id: int, repo: str) -> dict:
@@ -137,15 +184,17 @@ def replace_file(tag: str, path: str, release_id: int, repo: str, workdir: str) 
         raise GhError(f"{tmp} not found on the release after upload")
 
     if name in assets:
-        rename_asset(assets[name], old, repo)
         try:
+            rename_asset(assets[name], old, repo)
             rename_asset(assets[tmp], name, repo)
         except GhError:
-            rename_asset(assets[name], name, repo)  # put the old file back
+            # Put the old file back, also when its own rename failed: that
+            # may have been carried out unseen. Nothing is deleted here, as
+            # the new file may be the live one; the next run cleans up.
             try:
-                delete_asset(assets[tmp], repo)
-            except GhError:
-                pass  # the next run deletes the leftover
+                rename_asset(assets[name], name, repo)
+            except GhError as e:
+                print(f"  could not put the old {name} back: {e}", file=sys.stderr)
             raise
         try:
             delete_asset(assets[name], repo)
