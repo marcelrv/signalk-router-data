@@ -6,6 +6,7 @@ curvilinear) and ECCC CIOPS generators. The network layer (_open_dataset,
 _fetch) is replaced by stand-ins serving small synthetic files shaped like the
 live ones."""
 
+import io
 import json
 import os
 import subprocess
@@ -1302,3 +1303,36 @@ def test_bound_bathymetry_missing_from_grid_source(tmp_path, with_mllw, fake_reg
     path, wl_ok = _run_regular(tmp_path, _mllw_model())
     assert path and not wl_ok and sorted(p.name for p in tmp_path.iterdir()) == ["t_currents.grb2"]
     assert "h differs from the bound file" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("attrs, s3_up, want", [
+    ({"source": "FVCOM_4.4.7"}, True, "thredds"),
+    ({}, True, "s3"),             # THREDDS lost the attributes (502 on .das)
+    ({}, False, None),            # and S3 is down: an error, never the bare file
+])
+def test_thredds_file_without_attributes_is_read_from_s3(monkeypatch, capsys, attrs, s3_up, want):
+    closed = []
+    thredds = xr.Dataset(attrs=attrs)
+    thredds.set_close(lambda: closed.append("thredds"))
+
+    class FakeHttp:
+        def open(self, url, **kw):
+            if not s3_up:
+                raise FileNotFoundError(url)
+            return io.BytesIO(b"\x89HDF")
+
+    def _open(src, engine):
+        return thredds if engine == "netcdf4" else xr.Dataset(attrs={"source": "s3"})
+
+    monkeypatch.setattr(ofs, "_thredds_ok", True)
+    monkeypatch.setattr(ofs.xr, "open_dataset", _open)
+    monkeypatch.setattr(ofs.fsspec, "filesystem", lambda kind: FakeHttp())
+    if want is None:
+        with pytest.raises(FileNotFoundError):
+            ofs._open_dataset("dods", "s3", "thredds")
+    else:
+        ds = ofs._open_dataset("dods", "s3", "thredds")
+        assert (ds is thredds) == (want == "thredds")
+        ofs._close_dataset(ds)
+    assert closed == ["thredds"]
+    assert ("no attributes" in capsys.readouterr().err) == (want != "thredds")
